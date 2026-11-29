@@ -5,6 +5,8 @@ S='/tmp/claude-0/-home-user/73383949-84a5-53b7-b021-72b824d68a79/scratchpad'
 TOL=float(sys.argv[1]) if len(sys.argv)>1 else 1.1    # max deviation, texture px
 CT=float(sys.argv[2]) if len(sys.argv)>2 else 34.0    # corner angle, degrees
 PRE=float(sys.argv[3]) if len(sys.argv)>3 else 1.6    # pre-smoothing sigma (kills pixel/brush noise)
+FAIR=float(sys.argv[4]) if len(sys.argv)>4 else 0     # fairing sigma between corners, px
+WIN=int(sys.argv[5]) if len(sys.argv)>5 else 8         # corner detection half-window, samples
 C=json.load(open(S+'/clean.json'))
 cross2=lambda a,b:a[...,0]*b[...,1]-a[...,1]*b[...,0]
 def resample(p,step):
@@ -56,14 +58,22 @@ def fit(p,t1,t2,tol,depth=0):
 def tan(p,i,dirn,k=4):
     j=min(len(p)-1,max(0,i+dirn*k));v=p[j]-p[i];return v/(np.hypot(*v)+1e-12)
 def fit_closed(p,tol,ct):
-    cid=corners(p,8,ct);n=len(p)
+    cid=corners(p,WIN,ct);n=len(p)
     if len(cid)==0:cid=[0,n//2];sharp=False
     else:sharp=True
     curves=[]
     for k in range(len(cid)):
         i,j=cid[k],cid[(k+1)%len(cid)];seg=p[i:j+1] if j>i else np.vstack([p[i:],p[:j+1]])
         if len(seg)<2:continue
-        if sharp:t1,t2=tan(seg,0,1),tan(seg,len(seg)-1,-1)
+        if FAIR>0 and len(seg)>6:
+            sig=min(FAIR/0.5,len(seg)/5)            # samples are 0.5 px apart
+            k=max(1,int(sig*3));w=np.exp(-0.5*(np.arange(-k,k+1)/sig)**2);w/=w.sum()
+            if sharp:pad=np.concatenate([2*seg[:1]-seg[k:0:-1],seg,2*seg[-1:]-seg[-2:-k-2:-1]])   # odd reflection keeps ends fixed and straight
+            else:pad=np.concatenate([p[(np.arange(i-k,i))%n],seg,p[(np.arange(j+1,j+k+1))%n]])
+            sm=np.stack([np.convolve(pad[:,q],w,'valid') for q in range(2)],1)
+            if sharp:sm[0]=seg[0];sm[-1]=seg[-1]
+            seg=sm
+        if sharp:t1,t2=tan(seg,0,1,8),tan(seg,len(seg)-1,-1,8)
         else:  # smooth closed: tangent continuous at both split points
             a=p[(i+3)%n]-p[(i-3)%n];a/=np.hypot(*a);b=p[(j+3)%n]-p[(j-3)%n];b/=np.hypot(*b);t1,t2=a,-b
         curves+=fit(seg,t1,t2,tol)
