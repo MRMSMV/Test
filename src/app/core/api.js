@@ -79,5 +79,7 @@ const api=Object.freeze({
  fountains:()=>fountains,
  balloons:()=>balloons,
  diagnostics:()=>window.__candyMultiDiagnostics(),
+ // Стенд физики: опыты в том же мире и эталон «как в жизни». Меняет сцену — только для проверки.
+ bench:(names,opts)=>runPhysicsBench(names,opts),benchExperiments:()=>Object.keys(BENCH_EXPERIMENTS),
 });
 window.__candyApi=api; // для автотестов, как __candyMultiDiagnostics
