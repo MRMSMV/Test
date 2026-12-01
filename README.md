@@ -12,3 +12,5 @@
 Текущая сборка: candysky-rapier-lab-1-v53-fountain-bases.html. Откат: candysky-rapier-lab-1-v52-fourth-wall.html.
 
 Проверено в Chromium/Rapier, включая мобильную эмуляцию. Реальный iPhone/Safari пока не проверен. Для Three.js/Rapier нужен интернет.
+
+Исходники: папка src/ (см. src/README.md), сборка — `python3 tools/build.py index.html`.

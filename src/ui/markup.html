@@ -1,0 +1,46 @@
+<div class="app" id="app">
+ <canvas id="view" aria-label="Единая 3D-сцена нескольких фонтанов CandySky"></canvas>
+ <header class="topbar"><div class="brand"><strong>CandySky · Фонтаны · v53</strong><small>Несколько композиций · высота сцены 3 м</small></div><div class="state" id="status"><i></i><span id="statusText">Загрузка движка</span></div></header>
+ <div class="panel-backdrop" id="panelBackdrop" aria-hidden="true"></div>
+ <button type="button" class="panel-toggle" id="panelToggle" aria-controls="labPanel" aria-expanded="false" aria-label="Открыть управление фонтанами"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16M9 4v6M15 14v6"/></svg><span>Управление</span><span class="panel-toggle-count" id="panelToggleCount">0</span></button>
+ <section class="panel" id="labPanel" aria-label="Управление фонтанами" aria-hidden="true" inert>
+  <div class="panel-grabber" id="panelGrabber" aria-hidden="true"></div>
+  <div class="panel-head"><div><h2>Конструктор шаров</h2><p id="compositionInfo">Выбери шаблон и добавь в сцену</p></div><div class="panel-head-actions"><button class="detail-toggle" type="button" id="toggleDetails" aria-controls="labDetails" aria-expanded="false"><span id="toggleDetailsText">Показатели</span><span class="arrow" aria-hidden="true">⌄</span></button><button class="panel-close" type="button" id="closePanel" aria-label="Скрыть управление"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div></div>
+  <div class="action-heading">Новый фонтан</div>
+  <label class="labelrow" for="baseSelect">Базовый размер <select id="baseSelect"><option value="23">23 см</option><option value="25">25 см</option><option value="30" selected>30 см</option><option value="45">45 см</option></select></label><p id="sceneLimits" class="blurb"></p>
+  <div class="library-grid"><select id="presetSelect" aria-label="Выбрать шаблон для добавления"><option value="7">7 шаров · 1+3+3</option><option value="11">11 шаров · 1+3+3+4</option><option value="13">13 шаров · 1+3+4+5</option><option value="15">15 шаров · 1+3+3+4+4</option></select><button class="primary" id="addFountain" type="button">+ Добавить</button></div>
+  <div class="action-heading">Отдельные шары</div>
+  <p class="blurb">Тип, размер и цвет — в настройках шара ниже. Под потолком пока доступен гелиевый латекс.</p>
+  <div class="actions"><button id="addSingle" type="button">+ Шар с грузиком</button><button id="addCeiling" type="button">+ Под потолок</button></div>
+  <label class="labelrow" for="ceilingCount">Количество под потолок <input id="ceilingCount" type="number" min="1" max="20" value="1" style="width:65px"></label>
+  <div class="action-heading">Композиции в комнате (коснись для выбора)</div>
+  <div class="fountain-list" id="fountainList" role="group" aria-label="Добавленные фонтаны"></div>
+  <div class="actions"><button id="deleteFountain" type="button">Удалить выбранный</button><button id="resetFountain" type="button">Сбросить выбранный</button></div>
+  <div class="fountain-summary" id="fountainSummary">Выбери фонтан для редактирования. Каждый имеет независимый грузик и свой граф лент.</div>
+  <div><div class="labelrow"><label for="fountainHeight">Нижняя лента выбранного</label><output id="fountainHeightOut">—</output></div><input id="fountainHeight" type="range" min="5" max="85" step="1" value="55" aria-label="Высота выбранного фонтана в сантиметрах"><p class="blurb" id="heightHint">Остальные ленты не изменяются.</p><p class="blurb" id="fountainActual">Фактическое расстояние —</p></div>
+  <div class="fountain-summary" id="ribbonStylePanel"><div class="labelrow"><label for="ribbonColor">Цвет лент и узлов</label><select id="ribbonColor" aria-label="Цвет лент выбранной композиции" style="max-width:50%;min-height:40px;border:1px solid #e8dee0;border-radius:9px;background:white"></select></div><p class="blurb" id="ribbonStyleHint">Ленты шириной 5 мм. Перехват и узлы — в цвет ленты.</p></div>
+  <div class="actions"><button class="primary" id="gust" type="button">Порыв воздуха</button><button id="pause" type="button">Пауза</button></div>
+  <div class="fountain-summary" id="balloonEditor">
+   <strong>Заменить отдельный шар</strong><p>Утверждённые модели. Высоты и масса — расчётные.</p>
+   <div id="balloonSlots" class="balloon-slots" role="group" aria-label="Позиции шаров"></div>
+   <p id="selectedBalloonInfo"></p>
+   <label>Тип <select id="productKind"><option value="latex">Латекс</option><option value="foilDigit">Фольгированная цифра</option><option value="foilStar">Звезда</option><option value="foilHeart">Сердечко</option></select></label>
+   <p id="digitReference" hidden>Agura SLIM 40″ / 102 см — номинальный размер.</p><p id="shapeReference" hidden>Контур по Agura; размеры по согласованному аналогу Grabo. Масса оболочки приблизительная.</p>
+   <label id="digitField" hidden>Цифра <select id="productDigit"></select></label>
+   <label>Размер <select id="productSize"></select></label><p id="topRibbonHint" hidden></p>
+   <label id="finishField">Материал <select id="productFinish"></select></label>
+   <p id="latexReference">Sempertex: указан диаметр. R-5 предназначен для воздуха; остальные модели — с гелием.</p>
+   <label>Цвет <select id="productColor"></select></label>
+   <button id="replaceBalloon" type="button">Заменить выбранный шар</button>
+   <p id="editorStatus" role="status" aria-live="polite"></p>
+   <button id="useTopSlot" type="button" hidden>Заменить верхний вместо выбранного…</button>
+  </div>
+  <div class="actions"><button id="saveDraft" type="button">Сохранить сцену</button><button id="restoreDraft" type="button">Восстановить сцену</button></div>
+  <div id="draftStatus" class="quickline" aria-live="polite">Черновики: проверка...</div>
+  <div id="offlineStatus" class="quickline">Сетевые библиотеки: офлайн пока не реализован.</div>
+  <div id="quickline" class="quickline" aria-live="polite">Перетаскивай грузики и шары внутри общей комнаты.</div>
+  <div id="labDetails" class="panel-details"><div class="diagnostics"><span>Композиций</span><strong id="metricFountains">0</strong><span>Шаров всего</span><strong id="metricBalloons">0</strong><span>Узлов / лент</span><strong id="metricNodes">0 / 0</strong><span>Минимум между шарами</span><strong id="metricDistance">—</strong><span>Время</span><strong id="metricTime">0 с</strong></div><div class="log" id="log" role="status">Загрузка…</div></div>
+ </section>
+ <div class="tip">Добавляй фонтаны, отдельные шары с грузиком и латекс под потолок. Перетаскивай грузик или шар для размещения. Все объекты находятся в общей физической сцене.</div>
+ <div class="load" id="loading"><h2>Загрузка CandySky 3D</h2><p id="loadText">Подключаю Three.js и Rapier…</p><button id="retry" hidden>Повторить</button><button id="copyError" hidden>Скопировать ошибку</button></div>
+</div>
