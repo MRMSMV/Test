@@ -1,0 +1,256 @@
+// Новый интерфейс конструктора (v56). Работает только через api и события bus.
+// Панель показывает то, что выбрано: Композиция › Фонтан › Шар | Грузик. Табов нет.
+// ?lab в адресе — старая лабораторная панель вместо этого интерфейса.
+const UI2=(()=>{if(LAB)return null;
+ const PHONE=()=>innerWidth<900;
+ const NAMES_KIND={latex:'Латекс',foilStar:'Звезда',foilHeart:'Сердце',foilDigit:'Цифра'};
+ // Палитры студии: цвета по кругу сверху вниз (верхушка, затем ярусы). Индексы — EDITOR_COLORS.
+ const PALETTES=[['Классика',[0,1,2,3,4,5]],['Нежная',[0,5]],['Мята',[1,5,2]],['Небо',[4,5,1]]];
+ const state={level:'composition',fountainId:null,balloonId:null,catalog:null,snap:'mid',confirm:null,busy:false,
+  fountainType:7,fountainBase:30,ceilingCount:3,figure:'foilStar',digit:5};
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const hex=c=>'#'+c.toString(16).padStart(6,'0');
+ const ICON={
+  back:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>',
+  up:'<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 12V2M3 6l4-4 4 4"/></svg>',
+  chev:'<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" class="cs-chev"><path d="m4 2 4 4-4 4"/></svg>',
+  close:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
+  plus:'<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg>',
+  del:'<svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h12M7 5V3.5h4V5M5 5l.8 10h6.4L13 5"/></svg>',
+ };
+ const ic=b=>`<svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
+ const CAT=[
+  ['fountain','Фонтан','5–15 шаров на грузике',ic('<circle cx="14" cy="5.5" r="3.5"/><circle cx="9" cy="10.5" r="3.5"/><circle cx="19" cy="10.5" r="3.5"/><circle cx="14" cy="12" r="3.5"/><path d="M14 15.5V25M11 25h6"/>')],
+  ['single','Шар на грузике','латекс',ic('<ellipse cx="14" cy="9" rx="5.5" ry="6.5"/><path d="M14 15.5V25M11 25h6"/>')],
+  ['ceiling','Под потолок','гелиевый латекс',ic('<path d="M2 3h24"/><circle cx="7" cy="8" r="3.5"/><circle cx="14" cy="7" r="3.5"/><circle cx="21" cy="8.5" r="3.5"/><path d="M7 11.5v12M14 10.5v15M21 12v10"/>')],
+  ['figure','Фигура','звезда или сердце',ic('<path d="M14 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L14 16.4l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/><path d="M14 19v6M11 25h6"/>')],
+  ['digit','Цифра','фольга 102 см',ic('<path d="M18 3h-8l-1 8c1.5-1 3-1.3 4.5-1.3a4.5 4.5 0 0 1 0 9 4.6 4.6 0 0 1-4.2-2.6"/><path d="M14 19v6M11 25h6"/>')],
+ ];
+
+ // ---------- каркас ----------
+ document.body.classList.add('cs-new');
+ const root=document.createElement('div');root.id='cs';
+ root.innerHTML=`<div class="cs-top"><a class="cs-icon" href="#" aria-label="Назад в магазин">${ICON.back}</a><span class="cs-title">Конструктор</span></div>
+  <div class="cs-hint" aria-live="polite" hidden></div>
+  <div class="cs-toast" role="status" hidden></div>
+  <section class="cs-sheet" aria-label="Панель конструктора"><div class="cs-handle" role="button" tabindex="0" aria-label="Изменить высоту панели"><span></span></div><div class="cs-body"></div><div class="cs-foot"></div></section>`;
+ document.getElementById('app').append(root);
+ const $=s=>root.querySelector(s),sheet=$('.cs-sheet'),body=$('.cs-body'),foot=$('.cs-foot'),toastEl=$('.cs-toast'),hintEl=$('.cs-hint');
+
+ // ---------- шторка ----------
+ const snapHeight=snap=>{const h=innerHeight;return snap==='low'?Math.min(300,h*.42):snap==='full'?Math.round(h*.88):Math.round(Math.min(h*.58,560))};
+ let dragH=null;
+ function layout(){
+  if(PHONE()){const h=dragH??snapHeight(state.snap);sheet.style.height=h+'px';sheet.dataset.snap=state.snap;
+   api.setViewInset({bottom:Math.min(h,snapHeight('mid')),right:0});hintEl.style.bottom=(h+12)+'px';toastEl.style.bottom=(h+12)+'px'}
+  else{sheet.style.height='';api.setViewInset({bottom:0,right:400});hintEl.style.bottom='';toastEl.style.bottom=''}
+ }
+ const handle=$('.cs-handle');let hs=null;
+ handle.addEventListener('pointerdown',e=>{if(!PHONE())return;hs={id:e.pointerId,y:e.clientY,h:sheet.getBoundingClientRect().height,moved:false};handle.setPointerCapture(e.pointerId)});
+ handle.addEventListener('pointermove',e=>{if(hs?.id!==e.pointerId)return;const dy=e.clientY-hs.y;if(Math.abs(dy)>4)hs.moved=true;if(hs.moved){dragH=Math.max(140,Math.min(innerHeight*.92,hs.h-dy));layout()}});
+ const handleUp=e=>{if(hs?.id!==e.pointerId)return;if(hs.moved){const h=dragH;dragH=null;state.snap=['low','mid','full'].reduce((a,b)=>Math.abs(snapHeight(b)-h)<Math.abs(snapHeight(a)-h)?b:a)}else state.snap={low:'mid',mid:'full',full:'low'}[state.snap];hs=null;layout()};
+ handle.addEventListener('pointerup',handleUp);handle.addEventListener('pointercancel',handleUp);
+ handle.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();state.snap={low:'mid',mid:'full',full:'low'}[state.snap];layout()}});
+ addEventListener('resize',()=>layout());
+
+ // ---------- сообщения ----------
+ let toastTimer=0;
+ function toast(text,actions=[],ms=actions.length?7000:4500){clearTimeout(toastTimer);toastEl.innerHTML=`<span>${esc(text)}</span>`+actions.map((a,i)=>`<button type="button" data-toast="${i}">${esc(a[0])}</button>`).join('');toastEl.hidden=false;
+  toastEl.onclick=e=>{const b=e.target.closest('[data-toast]');if(!b)return;toastEl.hidden=true;actions[Number(b.dataset.toast)][1]()};
+  toastTimer=setTimeout(()=>{toastEl.hidden=true},ms)}
+ let hintTimer=0;function hint(text,ms=4000){clearTimeout(hintTimer);hintEl.textContent=text;hintEl.hidden=!text;if(text)hintTimer=setTimeout(()=>{hintEl.hidden=true},ms)}
+ let lastProblem=0;
+ bus.on('message',({text,problem})=>{if(problem){lastProblem=performance.now();toast(text)}});
+ // «недоступно» показываем, только если движок сам не сообщил причину
+ const refused=(ok,text,t0)=>{if(ok===false&&lastProblem<t0)toast(text)};
+ bus.on('editorStatus',text=>{if(state.busy&&text)hint(text,6000)});
+
+ // ---------- данные ----------
+ const scene=()=>api.scene();
+ const group=id=>api.group(id);
+ const findBalloon=id=>{for(const g of scene()){const b=g.balloons.find(x=>x.id===id);if(b)return {g,b}}return null};
+ const groupTitle=g=>g.kind==='fountain'?`Фонтан №${g.id}`:g.kind==='single'?'Шар на грузике':'Под потолком';
+ const groupSub=g=>g.kind==='fountain'?`${g.preset} шаров · ${g.presetName} · база ${g.baseSize} см`:g.balloons[0]?.productLabel||'';
+ const colorName=(kind,color)=>api.palette(kind==='latex'?'latex':'foil').find(p=>p.color===color)?.name||'свой цвет';
+ const dots=cols=>`<span class="cs-sw" aria-hidden="true">${cols.slice(0,6).map(c=>`<i style="background:${hex(c)}"></i>`).join('')}</span>`;
+
+ // ---------- навигация ----------
+ function go(level,ids={}){Object.assign(state,{level,catalog:null,confirm:null},ids);
+  state.snap=level==='catalog'?'full':level==='composition'?'mid':'low'; // низкая шторка: сцена и грузик видны
+  syncEngine();render();layout()}
+ function syncEngine(){
+  if(state.level==='balloon')api.select({balloonId:state.balloonId});
+  else if(state.level==='fountain'||state.level==='weight')api.select({fountainId:state.fountainId});
+  else api.select(null);
+  const g=state.fountainId!=null?group(state.fountainId):null;
+  api.highlight(state.level==='balloon'?[state.balloonId]:state.level==='fountain'&&g?g.balloons.map(b=>b.id):[]);
+ }
+ function up(){
+  if(state.level==='catalog')return go('composition');
+  if(state.level==='balloon'){const g=group(state.fountainId);return g&&g.kind==='fountain'?go('fountain',{balloonId:null}):go('composition',{fountainId:null,balloonId:null})}
+  if(state.level==='weight'){const g=group(state.fountainId);return g&&g.kind==='fountain'?go('fountain'):go('composition',{fountainId:null})}
+  if(state.level==='fountain')return go('composition',{fountainId:null});
+ }
+ bus.on('pick',t=>{
+  if(!t)return up();
+  if(t.balloonId!=null){const f=findBalloon(t.balloonId);if(f)go('balloon',{fountainId:f.g.id,balloonId:t.balloonId})}
+  else if(t.weightId!=null){const g=scene().find(x=>x.weightId===t.weightId);if(g){go('weight',{fountainId:g.id,balloonId:null});hint('Тяните грузик, чтобы передвинуть '+(g.kind==='fountain'?'фонтан':'шар'))}}
+ });
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.target.closest?.('input,select,textarea')){e.preventDefault();up()}});
+
+ // ---------- отрисовка ----------
+ let renderQueued=false;
+ function scheduleRender(){if(renderQueued)return;renderQueued=true;requestAnimationFrame(()=>{renderQueued=false;render()})}
+ for(const ev of ['change','controls','editor','ribbonControls'])bus.on(ev,scheduleRender);
+ function crumbs(items){return `<nav class="cs-crumbs" aria-label="Где вы">${items.map((it,i)=>(i?'<i aria-hidden="true">›</i>':'')+(it[1]?`<button type="button" data-act="${it[1]}">${esc(it[0])}</button>`:`<b aria-current="page">${esc(it[0])}</b>`)).join('')}</nav>`}
+ function sec(label,inner){return `<div class="cs-sec"><span class="cs-lbl">${label}</span>${inner}</div>`}
+ let lastHtml='';
+ function render(){
+  if(!api.isReady())return;
+  // выбранное могло исчезнуть (удалили, восстановили черновик)
+  if(state.fountainId!=null&&!group(state.fountainId)){state.level='composition';state.fountainId=null;state.balloonId=null}
+  if(state.level==='balloon'&&!findBalloon(state.balloonId)){state.level=state.fountainId!=null?'fountain':'composition'}
+  const html=state.level==='catalog'?renderCatalog():state.level==='fountain'?renderFountain():state.level==='balloon'?renderBalloon():state.level==='weight'?renderWeight():renderComposition();
+  // DOM заменяем только при реальном изменении: иначе кнопки пересоздаются во время фонового расчёта и нажатия теряются
+  const key=html+'|'+state.busy;if(key!==lastHtml){lastHtml=key;body.innerHTML=html;body.querySelectorAll('button').forEach(b=>{if(state.busy&&!b.dataset.keep)b.disabled=true})}
+  const s=scene(),f=`<span>${s.length} ${s.length===1?'объект':'объекта'} · ${s.reduce((n,g)=>n+g.balloons.length,0)} шаров</span>`;if(foot.innerHTML!==f)foot.innerHTML=f;
+ }
+ function renderComposition(){
+  const s=scene();
+  const rows=s.map(g=>`<button type="button" class="cs-line" data-act="open-group" data-id="${g.id}">${dots(g.balloons.map(b=>b.color))}<span><b>${esc(groupTitle(g))}</b><small>${esc(groupSub(g))}</small></span>${ICON.chev}</button>`).join('');
+  return `<div class="cs-head">${crumbs([['Композиция']])}</div>
+   <div class="cs-list">${rows||'<p class="cs-empty">Комната пустая — добавьте первый объект.</p>'}</div>
+   <button type="button" class="cs-add" data-act="catalog">${ICON.plus}Добавить</button>
+   <p class="cs-note">Нажмите на шар в сцене, чтобы изменить его. Грузик можно тянуть.</p>`;
+ }
+ function renderCatalog(){
+  const head=`<div class="cs-head"><h2>Добавить</h2><button type="button" class="cs-icon ghost" data-act="up" aria-label="Закрыть">${ICON.close}</button></div>`;
+  const lim=api.limits();
+  if(!state.catalog)return head+`<div class="cs-tiles">${CAT.map(([k,n,d,i])=>`<button type="button" class="cs-tile" data-act="cat" data-k="${k}">${i}<span>${n}<small>${d}</small></span></button>`).join('')}</div>
+   <p class="cs-note">Фонтанов ${lim.fountainCount} из ${lim.fountains}, шаров ${lim.balloonCount} из ${lim.balloons}. Связка и баблс появятся позже.</p>`;
+  const back=`<button type="button" class="cs-up" data-act="cat" data-k="">${ICON.up}Все виды</button>`;
+  if(state.catalog==='fountain')return head+back+sec('Сколько шаров',`<div class="cs-opts">${api.presets().map(p=>`<button type="button" class="cs-opt${p.type===state.fountainType?' on':''}" data-act="set" data-k="fountainType" data-v="${p.type}">${p.type}<small>${esc(p.name)}</small></button>`).join('')}</div>`)
+   +sec('Размер шаров (база)',`<div class="cs-opts">${api.bases().map(b=>`<button type="button" class="cs-opt${b===state.fountainBase?' on':''}" data-act="set" data-k="fountainBase" data-v="${b}">${b} см</button>`).join('')}</div>`)
+   +`<button type="button" class="cs-cta" data-act="add-fountain">Добавить фонтан</button>`;
+  if(state.catalog==='ceiling')return head+back+sec('Сколько шаров',`<div class="cs-step"><button type="button" data-act="ceil" data-v="-1" aria-label="Меньше">−</button><b>${state.ceilingCount}</b><button type="button" data-act="ceil" data-v="1" aria-label="Больше">+</button></div>`)
+   +sec('Цвет',`<div class="cs-dots">${api.palette('latex').map((p,i)=>`<button type="button" class="cs-dot${i===0?' on':''}" data-act="ceil-color" data-v="${p.color}" aria-label="${esc(p.name)}" style="background:${hex(p.color)}"></button>`).join('')}</div>`)
+   +`<button type="button" class="cs-cta" data-act="add-ceiling" data-color="${api.palette('latex')[0].color}">Добавить под потолок</button>`;
+  if(state.catalog==='figure')return head+back+sec('Фигура',`<div class="cs-opts">${['foilStar','foilHeart'].map(k=>`<button type="button" class="cs-opt${k===state.figure?' on':''}" data-act="set" data-k="figure" data-v="${k}">${NAMES_KIND[k]}</button>`).join('')}</div>`)
+   +`<button type="button" class="cs-cta" data-act="add-figure">Добавить ${state.figure==='foilStar'?'звезду':'сердце'}</button>`;
+  if(state.catalog==='digit')return head+back+sec('Цифра',`<div class="cs-keys">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button type="button" class="cs-key${d===state.digit?' on':''}" data-act="set" data-k="digit" data-v="${d}">${d}</button>`).join('')}</div>`)
+   +`<button type="button" class="cs-cta" data-act="add-digit">Добавить цифру ${state.digit}</button>`;
+  return head;
+ }
+ function ribbonSection(g){
+  const styles=api.ribbonStyles();
+  return sec('Цвет лент',`<div class="cs-dots">${styles.map(s=>`<button type="button" class="cs-dot sm${g.ribbonStyle===s.key?' on':''}" data-act="ribbon" data-v="${s.key}" aria-label="${esc(s.label)}" style="background:${hex(s.color)}"></button>`).join('')}</div>`);
+ }
+ function heightSection(g,label){
+  const cm=v=>Math.round(v*100);
+  return sec(`${label} · <em data-out="h">${cm(g.height)} см</em>`,`<input type="range" class="cs-range" data-act="height" min="${cm(g.heightMin)}" max="${cm(g.heightMax)}" value="${cm(g.height)}" aria-label="${esc(label)}">`);
+ }
+ function deleteButton(g){
+  return state.confirm===g.id?`<div class="cs-confirm"><span>Удалить ${g.kind==='fountain'?'фонтан':'шар'}?</span><button type="button" class="cs-opt danger" data-act="delete" data-keep="1">Удалить</button><button type="button" class="cs-opt" data-act="confirm-cancel">Нет</button></div>`
+   :`<button type="button" class="cs-opt danger" data-act="confirm-delete">${ICON.del}Удалить</button>`;
+ }
+ function renderFountain(){
+  const g=group(state.fountainId);if(!g)return renderComposition();
+  const pal=api.palette('latex');
+  const cards=PALETTES.map(([n,idx],i)=>`<button type="button" class="cs-pal" data-act="palette" data-v="${i}"><span aria-hidden="true">${idx.slice(0,3).map(k=>`<i style="background:${hex(pal[k].color)}"></i>`).join('')}</span>${n}</button>`).join('');
+  return `<div class="cs-head">${crumbs([['Композиция','to-composition'],[groupTitle(g)]])}</div>
+   <div class="cs-title2"><b>${esc(groupTitle(g))}</b><small>${esc(groupSub(g))}</small></div>
+   ${sec('Палитра студии',`<div class="cs-pals">${cards}</div>`)}
+   <p class="cs-note">Свои цвета — нажмите на шар в сцене. После смены цвета можно применить его ко всему ярусу или фонтану.</p>
+   ${heightSection(g,'Нижняя лента')}
+   ${ribbonSection(g)}
+   <div class="cs-row"><button type="button" class="cs-opt" data-act="reset">Сбросить позу</button>${deleteButton(g)}</div>`;
+ }
+ function renderBalloon(){
+  const f=findBalloon(state.balloonId);if(!f)return renderComposition();const {g,b}=f,p=b.product,loose=g.kind!=='fountain';
+  const fam=p.kind==='latex'?'latex':'foil',pal=api.palette(fam);
+  const colors=`<div class="cs-dots">${pal.map(c=>`<button type="button" class="cs-dot${c.color===b.color?' on':''}" data-act="color" data-v="${c.color}" aria-label="${esc(c.name)}" aria-pressed="${c.color===b.color}" style="background:${hex(c.color)}"></button>`).join('')}</div>`;
+  const sizes=api.sizes(p.kind,b.id).filter(s=>s.allowed);
+  const sizeRow=p.kind==='foilDigit'?'':sec('Размер',`<div class="cs-opts">${sizes.map(s=>`<button type="button" class="cs-opt${s.sizeCm===p.sizeCm?' on':''}" data-act="size" data-v="${s.sizeCm}">${String(s.sizeCm).replace('.',',')} см</button>`).join('')}</div>`);
+  const canType=(b.top||g.kind==='single');
+  const typeRow=canType?sec(b.top?'Верхушка':'Вид',`<div class="cs-seg">${['latex','foilStar','foilHeart','foilDigit'].map(k=>{const prod=defaultProduct(k,b.id);const ok=prod&&api.productAllowed(b.id,prod);return `<button type="button" class="${k===p.kind?'on':''}" data-act="kind" data-v="${k}"${ok?'':' disabled'}>${NAMES_KIND[k]}</button>`}).join('')}</div>`):'';
+  const digitRow=p.kind==='foilDigit'?sec('Цифра',`<div class="cs-keys">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button type="button" class="cs-key${d===p.digit?' on':''}" data-act="digit" data-v="${d}">${d}</button>`).join('')}</div>`):'';
+  const upBtn=loose?'':`<button type="button" class="cs-up" data-act="to-fountain">${ICON.up}${esc(groupTitle(g))}</button>`;
+  const title=loose?groupTitle(g):b.top?'Верхушка':`Ярус ${b.tierIndex}`;
+  return `<div class="cs-head">${crumbs(loose?[['Композиция','to-composition'],[title]]:[['Композиция','to-composition'],[groupTitle(g),'to-fountain'],[title]])}</div>
+   <div class="cs-headrow">${upBtn}<div class="cs-title2 r"><b>${esc(title)}</b><small>${esc(b.productLabel)}</small></div></div>
+   ${g.busy?'<div class="cs-row"><span class="cs-note">Рассчитываю посадку шаров…</span><button type="button" class="cs-opt" data-act="cancel-layout" data-keep="1">Отменить расчёт</button></div>':''}
+   ${sec(`Цвет · <em>${esc(colorName(p.kind,b.color))}</em>`,colors)}
+   ${typeRow}${digitRow}${sizeRow}
+   ${loose?heightSection(g,g.kind==='ceiling'?'Длина ленты':'Лента до грузика')+ribbonSection(g)+`<div class="cs-row">${deleteButton(g)}</div>`:''}`;
+ }
+ function renderWeight(){
+  const g=group(state.fountainId);if(!g)return renderComposition();
+  const upBtn=g.kind==='fountain'?`<button type="button" class="cs-up" data-act="to-fountain">${ICON.up}${esc(groupTitle(g))}</button>`:`<button type="button" class="cs-up" data-act="open-balloon" data-id="${g.balloons[0].id}">${ICON.up}Шар</button>`;
+  return `<div class="cs-head">${crumbs([['Композиция','to-composition'],[groupTitle(g),g.kind==='fountain'?'to-fountain':''],['Грузик']].map(x=>x[1]===''?[x[0]]:x))}</div>
+   <div class="cs-headrow">${upBtn}<div class="cs-title2 r"><b>Грузик</b><small>стандартный, фольга</small></div></div>
+   <p class="cs-note">Тяните грузик в сцене, чтобы передвинуть ${g.kind==='fountain'?'фонтан':'шар'}. Другие виды грузиков появятся позже.</p>`;
+ }
+ function defaultProduct(kind,balloonId){
+  const sizes=api.sizes(kind,balloonId).filter(s=>s.allowed);if(!sizes.length)return null;
+  const pick=pref=>sizes.find(s=>s.sizeCm===pref)?.sizeCm??sizes[0].sizeCm;
+  if(kind==='latex')return {kind,sizeCm:pick(30),finish:'fashion'};
+  if(kind==='foilDigit')return {kind,sizeCm:102,digit:0};
+  return {kind,sizeCm:pick(kind==='foilStar'?42:37)};
+ }
+
+ // ---------- действия ----------
+ async function run(fn){if(state.busy)return;state.busy=true;render();try{return await fn()}catch(e){toast(String(e?.message||e))}finally{state.busy=false;render()}}
+ async function recolor(ids,color,offer){
+  const done=await run(()=>api.recolor(ids,color));
+  if(offer&&done){const {g,b}=offer;const tier=g.balloons.filter(x=>x.tierKey===b.tierKey&&x.id!==b.id&&x.product.kind===b.product.kind).map(x=>x.id),all=g.balloons.filter(x=>x.id!==b.id&&x.product.kind==='latex'&&b.product.kind==='latex').map(x=>x.id);
+   const acts=[];if(tier.length)acts.push(['Весь ярус',()=>recolor(tier,color)]);if(all.length)acts.push(['Весь фонтан',()=>recolor(all,color)]);
+   if(acts.length)toast('Цвет изменён. Так же:',acts)}
+ }
+ async function applyPalette(i){
+  const g=group(state.fountainId);if(!g)return;const pal=api.palette('latex'),idx=PALETTES[i][1],by=new Map();
+  g.balloons.forEach((b,k)=>{if(b.product.kind!=='latex')return;const c=pal[idx[k%idx.length]].color;if(!by.has(c))by.set(c,[]);by.get(c).push(b.id)});
+  await run(async()=>{for(const [c,ids] of by)await api.recolor(ids,c)});
+  toast('Палитра «'+PALETTES[i][0]+'» применена.');
+ }
+ async function addAndSelect(fn,level){const g=await run(fn);if(!g)return;const v=group(g.id);if(!v)return;
+  if(level==='balloon')go('balloon',{fountainId:v.id,balloonId:v.balloons[0].id});else go('fountain',{fountainId:v.id,balloonId:null});
+  hint(v.kind==='ceiling'?'Шар поднимется к потолку':'Тяните грузик, чтобы передвинуть')}
+ root.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');if(!t||t.disabled)return;const a=t.dataset.act,v=t.dataset.v;
+  if(a==='up')return up();
+  if(a==='catalog')return go('catalog');
+  if(a==='to-composition')return go('composition',{fountainId:null,balloonId:null});
+  if(a==='to-fountain')return go('fountain',{balloonId:null});
+  if(a==='open-group'){const g=group(Number(t.dataset.id));if(!g)return;return g.kind==='fountain'?go('fountain',{fountainId:g.id,balloonId:null}):go('balloon',{fountainId:g.id,balloonId:g.balloons[0].id})}
+  if(a==='open-balloon')return go('balloon',{balloonId:Number(t.dataset.id)});
+  if(a==='cat'){state.catalog=t.dataset.k||null;return render()}
+  if(a==='set'){state[t.dataset.k]=t.dataset.k==='figure'?v:Number(v);return render()}
+  if(a==='ceil'){state.ceilingCount=Math.max(1,Math.min(40,state.ceilingCount+Number(v)));return render()}
+  if(a==='ceil-color'){body.querySelectorAll('[data-act="ceil-color"]').forEach(x=>x.classList.toggle('on',x===t));body.querySelector('[data-act="add-ceiling"]').dataset.color=v;return}
+  if(a==='add-fountain')return addAndSelect(()=>api.addFountain(state.fountainType,{baseSize:state.fountainBase}),'fountain');
+  if(a==='add-figure')return addAndSelect(()=>api.addLoose('single',{kind:state.figure,sizeCm:state.figure==='foilStar'?42:37,foilFinish:'chrome'},0xffbf40),'balloon');
+  if(a==='add-digit')return addAndSelect(()=>api.addLoose('single',{kind:'foilDigit',sizeCm:102,digit:state.digit,foilFinish:'chrome'},0xffbf40),'balloon');
+  if(a==='add-ceiling'){const color=Number(t.dataset.color);return run(async()=>{let n=0;for(let i=0;i<state.ceilingCount;i++){await api.addLoose('ceiling',{kind:'latex',sizeCm:30,finish:'fashion'},color);n++}return n}).then(n=>{if(n){go('composition',{fountainId:null,balloonId:null});hint('Добавлено под потолок: '+n)}})}
+  const f=state.balloonId!=null?findBalloon(state.balloonId):null;
+  if(a==='color'&&f){const g=f.g;return recolor([f.b.id],Number(v),g.kind==='fountain'?f:null)}
+  if(a==='size'&&f){const t0=performance.now();return run(()=>api.replaceProduct(f.b.id,{...f.b.product,sizeCm:Number(v)},f.b.color)).then(ok=>refused(ok,'Этот размер здесь недоступен.',t0))}
+  if(a==='kind'&&f){const prod=defaultProduct(v,f.b.id);if(!prod)return;const color=v==='latex'?api.palette('latex')[0].color:0xffbf40;if(v!=='latex')prod.foilFinish='chrome';
+   const t0=performance.now();return run(()=>api.replaceProduct(f.b.id,prod,f.b.product.kind===v?f.b.color:color)).then(ok=>refused(ok,'Здесь такой вид недоступен.',t0))}
+  if(a==='digit'&&f)return run(()=>api.replaceProduct(f.b.id,{...f.b.product,digit:Number(v)},f.b.color));
+  if(a==='cancel-layout'){api.cancelLayout(state.fountainId);return}
+  if(a==='palette')return applyPalette(Number(v));
+  if(a==='ribbon')return run(()=>api.setRibbonStyle(state.fountainId,v));
+  if(a==='reset'){api.resetFountain(state.fountainId);return}
+  if(a==='confirm-delete'){state.confirm=state.fountainId;return render()}
+  if(a==='confirm-cancel'){state.confirm=null;return render()}
+  if(a==='delete'){const id=state.fountainId;api.removeFountain(id);toast('Удалено.');return go('composition',{fountainId:null,balloonId:null})}
+ });
+ // добавление шара на грузике — из плитки сразу, без подшага
+ root.addEventListener('click',e=>{const t=e.target.closest('[data-act="cat"][data-k="single"]');if(!t)return;e.stopImmediatePropagation();
+  addAndSelect(()=>api.addLoose('single',{kind:'latex',sizeCm:30,finish:'fashion'},api.palette('latex')[0].color),'balloon')},true);
+ root.addEventListener('input',e=>{const t=e.target.closest('[data-act="height"]');if(t){const o=body.querySelector('[data-out="h"]');if(o)o.textContent=t.value+' см'}});
+ root.addEventListener('change',e=>{const t=e.target.closest('[data-act="height"]');if(t)api.setHeight(state.fountainId,Number(t.value)/100)});
+
+ bus.on('ready',()=>{go('composition',{fountainId:null,balloonId:null})});
+ return {state,render,go};
+})();

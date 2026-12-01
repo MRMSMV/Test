@@ -1,0 +1,70 @@
+// Единственная дверь интерфейса в движок. Новый интерфейс работает только через api.
+function productWithColor(product,color){
+ const p={...(product||defaultFountainProduct())};
+ if(p.kind!=='latex'){if(FOIL_CHROME_COLORS.some(([,c])=>c===color))p.foilFinish='chrome';else delete p.foilFinish}
+ return p;
+}
+function groupKind(f){return f.mode==='ceiling'?'ceiling':f.mode==='single'?'single':'fountain'}
+function balloonView(b,f){
+ const top=!f.mode&&b.fountainRole==='top',tierIndex=f.mode?0:top?0:f.preset.tiers.findIndex(t=>t.key===b.junctionKey)+1;
+ return {id:b.id,fountainId:f.id,color:b.color,product:b.product||defaultFountainProduct(),top,tierKey:top?'top':(b.junctionKey||null),tierIndex,
+  label:slotLabel(b),productLabel:productLabel(b)};
+}
+function groupView(f){
+ const p=f.preset;
+ return {id:f.id,kind:groupKind(f),preset:f.presetKey,presetName:p?.name||'',baseSize:f.baseSize,weightId:f.weight?.id??null,
+  ribbonStyle:f.ribbonStyle||null,height:f.targetHeight,busy:!!f.layoutBusy,
+  heightMin:p.lowerMin,heightMax:f.mode?looseMaxLength(f.balloons[0].product,f.mode):fountainLowerMax(f),
+  balloons:f.balloons.map(b=>balloonView(b,f))};
+}
+const api=Object.freeze({
+ on:bus.on,
+ isReady:()=>ready&&!testing,
+ limits:()=>({fountains:MAX_FOUNTAINS,balloons:MAX_BALLOONS,fountainCount:fountains.filter(f=>!f.mode).length,balloonCount:balloons.length}),
+ // данные для интерфейса (копии, а не внутренние объекты)
+ scene:()=>fountains.map(groupView),
+ group:id=>{const f=getFountain(id);return f?groupView(f):null},
+ palette:kind=>kind==='latex'?EDITOR_COLORS.map(([name,color])=>({name,color})):[...FOIL_CHROME_COLORS,...EDITOR_COLORS].map(([name,color])=>({name,color})),
+ ribbonStyles:()=>Object.entries(RIBBON_STYLES).map(([key,s])=>({key,label:s.label,color:s.color})),
+ presets:()=>Object.entries(PRESETS).filter(([k])=>k!=='1').map(([k,p])=>({type:Number(k),name:p.name})),
+ bases:()=>[...FOUNTAIN_BASES],
+ sizes:(kind,balloonId=null)=>{
+  const b=balloonId!=null?balloons.find(x=>x.id===balloonId):null,f=b?getFountain(b.fountainId):null;
+  const list=FOIL_SHAPES[kind]?FOIL_SHAPE_SIZES[kind]:kind==='latex'?SEMPERTEX_DATA.map(d=>d.maxDiameterCm):[102];
+  return list.map(sizeCm=>({sizeCm,allowed:!(f&&!f.mode&&!fountainProductAllowed(f.baseSize,{kind,sizeCm},b.fountainRole==='top'))}));
+ },
+ productAllowed:(balloonId,product)=>{const b=balloons.find(x=>x.id===balloonId),f=b&&getFountain(b.fountainId);return !!b&&(!!f.mode||fountainProductAllowed(f.baseSize,product,b.fountainRole==='top'))},
+ // выделение: null — ничего, {fountainId} | {balloonId} | {weightId}
+ selection:()=>({fountainId:selectedFountainId,balloonId:selectedId}),
+ select:target=>{
+  if(!target){selectedFountainId=null;selectedId=null}
+  else if(target.balloonId!=null){const b=balloons.find(x=>x.id===target.balloonId);if(!b)return;selectedId=b.id;selectedFountainId=b.fountainId}
+  else if(target.weightId!=null){const f=fountains.find(x=>x.weight?.id===target.weightId);selectedFountainId=f?.id??null;selectedId=null}
+  else if(target.fountainId!=null){selectedFountainId=target.fountainId;selectedId=null}
+ },
+ selectBalloon:id=>selectBalloon(id),
+ selectWeight:id=>selectWeight(id),
+ highlight:ids=>highlightBalloons(ids),
+ setViewInset:inset=>setViewInset(inset),
+ screenPoint:target=>{const b=target.balloonId!=null?balloons.find(x=>x.id===target.balloonId):null,w=target.weightId!=null?getWeight(target.weightId):null,o=b?.visual||w?.visual;return o?screenPointOf(o.position):null},
+ // добавление и удаление
+ addFountain:(type,{baseSize=30,coords=null}={})=>createFountainPlanned(type,coords,{baseSize}),
+ cancelLayout:fountainId=>{const f=getFountain(fountainId);if(f)cancelFountainPacking(f)},
+ addLoose:(mode,product,color)=>addLoose(mode,product,color),
+ removeFountain:id=>removeFountain(getFountain(id)),
+ resetFountain:id=>{selectedFountainId=id;resetSelectedFountain()},
+ // изменение
+ replaceProduct:(balloonId,product,color)=>replaceBalloonProduct(balloons.find(b=>b.id===balloonId),product,color),
+ recolor:async(balloonIds,color)=>{let done=0;for(const id of balloonIds){const b=balloons.find(x=>x.id===id);if(!b)continue;if(await replaceBalloonProduct(b,productWithColor(b.product,color),color))done++}return done},
+ setRibbonStyle:(fountainId,key)=>setCompositionRibbonStyle(getFountain(fountainId),key),
+ setHeight:(fountainId,meters)=>{selectedFountainId=fountainId;changeFountainHeight(meters)},
+ moveWeight:(weightId,x,z)=>{const w=getWeight(weightId);if(w)queueWeightMove(w,{x,z})},
+ // черновик
+ saveDraft:()=>saveDraftNow(true),
+ restoreDraft:()=>restoreDraft(),
+ // чтение внутренностей — только для старой лабораторной панели и автотестов
+ fountains:()=>fountains,
+ balloons:()=>balloons,
+ diagnostics:()=>window.__candyMultiDiagnostics(),
+});
+window.__candyApi=api; // для автотестов, как __candyMultiDiagnostics
