@@ -85,6 +85,14 @@ body.cs-new .topbar,body.cs-new .panel,body.cs-new .panel-toggle,body.cs-new .pa
 .cs-toast button{height:32px;padding:0 10px;border-radius:8px;border:0;background:rgba(255,255,255,.1);font-weight:600!important;font-size:12.5px!important;white-space:nowrap}
 .cs-hint{position:fixed;left:50%;transform:translateX(-50%);z-index:5;padding:7px 12px;border-radius:999px;background:rgba(18,17,20,.75);border:1px solid rgba(255,255,255,.12);font-size:12.5px;white-space:nowrap;pointer-events:none}
 .cs-toast[hidden],.cs-hint[hidden]{display:none}
+.cs-hover{position:fixed;inset:0;z-index:4;pointer-events:none}
+.cs-hover[hidden]{display:none}
+.cs-hover-line{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cs-hover-line path{fill:none;stroke:rgba(255,255,255,.75);stroke-width:1}
+.cs-hover-dot{position:absolute;left:0;top:0;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.22)}
+.cs-hover-card{position:absolute;left:0;top:0;width:190px;box-sizing:border-box;padding:10px 12px;border-radius:10px;background:rgba(18,17,20,.92);border:1px solid rgba(255,255,255,.14);display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--cs-muted)}
+.cs-hover-card b{font-size:13px;font-weight:600;color:var(--cs-text)}
+.cs-hover-card em{font-style:normal;font-size:11.5px;color:rgba(243,239,236,.45);margin-top:3px}
 @media (min-width:900px){
  .cs-sheet{left:auto;top:0;width:400px;height:auto!important;border-radius:0;border-top:0;border-left:1px solid var(--cs-line);background:#141316;box-shadow:none;transition:none}
  .cs-handle{display:none}

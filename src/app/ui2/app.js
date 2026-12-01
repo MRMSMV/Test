@@ -83,7 +83,10 @@ const UI2=(()=>{if(LAB)return null;
   else if(state.level==='fountain'||state.level==='weight')api.select({fountainId:state.fountainId});
   else api.select(null);
   const g=state.fountainId!=null?group(state.fountainId):null;
-  api.highlight(state.level==='balloon'?[state.balloonId]:state.level==='fountain'&&g?g.balloons.map(b=>b.id):[]);
+  // шар — контур и затемнение остального; фонтан — фонтан поверх затемнения; грузик — кольцо и своя композиция
+  const ids=g?g.balloons.map(b=>b.id):[];
+  api.focus(state.level==='balloon'?{balloonIds:[state.balloonId],outline:true}:state.level==='fountain'?{balloonIds:ids}:state.level==='weight'&&g?{balloonIds:ids,weightId:g.weightId}:{});
+  hideHover();
  }
  function up(){
   if(state.level==='catalog')return go('composition');
@@ -250,6 +253,41 @@ const UI2=(()=>{if(LAB)return null;
   addAndSelect(()=>api.addLoose('single',{kind:'latex',sizeCm:30,finish:'fashion'},api.palette('latex')[0].color),'balloon')},true);
  root.addEventListener('input',e=>{const t=e.target.closest('[data-act="height"]');if(t){const o=body.querySelector('[data-out="h"]');if(o)o.textContent=t.value+' см'}});
  root.addEventListener('change',e=>{const t=e.target.closest('[data-act="height"]');if(t)api.setHeight(state.fountainId,Number(t.value)/100)});
+
+ // ---------- компьютер: выноска при наведении (вариант 4) ----------
+ const view=document.getElementById('view');
+ const hover=document.createElement('div');hover.className='cs-hover';hover.hidden=true;hover.innerHTML='<svg class="cs-hover-line" aria-hidden="true"><path/></svg><span class="cs-hover-dot" aria-hidden="true"></span><div class="cs-hover-card" role="tooltip"><b></b><small></small><em>Клик — выбрать</em></div>';root.append(hover);
+ let hoverTarget=null,hoverFrame=0,lastMove=null;
+ function hideHover(){hoverTarget=null;hover.hidden=true;view.style.cursor=''}
+ function hoverText(t){
+  if(t.weightId!=null){const g=scene().find(x=>x.weightId===t.weightId);return g?['Грузик · '+groupTitle(g),'Тяните, чтобы передвинуть','']:null}
+  const f=findBalloon(t.balloonId);if(!f)return null;const {g,b}=f;
+  const name=g.kind!=='fountain'?groupTitle(g):b.top?'Верхушка':'Ярус '+b.tierIndex;
+  return [name+' · '+colorName(b.product.kind,b.color),b.productLabel,'Клик — выбрать'];
+ }
+ function placeHover(){
+  if(!hoverTarget)return;const p=api.screenPoint(hoverTarget);if(!p||!p.visible){hover.hidden=true;return}
+  const r=view.getBoundingClientRect(),x=r.left+p.x,y=r.top+p.y,left=x>(innerWidth-400)/2;
+  const cx=left?x-250:x+60,cy=Math.max(70,y-86);
+  hover.querySelector('.cs-hover-dot').style.transform=`translate(${x-6}px,${y-6}px)`;
+  const card=hover.querySelector('.cs-hover-card');card.style.transform=`translate(${cx}px,${cy}px)`;
+  const ex=left?cx+190:cx,ey=cy+22;hover.querySelector('.cs-hover-line path').setAttribute('d',`M${x} ${y}L${left?ex+18:ex-18} ${ey}H${ex}`);
+  hover.hidden=false;
+ }
+ function hoverLoop(){hoverFrame=0;if(!hoverTarget)return;placeHover();hoverFrame=requestAnimationFrame(hoverLoop)}
+ view.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'||PHONE()||e.buttons){if(!e.buttons)hideHover();return}
+  lastMove=e;if(lastMove.queued)return;lastMove.queued=true;
+  requestAnimationFrame(()=>{const m=lastMove;if(!m||!api.isReady())return;const t=api.hit(m.clientX,m.clientY);
+   const selected=t&&((t.balloonId!=null&&state.level==='balloon'&&t.balloonId===state.balloonId)||(t.weightId!=null&&state.level==='weight'));
+   if(!t||selected){hideHover();if(t?.weightId!=null)view.style.cursor='grab';return}
+   view.style.cursor=t.weightId!=null?'grab':'pointer';
+   if(hoverTarget&&hoverTarget.balloonId===t.balloonId&&hoverTarget.weightId===t.weightId)return;
+   const txt=hoverText(t);if(!txt){hideHover();return}hoverTarget=t;
+   const card=hover.querySelector('.cs-hover-card');card.querySelector('b').textContent=txt[0];card.querySelector('small').textContent=txt[1];card.querySelector('em').textContent=txt[2];card.querySelector('em').hidden=!txt[2];
+   placeHover();if(!hoverFrame)hoverFrame=requestAnimationFrame(hoverLoop)});
+ });
+ view.addEventListener('pointerleave',hideHover);view.addEventListener('pointerdown',hideHover);
 
  bus.on('ready',()=>{go('composition',{fountainId:null,balloonId:null})});
  return {state,render,go};

@@ -44,7 +44,9 @@ const api=Object.freeze({
  },
  selectBalloon:id=>selectBalloon(id),
  selectWeight:id=>selectWeight(id),
- highlight:ids=>highlightBalloons(ids),
+ highlight:ids=>setFocus({balloonIds:ids}),
+ focus:opts=>setFocus(opts),
+ hit:(clientX,clientY)=>{const h=hitTest({clientX,clientY,pointerType:'mouse'});return h?.kind==='balloon'?{balloonId:h.balloon.id}:h?.kind==='weight'?{weightId:h.weight.id}:null},
  setViewInset:inset=>setViewInset(inset),
  screenPoint:target=>{const b=target.balloonId!=null?balloons.find(x=>x.id===target.balloonId):null,w=target.weightId!=null?getWeight(target.weightId):null,o=b?.visual||w?.visual;return o?screenPointOf(o.position):null},
  // добавление и удаление
