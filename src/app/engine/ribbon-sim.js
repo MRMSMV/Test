@@ -63,7 +63,7 @@ function simulateRibbon(b){
 }
 function drawRibbon(b){
  const r=b.ribbon;if(!r?.mesh||r.nodes.length<2||r.frozen)return;
- const positions=r.mesh.geometry.attributes.position,nodes=r.nodes,last=nodes.length-1;
+ const positions=r.mesh.geometry.attributes.position,nodes=visualRibbonNodes(b,r.nodes),last=nodes.length-1;
  const tangent=new THREE.Vector3(),side=r.baseSide.clone(),beforeSide=new THREE.Vector3(),fallback=new THREE.Vector3(),width=.005;
  for(let i=0;i<=last;i++){
   const p=nodes[i],before=nodes[Math.max(0,i-1)],after=nodes[Math.min(last,i+1)];tangent.subVectors(after,before).normalize();

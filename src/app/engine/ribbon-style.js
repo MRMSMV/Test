@@ -17,7 +17,7 @@ function applyCompositionRibbonStyle(f){
  for(const seg of f.segments)applyRibbonMaterial(seg.ribbon.mesh.material,f.ribbonStyle);
  for(const j of Object.values(f.junctions))applyRibbonMaterial(j.mesh.material,f.ribbonStyle);
  const seen=new Set();f.weight.visual?.traverse(o=>{if(o.isMesh&&o.material.userData.ribbonAccent&&!seen.has(o.material)){seen.add(o.material);applyRibbonMaterial(o.material,f.ribbonStyle)}});
- // Only vertex strip width and visual node radius change; bodies, sensor radii and rope lengths stay as in v53.
+ // Only vertex strip width and visual node radius change; bodies, sensor radii and rope lengths stay as in v55.
  for(const b of f.balloons){b.ribbon.frozen=false;drawRibbon(b)}for(const seg of f.segments)drawRibbon(seg);
 }
 function setCompositionRibbonStyle(f,key){

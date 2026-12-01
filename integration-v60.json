@@ -1,0 +1,11 @@
+{
+  "version": "v60",
+  "rollback": "v56",
+  "privateDocumentationIncluded": false,
+  "realIPhoneTested": false,
+  "sha256": {
+    "candysky-rapier-lab-1-v60-selection-sheet.html": "86c8c8cace3939ac275b79e868b101f4ce9fb9436bf2085e66ad6bb326ac3e4b",
+    "test-report-v60.json": "607b02d25d78193b5d0eedde42dc0598fd85abc58d07960c178d53bee01b588b",
+    "version-retention.json": "1b01561803bd33054ac80ca58cd887e12d7a658e403fa6ed2551a2dc2b9575fa"
+  }
+}

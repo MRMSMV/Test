@@ -24,6 +24,34 @@ function fountainBodyMeasure(spec){
  if(spec.kind==='latex'){const main=spec.parts.reduce((a,b)=>b.r>a.r?b:a);return {width:spec.sizeCm/100,heightScale:(spec.top-spec.tie)/(ref.top-ref.tie),center:main.y-spec.tie,radius:main.r}}
  return {width:(spec.width||spec.radius*2)*.82,heightScale:Math.max(.65,(spec.top-spec.tie)/(ref.top-ref.tie)),center:(spec.geometry.boundingBox.max.y+spec.geometry.boundingBox.min.y)/2-spec.tie,radius:Math.max(spec.width||spec.radius*2,spec.height||spec.radius*2)/2};
 }
+const COMPACT_FOUNTAIN_LENGTHS=Object.freeze({"23":{"7":{"top":0.4140029956695232,"side":{"upper":0.2146675477474383,"lower":0.19933421441410498},"links":{"upper":0.21466825260935543}},"11":{"top":0.4140029956695232,"side":{"upper":0.2146675477474383,"middle":0.2031675477474383,"lower":0.2070005329999273},"links":{"middle":0.22808491927602206,"upper":0.22233491927602209}},"13":{"top":0.4140029956695232,"side":{"upper":0.2146675477474383,"middle":0.19933386633326064,"lower":0.1993333915282901},"links":{"middle":0.21466825260935543,"upper":0.20700158594268878}},"15":{"top":0.4140029956695232,"side":{"crown":0.2146675477474383,"upper":0.20700088108077164,"middle":0.2070005329999273,"lower":0.1955005329999273},"links":{"middle":0.21466825260935543,"upper":0.2261682526093554,"crown":0.22233491927602209}}},"25":{"7":{"top":0.458064076813047,"side":{"upper":0.24158748472580557,"lower":0.2249208180591389},"links":{"upper":0.23319078576376995}},"11":{"top":0.44973074347971365,"side":{"upper":0.23325415139247224,"middle":0.21658748472580558,"lower":0.2166187698107108},"links":{"middle":0.24569078576376996,"upper":0.23319078576376995}},"13":{"top":0.44973074347971365,"side":{"upper":0.23325415139247224,"middle":0.2166187698107108,"lower":0.21666143760784393},"links":{"middle":0.23319078576376995,"upper":0.22485745243043662}},"15":{"top":0.44973074347971365,"side":{"crown":0.23533748472580557,"upper":0.2249208180591389,"middle":0.2228687698107108,"lower":0.2166187698107108},"links":{"middle":0.24152411909710328,"upper":0.24569078576376996,"crown":0.24152411909710328}}},"45":{"7":{"top":0.712214823539055,"side":{"upper":0.3750578464166939,"lower":0.3263078464166938},"links":{"upper":0.34926078893244084}},"11":{"top":0.712214823539055,"side":{"upper":0.3750578464166939,"middle":0.36005784641669386,"lower":0.3421636496395209},"links":{"middle":0.37176078893244086,"upper":0.38676078893244087}},"13":{"top":0.730964823539055,"side":{"upper":0.3900578464166939,"middle":0.3721636496395209,"lower":0.38059094532815496},"links":{"middle":0.3942607889324409,"upper":0.37926078893244086}},"15":{"top":0.712214823539055,"side":{"crown":0.3750578464166939,"upper":0.3750578464166939,"middle":0.3646636496395209,"lower":0.3421636496395209},"links":{"middle":0.37926078893244086,"upper":0.38676078893244087,"crown":0.4017607889324409}}}});
+function compactFountainParameters(base,type,products){
+ const candidate=COMPACT_FOUNTAIN_LENGTHS[base]?.[type];
+ return candidate&&products.length===Number(type)&&products.every(p=>(p?.kind||'latex')==='latex'&&(p?.sizeCm??30)===base)?candidate:null;
+}
+function applyCompactFountainLengths(base,type,products,layout){
+ const params=compactFountainParameters(base,type,products);if(!params)return layout;
+ layout.lengths[0]=params.top;let i=1;
+ for(const tier of PRESETS[type].tiers)for(let j=0;j<tier.count;j++,i++){
+  layout.lengths[i]=params.side[tier.key];
+ }
+ layout.links={...params.links};return layout;
+}
+function migrateCompactFountainSnapshot(s){
+ if(!s||s.schema!==4||s.contactLayoutVersion===1)return s;
+ const copy=structuredClone(s);copy.contactLayoutVersion=1;
+ for(const f of copy.fountains){
+  if(f.mode||f.legacyLayout||!Array.isArray(f.products))continue;
+  const params=compactFountainParameters(f.baseSize,f.type,f.products);if(!params)continue;
+  const current=f.ribbonLengths?.slice();if(!current||!Array.isArray(f.positions))continue;
+  f.ribbonLengths=[params.top,...PRESETS[f.type].tiers.flatMap(t=>Array(t.count).fill(params.side[t.key]))];
+  f.positions=f.positions.map((position,i)=>{const point={...position},length=point.placementLength??current[i];delete point.placementLength;if(length>f.ribbonLengths[i])point.placementLength=length;return point});
+  const currentLinks={...f.tierLengths,...f.tierPlacementLengths};f.tierLengths={...params.links};f.tierPlacementLengths={};
+  for(const [key,length] of Object.entries(params.links))if(currentLinks[key]>length)f.tierPlacementLengths[key]=currentLinks[key];
+ }
+ return copy;
+}
+
 function fountainLayout(base,type,products){
  const preset=PRESETS[type],specs=products.map(productSpec),measures=specs.map(fountainBodyMeasure),lengths=[],relative=[],links={},tierData={};let cursor=1;
  for(const tier of preset.tiers){
@@ -45,10 +73,10 @@ function fountainLayout(base,type,products){
  const uniform=specs[0].kind==='latex'&&crown.ids.every(i=>specs[i].kind==='latex'&&specs[i].sizeCm===specs[0].sizeCm);
  const topLength=uniform?TOP_LENGTH*measures[0].heightScale:specs[0].kind==='latex'&&!isLargeTopProduct(top)?TOP_LENGTH+contactLength(measures[0],crown.ids)-contactLength(reference):topRibbonLength(top)+contactLength(measures[0],crown.ids)-contactLength(measures[0]);
  lengths[0]=THREE.MathUtils.clamp(topLength,.12,1.5);relative[0]={x:0,y:lengths[0],z:0};
- return {lengths,links,relative};
+ return applyCompactFountainLengths(base,type,products,{lengths,links,relative});
 }
 function fountainLowerMax(f,layout=f.layout,products=f.balloons.map(b=>b.product)){
- if(f.mode)return looseMaxLength(products[0],f.mode);if(!layout)return f.preset.lowerMax;
+ if(f.mode)return looseMaxLength(products[0],f.mode);if(Number.isFinite(layout?.packingRise))return Math.max(f.preset.lowerMin,Math.min(f.preset.lowerMax,ROOM_HEIGHT-.025-layout.packingRise));if(!layout)return f.preset.lowerMax;
  const s=productSpec(products[0]),rise=Object.values(layout.links).reduce((a,b)=>a+b,0),clearance=ROOM_HEIGHT-WEIGHT_ANCHOR_Y-rise-layout.lengths[0]+s.tie-s.top-.025;
  return Math.max(f.preset.lowerMin,Math.min(f.preset.lowerMax,clearance));
 }

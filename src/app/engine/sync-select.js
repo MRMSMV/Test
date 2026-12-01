@@ -1,6 +1,6 @@
-function syncBalloon(b){if(!b.body||!b.visual)return;const p=b.body.translation(),q=b.body.rotation();b.visual.position.set(p.x,p.y,p.z);b.visual.quaternion.set(q.x,q.y,q.z,q.w)}
+function syncBalloon(b){if(!b.body||!b.visual)return;const p=b.body.translation(),q=b.body.rotation();b.visual.position.set(p.x,p.y,p.z);b.visual.quaternion.set(q.x,q.y,q.z,q.w);if(b.visualTransition){const tr=b.visualTransition,t=THREE.MathUtils.smoothstep((performance.now()-tr.start)/450,0,1);b.visual.position.lerpVectors(tr.position,vec(p),t);b.visual.quaternion.copy(tr.quaternion).slerp(new THREE.Quaternion(q.x,q.y,q.z,q.w),t);if(t>=1)delete b.visualTransition}}
 function syncBody(){for(const w of weights)if(w.body&&w.visual){const p=w.body.translation();w.visual.position.set(p.x,p.y,p.z)}
- for(const f of fountains)for(const j of Object.values(f.junctions))if(j.body&&j.mesh)j.mesh.position.copy(vec(j.body.translation()));
+ for(const f of fountains)for(const j of Object.values(f.junctions))if(j.body&&j.mesh){const p=vec(j.body.translation());j.mesh.position.copy(p);if(j.visualTransition){const tr=j.visualTransition,t=THREE.MathUtils.smoothstep((performance.now()-tr.start)/450,0,1);j.mesh.position.lerpVectors(tr.position,p,t);if(t>=1)delete j.visualTransition}}
  for(const b of balloons)syncBalloon(b)
 }
 function selectWeight(id){const f=fountains.find(f=>f.weight.id===id);if(!f)return;selectedFountainId=f.id;selectedId=f.balloons[0]?.id||null;bus.emit('change')}

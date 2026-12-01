@@ -63,6 +63,7 @@ const UI2=(()=>{if(LAB)return null;
  bus.on('message',({text,problem})=>{if(problem){lastProblem=performance.now();toast(text)}});
  // «недоступно» показываем, только если движок сам не сообщил причину
  const refused=(ok,text,t0)=>{if(ok===false&&lastProblem<t0)toast(text)};
+ bus.on('editorStatus',text=>{if(state.busy&&text)hint(text,6000)});
 
  // ---------- данные ----------
  const scene=()=>api.scene();
@@ -177,6 +178,7 @@ const UI2=(()=>{if(LAB)return null;
   const title=loose?groupTitle(g):b.top?'Верхушка':`Ярус ${b.tierIndex}`;
   return `<div class="cs-head">${crumbs(loose?[['Композиция','to-composition'],[title]]:[['Композиция','to-composition'],[groupTitle(g),'to-fountain'],[title]])}</div>
    <div class="cs-headrow">${upBtn}<div class="cs-title2 r"><b>${esc(title)}</b><small>${esc(b.productLabel)}</small></div></div>
+   ${g.busy?'<div class="cs-row"><span class="cs-note">Рассчитываю посадку шаров…</span><button type="button" class="cs-opt" data-act="cancel-layout" data-keep="1">Отменить расчёт</button></div>':''}
    ${sec(`Цвет · <em>${esc(colorName(p.kind,b.color))}</em>`,colors)}
    ${typeRow}${digitRow}${sizeRow}
    ${loose?heightSection(g,g.kind==='ceiling'?'Длина ленты':'Лента до грузика')+ribbonSection(g)+`<div class="cs-row">${deleteButton(g)}</div>`:''}`;
@@ -223,7 +225,7 @@ const UI2=(()=>{if(LAB)return null;
   if(a==='open-balloon')return go('balloon',{balloonId:Number(t.dataset.id)});
   if(a==='cat'){state.catalog=t.dataset.k||null;return render()}
   if(a==='set'){state[t.dataset.k]=t.dataset.k==='figure'?v:Number(v);return render()}
-  if(a==='ceil'){state.ceilingCount=Math.max(1,Math.min(20,state.ceilingCount+Number(v)));return render()}
+  if(a==='ceil'){state.ceilingCount=Math.max(1,Math.min(40,state.ceilingCount+Number(v)));return render()}
   if(a==='ceil-color'){body.querySelectorAll('[data-act="ceil-color"]').forEach(x=>x.classList.toggle('on',x===t));body.querySelector('[data-act="add-ceiling"]').dataset.color=v;return}
   if(a==='add-fountain')return addAndSelect(()=>api.addFountain(state.fountainType,{baseSize:state.fountainBase}),'fountain');
   if(a==='add-figure')return addAndSelect(()=>api.addLoose('single',{kind:state.figure,sizeCm:state.figure==='foilStar'?42:37,foilFinish:'chrome'},0xffbf40),'balloon');
@@ -235,6 +237,7 @@ const UI2=(()=>{if(LAB)return null;
   if(a==='kind'&&f){const prod=defaultProduct(v,f.b.id);if(!prod)return;const color=v==='latex'?api.palette('latex')[0].color:0xffbf40;if(v!=='latex')prod.foilFinish='chrome';
    const t0=performance.now();return run(()=>api.replaceProduct(f.b.id,prod,f.b.product.kind===v?f.b.color:color)).then(ok=>refused(ok,'Здесь такой вид недоступен.',t0))}
   if(a==='digit'&&f)return run(()=>api.replaceProduct(f.b.id,{...f.b.product,digit:Number(v)},f.b.color));
+  if(a==='cancel-layout'){api.cancelLayout(state.fountainId);return}
   if(a==='palette')return applyPalette(Number(v));
   if(a==='ribbon')return run(()=>api.setRibbonStyle(state.fountainId,v));
   if(a==='reset'){api.resetFountain(state.fountainId);return}

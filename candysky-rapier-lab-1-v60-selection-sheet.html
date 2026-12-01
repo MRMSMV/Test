@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fffaf8">
-<title>CandySky — Rapier Lab 1.9 · несколько фонтанов · v53</title>
+<title>CandySky — Rapier Lab 1.9 · несколько фонтанов · v60</title>
 <style>
 :root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#26313a;background:#fffaf8;color-scheme:light}
 *{box-sizing:border-box}
@@ -159,11 +159,110 @@ button:hover{background:#faf4f3}button.primary{background:#f4d4d2;border-color:#
 @media(max-width:750px){.library-grid select{min-height:44px}.fountain-chip{min-height:45px}.fountain-list{gap:6px}}
 .balloon-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:10px 0}.balloon-slots button{font-size:10px;padding:5px;min-height:38px}.balloon-slots button[aria-pressed="true"]{background:#f8dfe6}#balloonEditor{display:grid;gap:9px}#balloonEditor label{display:flex;justify-content:space-between;align-items:center;gap:9px}#balloonEditor select{min-height:38px;max-width:65%;border:1px solid #e8dee0;border-radius:9px;background:white}#editorStatus{color:#88505c}
 </style>
+<style>
+/* Новый интерфейс v56: тёмная панель в стиле утверждённых макетов. Старая панель скрыта (кроме ?lab). */
+body.cs-new .topbar,body.cs-new .panel,body.cs-new .panel-toggle,body.cs-new .panel-backdrop,body.cs-new .tip{display:none!important}
+#cs{--cs-bg:rgba(20,19,22,.96);--cs-line:rgba(255,255,255,.08);--cs-line2:rgba(255,255,255,.14);--cs-text:#f3efec;--cs-muted:rgba(243,239,236,.62);--cs-accent:#f3bdbb;--cs-ink:#2a1a1c;--cs-danger:#e99a9a;
+ font:400 14px/1.4 Inter,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--cs-text);-webkit-font-smoothing:antialiased}
+/* сброс глобальных стилей кнопок лабораторной панели (min-height, тень, белый фон при наведении) */
+:where(#cs) button{min-height:0;padding:0;box-shadow:none;border:0;border-radius:0;background:none;font:inherit;font-weight:inherit;color:inherit;cursor:pointer}
+:where(#cs) button:hover{background:none}
+#cs button:disabled{opacity:.4;cursor:default}
+#cs :focus-visible{outline:2px solid var(--cs-accent);outline-offset:2px}
+.cs-top{position:fixed;left:16px;top:calc(env(safe-area-inset-top,0px) + 14px);display:flex;align-items:center;gap:12px;z-index:5;pointer-events:none}
+.cs-top>*{pointer-events:auto}
+.cs-title{font-weight:600;font-size:15px;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.cs-icon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(18,17,20,.55);border:1px solid rgba(255,255,255,.12);color:var(--cs-text);text-decoration:none;flex:none}
+.cs-icon.ghost{background:none;border-color:transparent}
+.cs-sheet{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--cs-bg);border-top:1px solid rgba(255,255,255,.1);border-radius:20px 20px 0 0;display:flex;flex-direction:column;transition:height .28s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 40px rgba(0,0,0,.35)}
+.cs-handle{display:flex;justify-content:center;padding:9px 0 6px;touch-action:none;cursor:grab;flex:none}
+.cs-handle span{width:36px;height:4px;border-radius:4px;background:rgba(255,255,255,.24)}
+.cs-body{flex:1;min-height:0;overflow:auto;padding:0 16px 12px;display:flex;flex-direction:column;gap:16px;overscroll-behavior:contain}
+.cs-foot{flex:none;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 12px);border-top:1px solid var(--cs-line);font-size:12.5px;color:var(--cs-muted)}
+.cs-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:28px}
+.cs-head h2{margin:0;font-size:20px;font-weight:600;letter-spacing:-.3px}
+.cs-crumbs{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--cs-muted);white-space:nowrap;overflow:hidden}
+.cs-crumbs button{background:none;border:0;padding:6px 0;color:rgba(243,239,236,.7)}
+.cs-crumbs button:hover{color:var(--cs-text)}
+.cs-crumbs b{color:var(--cs-text);font-weight:600}
+.cs-crumbs i{font-style:normal;color:rgba(243,239,236,.32)}
+.cs-headrow{display:flex;align-items:center;gap:10px}
+.cs-up{height:40px;padding:0 12px 0 9px;border-radius:10px;border:1px solid var(--cs-line2);background:rgba(255,255,255,.05);display:inline-flex;align-items:center;gap:6px;font-weight:600!important;font-size:13px!important;white-space:nowrap;align-self:flex-start}
+.cs-title2{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.cs-title2.r{text-align:right;align-items:flex-end}
+.cs-title2 b{font-size:16px;font-weight:600}
+.cs-title2 small{font-size:12.5px;color:var(--cs-muted)}
+.cs-sec{display:flex;flex-direction:column;gap:9px}
+.cs-lbl{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(243,239,236,.58)}
+.cs-lbl em{font-style:normal;color:var(--cs-text);letter-spacing:.02em;text-transform:none;font-size:12.5px}
+.cs-list{display:flex;flex-direction:column}
+.cs-line{display:flex;align-items:center;gap:12px;padding:12px 0;border:0;border-top:1px solid var(--cs-line);background:none;text-align:left;width:100%}
+.cs-line:last-child{border-bottom:1px solid var(--cs-line)}
+.cs-line>span:not(.cs-sw){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cs-line b{font-weight:600}
+.cs-line small{color:var(--cs-muted);font-size:12.5px}
+.cs-chev{opacity:.6;flex:none}
+.cs-sw{display:flex;gap:3px;flex:none}
+.cs-sw i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.cs-empty{margin:8px 0;color:var(--cs-muted)}
+.cs-add{height:46px;border-radius:12px;border:1px dashed rgba(255,255,255,.26);background:none;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600!important}
+.cs-add:hover{border-color:rgba(255,255,255,.45)}
+.cs-note{margin:0;font-size:12.5px;line-height:1.5;color:rgba(243,239,236,.58)}
+.cs-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cs-tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;min-height:88px;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);text-align:left;font-weight:600!important}
+.cs-tile:hover{border-color:rgba(255,255,255,.3)}
+.cs-tile small{display:block;margin-top:2px;font-weight:500;font-size:12px;color:var(--cs-muted)}
+.cs-opts{display:flex;flex-wrap:wrap;gap:6px}
+.cs-opt{min-height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--cs-line2);background:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:500!important;font-size:13px!important}
+.cs-opt small{font-size:11.5px;color:var(--cs-muted)}
+.cs-opt:hover{border-color:rgba(255,255,255,.3)}
+.cs-opt.on{border-color:var(--cs-text);background:rgba(255,255,255,.08)}
+.cs-opt.danger{color:var(--cs-danger)}
+.cs-dots{display:flex;flex-wrap:wrap;gap:12px;padding-left:3px}
+.cs-dot{width:32px;height:32px;border-radius:50%;border:0;padding:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);position:relative}
+.cs-dot::after{content:"";position:absolute;inset:-6px}
+.cs-dot.sm{width:26px;height:26px}
+.cs-dot.on{box-shadow:0 0 0 2px #141316,0 0 0 3.5px var(--cs-text)}
+.cs-seg{display:flex;padding:3px;border-radius:10px;background:rgba(255,255,255,.07)}
+.cs-seg button{flex:1;height:34px;border:0;border-radius:8px;background:none;color:rgba(243,239,236,.65)!important;font-weight:600!important;font-size:12.5px!important}
+.cs-seg button.on{background:rgba(255,255,255,.14);color:var(--cs-text)!important}
+.cs-keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.cs-key{height:42px;border-radius:9px;border:1px solid var(--cs-line2);background:none;font-weight:600!important;font-size:17px!important}
+.cs-key.on{border-color:var(--cs-text);background:rgba(255,255,255,.1)}
+.cs-pals{display:flex;gap:8px}
+.cs-pal{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 0 8px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:none;font-size:12px!important;color:rgba(243,239,236,.78)!important}
+.cs-pal:hover{border-color:rgba(255,255,255,.3)}
+.cs-pal span{display:flex;flex-direction:column;align-items:center;gap:2px}
+.cs-pal i{width:13px;height:13px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.cs-range{width:100%;accent-color:var(--cs-accent);height:28px;margin:0}
+.cs-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cs-confirm{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cs-step{display:inline-flex;align-items:center;border-radius:9px;border:1px solid var(--cs-line2);align-self:flex-start}
+.cs-step button{width:40px;height:36px;border:0;background:none;font-size:18px!important}
+.cs-step b{min-width:32px;text-align:center;font-variant-numeric:tabular-nums}
+.cs-cta{height:48px;border-radius:12px;border:0;background:var(--cs-accent);color:var(--cs-ink)!important;font-weight:600!important;font-size:15px!important}
+.cs-cta:hover{background:#f6cac8}
+.cs-toast{position:fixed;left:12px;right:12px;z-index:7;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-radius:12px;background:#2a282d;border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:13px}
+.cs-toast span{flex:1}
+.cs-toast button{height:32px;padding:0 10px;border-radius:8px;border:0;background:rgba(255,255,255,.1);font-weight:600!important;font-size:12.5px!important;white-space:nowrap}
+.cs-hint{position:fixed;left:50%;transform:translateX(-50%);z-index:5;padding:7px 12px;border-radius:999px;background:rgba(18,17,20,.75);border:1px solid rgba(255,255,255,.12);font-size:12.5px;white-space:nowrap;pointer-events:none}
+.cs-toast[hidden],.cs-hint[hidden]{display:none}
+@media (min-width:900px){
+ .cs-sheet{left:auto;top:0;width:400px;height:auto!important;border-radius:0;border-top:0;border-left:1px solid var(--cs-line);background:#141316;box-shadow:none;transition:none}
+ .cs-handle{display:none}
+ .cs-body{padding:22px 24px 16px;gap:20px}
+ .cs-foot{padding:14px 24px 18px}
+ .cs-top{left:28px;top:22px}
+ .cs-toast{left:auto;right:424px;width:min(460px,calc(100vw - 460px));bottom:24px}
+ .cs-hint{left:calc((100vw - 400px)/2);bottom:28px}
+}
+
+</style>
 </head>
 <body>
 <div class="app" id="app">
  <canvas id="view" aria-label="Единая 3D-сцена нескольких фонтанов CandySky"></canvas>
- <header class="topbar"><div class="brand"><strong>CandySky · Фонтаны · v53</strong><small>Несколько композиций · высота сцены 3 м</small></div><div class="state" id="status"><i></i><span id="statusText">Загрузка движка</span></div></header>
+ <header class="topbar"><div class="brand"><strong>CandySky · Фонтаны · v60</strong><small>Несколько композиций · высота сцены 3 м</small></div><div class="state" id="status"><i></i><span id="statusText">Загрузка движка</span></div></header>
  <div class="panel-backdrop" id="panelBackdrop" aria-hidden="true"></div>
  <button type="button" class="panel-toggle" id="panelToggle" aria-controls="labPanel" aria-expanded="false" aria-label="Открыть управление фонтанами"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16M9 4v6M15 14v6"/></svg><span>Управление</span><span class="panel-toggle-count" id="panelToggleCount">0</span></button>
  <section class="panel" id="labPanel" aria-label="Управление фонтанами" aria-hidden="true" inert>
@@ -175,7 +274,7 @@ button:hover{background:#faf4f3}button.primary{background:#f4d4d2;border-color:#
   <div class="action-heading">Отдельные шары</div>
   <p class="blurb">Тип, размер и цвет — в настройках шара ниже. Под потолком пока доступен гелиевый латекс.</p>
   <div class="actions"><button id="addSingle" type="button">+ Шар с грузиком</button><button id="addCeiling" type="button">+ Под потолок</button></div>
-  <label class="labelrow" for="ceilingCount">Количество под потолок <input id="ceilingCount" type="number" min="1" max="20" value="1" style="width:65px"></label>
+  <label class="labelrow" for="ceilingCount">Количество под потолок <input id="ceilingCount" type="number" min="1" max="100" value="1" style="width:65px"></label>
   <div class="action-heading">Композиции в комнате (коснись для выбора)</div>
   <div class="fountain-list" id="fountainList" role="group" aria-label="Добавленные фонтаны"></div>
   <div class="actions"><button id="deleteFountain" type="button">Удалить выбранный</button><button id="resetFountain" type="button">Сбросить выбранный</button></div>
@@ -208,7 +307,7 @@ button:hover{background:#faf4f3}button.primary{background:#f4d4d2;border-color:#
  <div class="load" id="loading"><h2>Загрузка CandySky 3D</h2><p id="loadText">Подключаю Three.js и Rapier…</p><button id="retry" hidden>Повторить</button><button id="copyError" hidden>Скопировать ошибку</button></div>
 </div>
 <script type="module">
-// CandySky v53: единый экспериментальный мир для нескольких независимых фонтанов.
+// CandySky v60: единый экспериментальный мир для нескольких независимых фонтанов.
 // Оригинальные v16 / v17 / v18 / v19 остаются неизменными файлами.
 // Реальная физика Rapier + XPBD локально, библиотеки тестово загружаются с CDN (не production/offline).
 const THREE_SOURCES=[['jsDelivr · Three.js 0.164.1','https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js']];
@@ -216,7 +315,7 @@ const RAPIER_SOURCES=[['jsDelivr · Rapier 0.21.0 (WASM внутри)','https://
 let lastLoadReport='',loadAttempt=0;
 const describeError=err=>String(err?.message||err||'Ошибка без описания');
 async function loadLibrary(label,sources,verify){
- const [provider,url]=sources[0];el('loadText').textContent='Загрузка '+label+' — '+provider+'…';
+ const [provider,url]=sources[0];bus.emit('loading','Загрузка '+label+' — '+provider+'…');
  try{const lib=await verify(await import(url));lastLoadReport+='\n'+label+': '+provider+' — OK';return lib}
  catch(err){lastLoadReport+='\n'+label+': '+describeError(err);throw new Error(label+': '+describeError(err)+' (проверьте интернет и HTTPS-доступ к библиотеке)')}
 }
@@ -229,6 +328,9 @@ const loadRapier=()=>loadLibrary('Rapier',RAPIER_SOURCES,async m=>{
  if(typeof lib?.World!=='function'||typeof lib?.JointData?.rope!=='function')throw Error('Некорректный API Rapier / JointData.rope');return lib;
 });
 
+// Шина событий: движок сообщает интерфейсу, что изменилось, но не трогает DOM сам.
+const bus=(()=>{const handlers={};return {on(type,fn){(handlers[type]??=[]).push(fn);return ()=>{handlers[type]=handlers[type].filter(h=>h!==fn)}},emit(type,data){for(const fn of handlers[type]||[])fn(data)}}})();
+const notify=(text,problem=false)=>bus.emit('message',{text,problem});
 const WEIGHT_BODY_Y=.02736,WEIGHT_TIE_Y=.03078,WEIGHT_ANCHOR_Y=WEIGHT_BODY_Y+WEIGHT_TIE_Y;
 const LENGTH_MIN=.10,LENGTH_MAX=1.80,DT=1/60,ROOM_HALF=2.5,ROOM_HEIGHT=3.0;
 const AIR_DENSITY=1.225,GRAVITY=9.81,RIBBON_AIR_DAMPING=8.5,RIBBON_BEND_COMPLIANCE=.00012,RIBBON_WIND_DECAY=2.8;
@@ -520,7 +622,7 @@ function updateSizeReference(){updateTopRibbonHint();if(FOIL_SHAPES[el('productK
 let editorSelectionKey='';
 function renderBalloonEditor(){const f=selectedFountain(),b=chosen();if(b){const key=b.id+':'+JSON.stringify(b.product||null);if(key!==editorSelectionKey){editorSelectionKey=key;const product=b.product||defaultFountainProduct();el('productKind').value=product.kind;updateProductSizes(product.sizeCm);if(product.kind==='latex')el('productFinish').value=product.finish||'fashion';if(product.kind==='foilDigit')el('productDigit').value=String(product.digit);const color=String(b.color);if([...el('productColor').options].some(o=>o.value===color))el('productColor').value=color}else updateProductSizes(Number(el('productSize').value))}const list=el('balloonSlots');list.replaceChildren();
  for(const item of f?.balloons||[]){const btn=document.createElement('button');btn.type='button';btn.dataset.slotId=item.id;btn.setAttribute('aria-pressed',String(item.id===b?.id));btn.textContent=slotLabel(item);btn.style.borderColor=item.id===b?.id?'#a46874':'';list.append(btn)}
- el('selectedBalloonInfo').textContent=b?slotLabel(b)+' · '+productLabel(b)+(b.fountainRole==='top'||b.product?.kind==='foilStar'?' · лента '+((b.placementTarget??b.length)*100).toLocaleString('ru-RU',{maximumFractionDigits:1})+' см':''):'Выбери шар';el('replaceBalloon').disabled=!ready||!b;
+ el('selectedBalloonInfo').textContent=b?slotLabel(b)+' · '+productLabel(b)+(b.fountainRole==='top'||b.product?.kind==='foilStar'?' · лента '+((b.placementTarget??b.length)*100).toLocaleString('ru-RU',{maximumFractionDigits:1})+' см':''):'Выбери шар';el('replaceBalloon').disabled=!ready||!b||!!f?.layoutBusy;
  for(const item of balloons){const mat=item.visual?.children[0]?.material;if(mat?.emissive){mat.emissive.setHex(item.id===b?.id?0x24131c:0);mat.emissiveIntensity=.18}}
 }
 // Query the approved convex sectors without stepping physics or moving neighbours.
@@ -591,7 +693,7 @@ function reelFoilPlacements(){for(const b of balloons){
  if(typeof b.joint?.setLimits==='function')b.joint.setLimits(0,b.length);
  else{if(b.joint)world.removeImpulseJoint(b.joint,true);const j=getFountain(b.fountainId)?.junctions[b.junctionKey];b.joint=world.createImpulseJoint(RAPIER.JointData.rope(b.length,{x:b.tieX||0,y:b.tieY,z:0},{x:0,y:0,z:0}),b.body,j.body,true)}
  b.ribbon.segmentLength=b.length/(b.ribbon.nodes.length-1);b.body.wakeUp();
- if(Math.abs(b.length-b.placementTarget)<.000001){delete b.placementTarget;b.body.setAdditionalSolverIterations(isLargeTopProduct(b.product)?32:0);if(selectedId===b.id){renderBalloonEditor();el('editorStatus').textContent='Шар размещён.'}requestDraftSave()}
+ if(Math.abs(b.length-b.placementTarget)<.000001){delete b.placementTarget;b.body.setAdditionalSolverIterations(isLargeTopProduct(b.product)?32:0);if(selectedId===b.id){bus.emit('editor');bus.emit('editorStatus','Шар размещён.')}requestDraftSave()}
 }}
 
 function fitReplacement(b,spec,length=b.length){return fitFoilReplacement(b,spec,length)}
@@ -600,19 +702,15 @@ async function replaceBalloonProduct(b,product,color){
  const spec=productSpec(product);if(b.placementMode)return replaceLooseProduct(b,product,color);
  const f=getFountain(b.fountainId),index=f.balloons.indexOf(b);
  if(!fountainProductAllowed(f.baseSize,product,index===0)){
-  el('editorStatus').textContent='Этот шар недоступен '+(index===0?'наверху':'сбоку')+' у базы '+f.baseSize+' см.';el('useTopSlot').hidden=!fountainProductAllowed(f.baseSize,product,true);return false;
+  bus.emit('editorStatus','Этот шар недоступен '+(index===0?'наверху':'сбоку')+' у базы '+f.baseSize+' см.');bus.emit('useTopSlot',!fountainProductAllowed(f.baseSize,product,true));return false;
  }
  await ensureProductAssets(product);if(!balloons.includes(b)||restoringDraft||testing)return false;
  if(productSpec(b.product).geometry===spec.geometry){
-  disposeBalloonVisual(b);b.product={...product};b.color=color;createBalloonVisual(b,spec);syncBalloon(b);applyRibbonMaterial(b.ribbon.mesh.material,f.ribbonStyle,color);renderBalloonEditor();requestDraftSave();el('editorStatus').textContent='Обновлён '+slotLabel(b)+': '+productLabel(b)+'.';el('useTopSlot').hidden=true;return true;
+  disposeBalloonVisual(b);b.product={...product};b.color=color;createBalloonVisual(b,spec);syncBalloon(b);applyRibbonMaterial(b.ribbon.mesh.material,f.ribbonStyle,color);bus.emit('editor');requestDraftSave();bus.emit('editorStatus','Обновлён '+slotLabel(b)+': '+productLabel(b)+'.');bus.emit('useTopSlot',true);return true;
  }
- const products=f.balloons.map(item=>item.product||defaultFountainProduct()),nextProducts=products.slice();nextProducts[index]={...product};const nextLayout=fountainLayout(f.baseSize,f.presetKey,nextProducts),nextLength=nextLayout.lengths[index];
- const start=fitReplacement(b,spec,nextLength),p=b.body.translation(),q=b.body.rotation(),v=b.body.linvel(),w=b.body.angvel();
- const backup={layout:f.layout,legacyLayout:f.legacyLayout,length:b.length,product:b.product?{...b.product}:null,color:b.color,position:{x:p.x,y:p.y,z:p.z,...(Number.isFinite(b.placementTarget)?{placementLength:b.length}:{})},q:{...q},v:{...v},w:{...w}};
- disposeBalloon(b);f.layout=nextLayout;f.legacyLayout=false;b.product={...product};b.color=color;b.length=nextLength;b.spawn=start;
- try{createBalloonPhysics(b)}catch(error){disposeBalloon(b);f.layout=backup.layout;f.legacyLayout=backup.legacyLayout;b.product=backup.product;b.color=backup.color;b.length=backup.length;b.spawn=backup.position;createBalloonPhysics(b);b.body.setRotation(backup.q,true);b.body.setLinvel(backup.v,true);b.body.setAngvel(backup.w,true);throw error}
- applyFountainLayout(f,nextLayout,b);b.body.wakeUp();renderControls();requestDraftSave();el('editorStatus').textContent=Number.isFinite(b.placementTarget)?'Размещаю шар: лента плавно подтягивается к узлу.':'Заменён '+slotLabel(b)+': '+productLabel(b)+'.';el('useTopSlot').hidden=true;return true;
+ return replaceWithPackedLayout(b,product,color);
 }
+
 function setupBalloonEditor(){
  updateEditorColors();
  for(let i=0;i<=9;i++){const o=document.createElement('option');o.value=i;o.textContent=i;el('productDigit').append(o)}
@@ -649,10 +747,10 @@ async function replaceLooseProduct(b,product,color){
  await ensureProductAssets(product);if(!balloons.includes(b))return false;const f=getFountain(b.fountainId),length=Math.min(b.length,looseMaxLength(product,mode)),p=b.body.translation(),preferred=mode==='single'?f.weight:p;
  const spawn=loosePosition(product,mode,length,preferred,b);if(mode==='single'&&(Math.hypot(spawn.x-f.weight.x,spawn.z-f.weight.z)>.001))throw Error('Новый шар не помещается над грузиком. Сначала перемести грузик.');
  const old={product:b.product,color:b.color,length:b.length,spawn:{...p,rotation:{...b.body.rotation()}}};disposeBalloon(b);b.product={...product};b.color=color;b.length=length;b.spawn=spawn;
- try{createBalloonPhysics(b)}catch(e){disposeBalloon(b);Object.assign(b,old);createBalloonPhysics(b);throw e}f.height=f.targetHeight=length;renderControls();requestDraftSave();el('editorStatus').textContent='Шар обновлён.';return true;
+ try{createBalloonPhysics(b)}catch(e){disposeBalloon(b);Object.assign(b,old);createBalloonPhysics(b);throw e}f.height=f.targetHeight=length;bus.emit('controls');requestDraftSave();bus.emit('editorStatus','Шар обновлён.');return true;
 }
 function setupLooseButtons(){for(const [id,mode]of [['addSingle','single'],['addCeiling','ceiling']])el(id).addEventListener('click',async()=>{
- if(!ready||testing||looseAdding)return;looseAdding=true;el('addSingle').disabled=el('addCeiling').disabled=true;let added=0;try{const count=mode==='ceiling'?Number(el('ceilingCount').value):1;if(!Number.isInteger(count)||count<1||count>20)throw Error('Выбери от 1 до 20 шаров.');if(balloons.length+count>MAX_BALLOONS)throw Error('Недостаточно мест: свободно '+(MAX_BALLOONS-balloons.length)+' из '+MAX_BALLOONS+'.');const product=editorProduct(),color=Number(el('productColor').value);for(let i=0;i<count;i++){await addLoose(mode,product,color);added++}msg('Добавлено: '+added+(mode==='ceiling'?' под потолок.':' с грузиком.'))}catch(e){msg((added?'Добавлено '+added+'. ':'')+e.message,true)}finally{looseAdding=false;renderControls()}
+ if(!ready||testing||looseAdding)return;looseAdding=true;el('addSingle').disabled=el('addCeiling').disabled=true;let added=0;try{const count=mode==='ceiling'?Number(el('ceilingCount').value):1;if(!Number.isInteger(count)||count<1||count>MAX_BALLOONS)throw Error('Выбери от 1 до '+MAX_BALLOONS+' шаров.');if(balloons.length+count>MAX_BALLOONS)throw Error('Недостаточно мест: свободно '+(MAX_BALLOONS-balloons.length)+' из '+MAX_BALLOONS+'.');const product=editorProduct(),color=Number(el('productColor').value);for(let i=0;i<count;i++){await addLoose(mode,product,color);added++}msg('Добавлено: '+added+(mode==='ceiling'?' под потолок.':' с грузиком.'))}catch(e){msg((added?'Добавлено '+added+'. ':'')+e.message,true)}finally{looseAdding=false;renderControls()}
  });}
 
 
@@ -675,23 +773,12 @@ function applyCompositionRibbonStyle(f){
  for(const seg of f.segments)applyRibbonMaterial(seg.ribbon.mesh.material,f.ribbonStyle);
  for(const j of Object.values(f.junctions))applyRibbonMaterial(j.mesh.material,f.ribbonStyle);
  const seen=new Set();f.weight.visual?.traverse(o=>{if(o.isMesh&&o.material.userData.ribbonAccent&&!seen.has(o.material)){seen.add(o.material);applyRibbonMaterial(o.material,f.ribbonStyle)}});
- // Only vertex strip width and visual node radius change; bodies, sensor radii and rope lengths stay as in v53.
+ // Only vertex strip width and visual node radius change; bodies, sensor radii and rope lengths stay as in v55.
  for(const b of f.balloons){b.ribbon.frozen=false;drawRibbon(b)}for(const seg of f.segments)drawRibbon(seg);
 }
 function setCompositionRibbonStyle(f,key){
- if(!f||!Object.hasOwn(RIBBON_STYLES,key))throw Error('Неизвестный цвет лент');f.ribbonStyle=key;applyCompositionRibbonStyle(f);for(const state of foilReflectionStates.values())state.signature=null;renderRibbonStyleControls();requestDraftSave();
+ if(!f||!Object.hasOwn(RIBBON_STYLES,key))throw Error('Неизвестный цвет лент');f.ribbonStyle=key;applyCompositionRibbonStyle(f);for(const state of foilReflectionStates.values())state.signature=null;bus.emit('ribbonControls');requestDraftSave();
 }
-function renderRibbonStyleControls(){
- const f=selectedFountain(),select=el('ribbonColor');select.disabled=!ready||testing||!f;select.value=f?.ribbonStyle||'';
- const legacy=select.querySelector('[value=""]');if(legacy)legacy.disabled=!!f?.ribbonStyle;
- el('ribbonStyleHint').textContent=f?.mode==='ceiling'?'Свободная лента шириной 5 мм. Цвет относится только к этому шару.':'Все ленты шириной 5 мм, точки узлов, перехват и хвостики грузика — одного цвета.';
-}
-function setupRibbonStyleControls(){
- const select=el('ribbonColor'),legacy=document.createElement('option');legacy.value='';legacy.textContent='Текущие цвета';select.append(legacy);
- for(const [key,style] of Object.entries(RIBBON_STYLES)){const o=document.createElement('option');o.value=key;o.textContent=style.label;select.append(o)}
- select.addEventListener('change',()=>{if(!ready||testing)return;try{setCompositionRibbonStyle(selectedFountain(),select.value)}catch(e){msg(e.message,true)}});
-}
-
 const PRESETS=Object.freeze({
  1:{name:'Одиночный шар',lowerMin:.05,lowerMax:2.3,lowerDefault:1.2,tiers:[]},
  7:{name:'1+3+3',lowerMin:.05,lowerMax:.85,lowerDefault:.55,tiers:[{key:'upper',count:3,radius:.18,phase:0},{key:'lower',count:3,radius:.18,phase:Math.PI/3}]},
@@ -718,6 +805,34 @@ function fountainBodyMeasure(spec){
  if(spec.kind==='latex'){const main=spec.parts.reduce((a,b)=>b.r>a.r?b:a);return {width:spec.sizeCm/100,heightScale:(spec.top-spec.tie)/(ref.top-ref.tie),center:main.y-spec.tie,radius:main.r}}
  return {width:(spec.width||spec.radius*2)*.82,heightScale:Math.max(.65,(spec.top-spec.tie)/(ref.top-ref.tie)),center:(spec.geometry.boundingBox.max.y+spec.geometry.boundingBox.min.y)/2-spec.tie,radius:Math.max(spec.width||spec.radius*2,spec.height||spec.radius*2)/2};
 }
+const COMPACT_FOUNTAIN_LENGTHS=Object.freeze({"23":{"7":{"top":0.4140029956695232,"side":{"upper":0.2146675477474383,"lower":0.19933421441410498},"links":{"upper":0.21466825260935543}},"11":{"top":0.4140029956695232,"side":{"upper":0.2146675477474383,"middle":0.2031675477474383,"lower":0.2070005329999273},"links":{"middle":0.22808491927602206,"upper":0.22233491927602209}},"13":{"top":0.4140029956695232,"side":{"upper":0.2146675477474383,"middle":0.19933386633326064,"lower":0.1993333915282901},"links":{"middle":0.21466825260935543,"upper":0.20700158594268878}},"15":{"top":0.4140029956695232,"side":{"crown":0.2146675477474383,"upper":0.20700088108077164,"middle":0.2070005329999273,"lower":0.1955005329999273},"links":{"middle":0.21466825260935543,"upper":0.2261682526093554,"crown":0.22233491927602209}}},"25":{"7":{"top":0.458064076813047,"side":{"upper":0.24158748472580557,"lower":0.2249208180591389},"links":{"upper":0.23319078576376995}},"11":{"top":0.44973074347971365,"side":{"upper":0.23325415139247224,"middle":0.21658748472580558,"lower":0.2166187698107108},"links":{"middle":0.24569078576376996,"upper":0.23319078576376995}},"13":{"top":0.44973074347971365,"side":{"upper":0.23325415139247224,"middle":0.2166187698107108,"lower":0.21666143760784393},"links":{"middle":0.23319078576376995,"upper":0.22485745243043662}},"15":{"top":0.44973074347971365,"side":{"crown":0.23533748472580557,"upper":0.2249208180591389,"middle":0.2228687698107108,"lower":0.2166187698107108},"links":{"middle":0.24152411909710328,"upper":0.24569078576376996,"crown":0.24152411909710328}}},"45":{"7":{"top":0.712214823539055,"side":{"upper":0.3750578464166939,"lower":0.3263078464166938},"links":{"upper":0.34926078893244084}},"11":{"top":0.712214823539055,"side":{"upper":0.3750578464166939,"middle":0.36005784641669386,"lower":0.3421636496395209},"links":{"middle":0.37176078893244086,"upper":0.38676078893244087}},"13":{"top":0.730964823539055,"side":{"upper":0.3900578464166939,"middle":0.3721636496395209,"lower":0.38059094532815496},"links":{"middle":0.3942607889324409,"upper":0.37926078893244086}},"15":{"top":0.712214823539055,"side":{"crown":0.3750578464166939,"upper":0.3750578464166939,"middle":0.3646636496395209,"lower":0.3421636496395209},"links":{"middle":0.37926078893244086,"upper":0.38676078893244087,"crown":0.4017607889324409}}}});
+function compactFountainParameters(base,type,products){
+ const candidate=COMPACT_FOUNTAIN_LENGTHS[base]?.[type];
+ return candidate&&products.length===Number(type)&&products.every(p=>(p?.kind||'latex')==='latex'&&(p?.sizeCm??30)===base)?candidate:null;
+}
+function applyCompactFountainLengths(base,type,products,layout){
+ const params=compactFountainParameters(base,type,products);if(!params)return layout;
+ layout.lengths[0]=params.top;let i=1;
+ for(const tier of PRESETS[type].tiers)for(let j=0;j<tier.count;j++,i++){
+  layout.lengths[i]=params.side[tier.key];
+ }
+ layout.links={...params.links};return layout;
+}
+function migrateCompactFountainSnapshot(s){
+ if(!s||s.schema!==4||s.contactLayoutVersion===1)return s;
+ const copy=structuredClone(s);copy.contactLayoutVersion=1;
+ for(const f of copy.fountains){
+  if(f.mode||f.legacyLayout||!Array.isArray(f.products))continue;
+  const params=compactFountainParameters(f.baseSize,f.type,f.products);if(!params)continue;
+  const current=f.ribbonLengths?.slice();if(!current||!Array.isArray(f.positions))continue;
+  f.ribbonLengths=[params.top,...PRESETS[f.type].tiers.flatMap(t=>Array(t.count).fill(params.side[t.key]))];
+  f.positions=f.positions.map((position,i)=>{const point={...position},length=point.placementLength??current[i];delete point.placementLength;if(length>f.ribbonLengths[i])point.placementLength=length;return point});
+  const currentLinks={...f.tierLengths,...f.tierPlacementLengths};f.tierLengths={...params.links};f.tierPlacementLengths={};
+  for(const [key,length] of Object.entries(params.links))if(currentLinks[key]>length)f.tierPlacementLengths[key]=currentLinks[key];
+ }
+ return copy;
+}
+
 function fountainLayout(base,type,products){
  const preset=PRESETS[type],specs=products.map(productSpec),measures=specs.map(fountainBodyMeasure),lengths=[],relative=[],links={},tierData={};let cursor=1;
  for(const tier of preset.tiers){
@@ -739,10 +854,10 @@ function fountainLayout(base,type,products){
  const uniform=specs[0].kind==='latex'&&crown.ids.every(i=>specs[i].kind==='latex'&&specs[i].sizeCm===specs[0].sizeCm);
  const topLength=uniform?TOP_LENGTH*measures[0].heightScale:specs[0].kind==='latex'&&!isLargeTopProduct(top)?TOP_LENGTH+contactLength(measures[0],crown.ids)-contactLength(reference):topRibbonLength(top)+contactLength(measures[0],crown.ids)-contactLength(measures[0]);
  lengths[0]=THREE.MathUtils.clamp(topLength,.12,1.5);relative[0]={x:0,y:lengths[0],z:0};
- return {lengths,links,relative};
+ return applyCompactFountainLengths(base,type,products,{lengths,links,relative});
 }
 function fountainLowerMax(f,layout=f.layout,products=f.balloons.map(b=>b.product)){
- if(f.mode)return looseMaxLength(products[0],f.mode);if(!layout)return f.preset.lowerMax;
+ if(f.mode)return looseMaxLength(products[0],f.mode);if(Number.isFinite(layout?.packingRise))return Math.max(f.preset.lowerMin,Math.min(f.preset.lowerMax,ROOM_HEIGHT-.025-layout.packingRise));if(!layout)return f.preset.lowerMax;
  const s=productSpec(products[0]),rise=Object.values(layout.links).reduce((a,b)=>a+b,0),clearance=ROOM_HEIGHT-WEIGHT_ANCHOR_Y-rise-layout.lengths[0]+s.tie-s.top-.025;
  return Math.max(f.preset.lowerMin,Math.min(f.preset.lowerMax,clearance));
 }
@@ -798,9 +913,7 @@ function migrateFountainBases(s){
 
 function topRibbonLength(product){return product?.kind==='foilHeart'?(product.sizeCm===61?MEDIUM_HEART_TOP_LENGTH:product.sizeCm===75?LARGE_HEART_TOP_LENGTH:TOP_LENGTH):product?.kind==='foilStar'?(product.sizeCm===64?MEDIUM_STAR_TOP_LENGTH:product.sizeCm===86?LARGE_STAR_TOP_LENGTH:STAR_TOP_LENGTH):product?.kind==='latex'&&product.sizeCm===60?.57:product?.kind==='latex'&&product.sizeCm===91.5?.586:TOP_LENGTH}
 function balloonRibbonLength(b,product=b.product){if(b.placementMode)return b.length;const f=getFountain(b.fountainId),index=f?.balloons.indexOf(b);if(f?.layout&&index>=0)return f.layout.lengths[index];return b.fountainRole==='top'?topRibbonLength(product):product?.kind==='foilStar'?STAR_SIDE_LENGTH:SIDE_LENGTH}
-function updateTopRibbonHint(){const f=selectedFountain(),b=chosen();if(!f||f.mode||!b){el('topRibbonHint').hidden=true;return}el('topRibbonHint').hidden=false;const sizes=FOUNTAIN_RULES[f.baseSize][b.fountainRole==='top'?'top':'side'];el('topRibbonHint').textContent='База '+f.baseSize+' см. '+(b.fountainRole==='top'?'Наверху: латекс '+sizes.join(', ')+' см, цифры и фигурки всех размеров каталога.':'Сбоку: латекс '+sizes.join(', ')+' см и маленькие фигурки.')}
 
-const el=id=>document.getElementById(id),fmtCm=m=>(m*100).toFixed(1)+' см';
 let THREE,RAPIER,world,balloonGeometry,weightGeometry,weightMaterial,ringGeometry,ringMaterial,scene,camera,renderer,raycaster,ndc,dragPlane,dragOffset;
 let orbit={yaw:.65,pitch:.28,distance:6.0},volume=0,tieY=-.19,topY=.19,buoyantForceN=0;
 let fountains=[],weights=[],balloons=[],segments=[],selectedFountainId=null,selectedId=null,nextFountainId=1,nextWeightId=1,nextBalloonId=1;
@@ -812,7 +925,7 @@ const selectedFountain=()=>getFountain(selectedFountainId)||fountains[0]||null;
 const chosen=()=>balloons.find(b=>b.id===selectedId)||selectedFountain()?.balloons[0]||null;
 const getWeight=id=>weights.find(w=>w.id===id)||null;
 const activeWeight=()=>selectedFountain()?.weight||null;
-function msg(s,problem=false){el('log').textContent=s;el('quickline').textContent=s.replace(/\s*\n\s*/g,' · ');el('quickline').classList.toggle('error',problem);el('statusText').textContent=problem?'Ошибка':ready?(paused?'Пауза':'Rapier активен'):'Загрузка';el('status').className='state'+(problem?' bad':ready?' ok':'')}
+
 const junctionPoint=(f,key)=>f?.junctions[key]?.body?vec(f.junctions[key].body.translation()):null;
 function getRing(b){const f=getFountain(b.fountainId);if(!f)return null;
  if(b.role==='connector'){if(b.fromKey!=='weight')return junctionPoint(f,b.fromKey);const p=f.weight.body.translation();return new THREE.Vector3(p.x,p.y+WEIGHT_TIE_Y,p.z)}
@@ -820,7 +933,9 @@ function getRing(b){const f=getFountain(b.fountainId);if(!f)return null;
 }
 function getTie(b){if(b.role==='connector')return junctionPoint(getFountain(b.fountainId),b.toKey);
  const p=b.body.translation(),q=b.body.rotation();return new THREE.Vector3(b.tieX||0,b.tieY??tieY,0).applyQuaternion(new THREE.Quaternion(q.x,q.y,q.z,q.w)).add(vec(p))}
-
+const LAB=new URLSearchParams(location.search).has('lab'); // ?lab — старая лабораторная панель
+const el=id=>document.getElementById(id),fmtCm=m=>(m*100).toFixed(1)+' см';
+function msg(s,problem=false){el('log').textContent=s;el('quickline').textContent=s.replace(/\s*\n\s*/g,' · ');el('quickline').classList.toggle('error',problem);el('statusText').textContent=problem?'Ошибка':ready?(paused?'Пауза':'Rapier активен'):'Загрузка';el('status').className='state'+(problem?' bad':ready?' ok':'')}
 function profileRadius(s){if(s<=LATEX_PROFILE[0][0])return 0;for(let i=1;i<LATEX_PROFILE.length;i++){const a=LATEX_PROFILE[i-1],b=LATEX_PROFILE[i];if(s<=b[0])return a[1]+(b[1]-a[1])*(s-a[0])/(b[0]-a[0])}return LATEX_PROFILE[LATEX_PROFILE.length-1][1]}
 const LATEX_TANGENTS=LATEX_PROFILE.map((point,i)=>{
  const n=LATEX_PROFILE.length;
@@ -903,9 +1018,9 @@ function addRoom(){
  cuboid(-2.58,ROOM_HEIGHT/2,0,.08,ROOM_HEIGHT/2,2.5);cuboid(2.58,ROOM_HEIGHT/2,0,.08,ROOM_HEIGHT/2,2.5);
  cuboid(0,ROOM_HEIGHT/2,-2.58,2.5,ROOM_HEIGHT/2,.08);cuboid(0,ROOM_HEIGHT/2,2.58,2.5,ROOM_HEIGHT/2,.08);
 }
-function createScene(){
+function createScene(canvas){
  scene=new THREE.Scene();scene.background=new THREE.Color(0x686e75);camera=new THREE.PerspectiveCamera(44,1,.03,35);
- renderer=new THREE.WebGLRenderer({canvas:el('view'),antialias:true,alpha:false,powerPreference:'high-performance'});
+ renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
  scene.add(new THREE.HemisphereLight(0xffffff,0xc5b4b1,2));const key=new THREE.DirectionalLight(0xffffff,2.25);key.position.set(-2,4,3);scene.add(key);
  const fill=new THREE.DirectionalLight(0xbde8e0,.7);fill.position.set(2,2,-3);scene.add(fill);
@@ -969,7 +1084,7 @@ function placeForNextFountain(){const candidates=[{x:-1.15,z:0},{x:1.15,z:0},{x:
  const ordered=candidates.map(p=>({...p,score:score(p)})).sort((a,b)=>b.score-a.score);
  return ordered[0];
 }
-function addFountain(type,coords=null,{height=null,colors=null,positions=null,id=null,products=null,restorePlacement=false,mode=null,ribbonStyle=null,baseSize=30,ribbonLengths=null,tierLengths=null,tierPlacementLengths=null,junctionPositions=null,legacyLayout=false,legacyRules=false,lowerPlacementLength=null}={}){
+function addFountain(type,coords=null,{height=null,colors=null,positions=null,id=null,products=null,restorePlacement=false,mode=null,ribbonStyle=null,baseSize=30,ribbonLengths=null,tierLengths=null,tierPlacementLengths=null,junctionPositions=null,legacyLayout=false,legacyRules=false,lowerPlacementLength=null,planned=false,packingRise=null}={}){
  if(!PRESETS[type])throw Error('Неизвестный фонтан: '+type);if(!mode&&!FOUNTAIN_BASES.includes(baseSize))throw Error('Неизвестная база фонтана');
  if(!mode&&fountains.filter(f=>!f.mode).length>=MAX_FOUNTAINS)throw Error('Максимум '+MAX_FOUNTAINS+' фонтана в сцене.');
  if(balloons.length+Number(type)>MAX_BALLOONS)throw Error('В сцене максимум '+MAX_BALLOONS+' шаров. Свободно: '+(MAX_BALLOONS-balloons.length)+'.');
@@ -979,8 +1094,8 @@ function addFountain(type,coords=null,{height=null,colors=null,positions=null,id
  if(!mode&&!legacyRules&&actualProducts.some((p,i)=>!fountainProductAllowed(baseSize,p,i===0)))throw Error('Состав не соответствует правилам базы '+baseSize+' см');
  const fid=id===null?nextFountainId++:id;nextFountainId=Math.max(nextFountainId,fid+1);const weight={id:nextWeightId++,fountainId:fid,x:pos.x,z:pos.z};
  const f={mode,ribbonStyle,id:fid,presetKey:Number(type),preset,weight,baseSize,legacyLayout,legacyRules,tierPlacementLengths,junctionPositions,junctions:{},segments:[],balloons:[],height:height===null?preset.lowerDefault:THREE.MathUtils.clamp(height,preset.lowerMin,preset.lowerMax),targetHeight:0};
- if(!mode){f.layout=initialFountainLayout(baseSize,type,actualProducts,ribbonLengths,tierLengths);if(!restorePlacement)f.height=Math.min(f.height,fountainLowerMax(f,f.layout,actualProducts))}
- f.targetHeight=f.height;if(lowerPlacementLength!==null)f.height=lowerPlacementLength;fountains.push(f);if(mode!=='ceiling')weights.push(weight);
+ if(!mode){f.layout=initialFountainLayout(baseSize,type,actualProducts,ribbonLengths,tierLengths);if(!restorePlacement&&!planned)f.height=Math.min(f.height,fountainLowerMax(f,f.layout,actualProducts))}
+ if(f.layout&&Number.isFinite(packingRise))f.layout.packingRise=packingRise;f.targetHeight=f.height;if(lowerPlacementLength!==null)f.height=lowerPlacementLength;fountains.push(f);if(mode!=='ceiling')weights.push(weight);
  try{
   if(mode!=='ceiling')createWeightPhysics(weight);createFountainJunctions(f);
   for(let i=0;i<Number(type);i++){
@@ -992,9 +1107,9 @@ function addFountain(type,coords=null,{height=null,colors=null,positions=null,id
    const pose=fitReplacement(top,productSpec(top.product),top.length);top.body.setTranslation(pose,true);top.body.setRotation(pose.rotation,true);if(pose.placementLength>top.length){top.placementTarget=top.length;top.length=pose.placementLength;setBalloonRopeLimit(top,top.length)}initializeRibbon(top);syncBalloon(top);
   }
  }catch(error){removeFountain(f,false);throw error}
- applyCompositionRibbonStyle(f);selectedFountainId=fid;selectedId=f.balloons[0]?.id||null;renderControls();metrics();requestDraftSave();return f;
+ applyCompositionRibbonStyle(f);selectedFountainId=fid;selectedId=f.balloons[0]?.id||null;bus.emit('change');requestDraftSave();return f;
 }
-function removeFountain(f,announce=true){if(!f||!fountains.includes(f))return;releaseFountainFoilReflections(f.id);
+function removeFountain(f,announce=true){if(!f||!fountains.includes(f))return;cancelFountainPacking(f);releaseFountainFoilReflections(f.id);
  for(const seg of f.segments){if(seg.joint){world.removeImpulseJoint(seg.joint,true);seg.joint=null}
   if(seg.ribbon?.mesh){scene.remove(seg.ribbon.mesh);seg.ribbon.mesh.geometry.dispose();seg.ribbon.mesh.material.dispose()}}
  segments=segments.filter(seg=>seg.fountainId!==f.id);
@@ -1003,15 +1118,15 @@ function removeFountain(f,announce=true){if(!f||!fountains.includes(f))return;re
  for(const j of Object.values(f.junctions)){if(j.body)world.removeRigidBody(j.body);if(j.mesh){scene.remove(j.mesh);j.mesh.geometry.dispose();j.mesh.material.dispose()}}
  disposeWeight(f.weight);weights=weights.filter(w=>w.fountainId!==f.id);fountains=fountains.filter(item=>item!==f);
  if(selectedFountainId===f.id){selectedFountainId=fountains[0]?.id||null;selectedId=selectedFountain()?.balloons[0]?.id||null}
- if(announce){renderControls();metrics();requestDraftSave();msg('Фонтан №'+f.id+' удалён. Остальные продолжают движение.')}
+ if(announce){bus.emit('change');requestDraftSave();notify('Фонтан №'+f.id+' удалён. Остальные продолжают движение.')}
 }
 function resetSelectedFountain(){if(!ready||testing)return;const f=selectedFountain();if(!f)return;
  const {x,z}=f.weight,kind=f.presetKey,id=f.id,colors=f.balloons.map(b=>b.color),products=f.balloons.map(b=>b.product||null),height=f.targetHeight,baseSize=f.baseSize,legacyRules=f.legacyRules;
- removeFountain(f,false);addFountain(kind,{x,z},{id,height,colors,products,baseSize,legacyRules,mode:f.mode,ribbonStyle:f.ribbonStyle,restorePlacement:true});renderControls();requestDraftSave();msg('Сброшен только фонтан №'+id+'. Остальные не пересоздавались.');
+ removeFountain(f,false);addFountain(kind,{x,z},{id,height,colors,products,baseSize,legacyRules,mode:f.mode,ribbonStyle:f.ribbonStyle,restorePlacement:true});bus.emit('controls');requestDraftSave();notify('Сброшен только фонтан №'+id+'. Остальные не пересоздавались.');
 }
 function changeFountainHeight(target){const f=selectedFountain();if(!ready||testing||!f)return;
  f.targetHeight=THREE.MathUtils.clamp(target,f.preset.lowerMin,f.mode?looseMaxLength(f.balloons[0].product,f.mode):fountainLowerMax(f));
- el('fountainHeightOut').textContent=Math.round(f.targetHeight*100)+' см';renderControls();requestDraftSave();
+ bus.emit('controls');requestDraftSave();
 }
 
 function createBalloonPhysics(b){
@@ -1180,7 +1295,7 @@ function simulateRibbon(b){
 }
 function drawRibbon(b){
  const r=b.ribbon;if(!r?.mesh||r.nodes.length<2||r.frozen)return;
- const positions=r.mesh.geometry.attributes.position,nodes=r.nodes,last=nodes.length-1;
+ const positions=r.mesh.geometry.attributes.position,nodes=visualRibbonNodes(b,r.nodes),last=nodes.length-1;
  const tangent=new THREE.Vector3(),side=r.baseSide.clone(),beforeSide=new THREE.Vector3(),fallback=new THREE.Vector3(),width=.005;
  for(let i=0;i<=last;i++){
   const p=nodes[i],before=nodes[Math.max(0,i-1)],after=nodes[Math.min(last,i+1)];tangent.subVectors(after,before).normalize();
@@ -1194,27 +1309,27 @@ function drawRibbon(b){
 }
 
 
-function syncBalloon(b){if(!b.body||!b.visual)return;const p=b.body.translation(),q=b.body.rotation();b.visual.position.set(p.x,p.y,p.z);b.visual.quaternion.set(q.x,q.y,q.z,q.w)}
+function syncBalloon(b){if(!b.body||!b.visual)return;const p=b.body.translation(),q=b.body.rotation();b.visual.position.set(p.x,p.y,p.z);b.visual.quaternion.set(q.x,q.y,q.z,q.w);if(b.visualTransition){const tr=b.visualTransition,t=THREE.MathUtils.smoothstep((performance.now()-tr.start)/450,0,1);b.visual.position.lerpVectors(tr.position,vec(p),t);b.visual.quaternion.copy(tr.quaternion).slerp(new THREE.Quaternion(q.x,q.y,q.z,q.w),t);if(t>=1)delete b.visualTransition}}
 function syncBody(){for(const w of weights)if(w.body&&w.visual){const p=w.body.translation();w.visual.position.set(p.x,p.y,p.z)}
- for(const f of fountains)for(const j of Object.values(f.junctions))if(j.body&&j.mesh)j.mesh.position.copy(vec(j.body.translation()));
+ for(const f of fountains)for(const j of Object.values(f.junctions))if(j.body&&j.mesh){const p=vec(j.body.translation());j.mesh.position.copy(p);if(j.visualTransition){const tr=j.visualTransition,t=THREE.MathUtils.smoothstep((performance.now()-tr.start)/450,0,1);j.mesh.position.lerpVectors(tr.position,p,t);if(t>=1)delete j.visualTransition}}
  for(const b of balloons)syncBalloon(b)
 }
-function selectWeight(id){const f=fountains.find(f=>f.weight.id===id);if(!f)return;selectedFountainId=f.id;selectedId=f.balloons[0]?.id||null;renderControls();metrics()}
-function selectBalloon(id){const b=balloons.find(x=>x.id===id);if(!b)return;selectedId=id;selectedFountainId=b.fountainId;renderControls();metrics()}
-function renderControls(){renderRibbonStyleControls();renderBalloonEditor();updateTopRibbonHint();const f=selectedFountain(),p=f?.preset;
- el('compositionInfo').textContent=fountains.filter(f=>!f.mode).length+' фонтан(ов) · '+balloons.length+' шар(ов) · '+segments.length+' лент';
- el('panelToggleCount').textContent=String(fountains.length);
- el('addFountain').disabled=!ready||testing||looseAdding||fountains.filter(f=>!f.mode).length>=MAX_FOUNTAINS||balloons.length+Number(el('presetSelect').value)>MAX_BALLOONS;el('sceneLimits').textContent='Фонтаны: '+fountains.filter(f=>!f.mode).length+'/'+MAX_FOUNTAINS+' · Шары: '+balloons.length+'/'+MAX_BALLOONS;
- el('deleteFountain').disabled=!ready||testing||!f;
- el('resetFountain').disabled=!ready||testing||!f;
- const input=el('fountainHeight');input.disabled=!ready||testing||!f;
- if(f){input.min=String(Math.round(p.lowerMin*100));input.max=String(Math.round((f.mode?looseMaxLength(f.balloons[0].product,f.mode):fountainLowerMax(f))*100));input.value=String(Math.round(f.targetHeight*100));el('fountainHeightOut').textContent=Math.round(f.targetHeight*100)+' см';
-  el('fountainSummary').textContent='Фонтан №'+f.id+' · '+f.presetKey+' шаров ('+p.name+') · '+p.tiers.length+' узла · '+(f.balloons.length+p.tiers.length)+' лент. Перемещается отдельным грузиком.';
-  el('heightHint').textContent='Допустимый диапазон '+Math.round(p.lowerMin*100)+'–'+Math.round(fountainLowerMax(f)*100)+' см. Внутренние ленты сохраняют длины после перемещения.';
- }else{el('fountainSummary').textContent='Добавь фонтан из каталога. Все добавленные композиции будут видны одновременно.';el('fountainHeightOut').textContent='—';el('heightHint').textContent='Сначала выбери фонтан.'}
- if(f?.mode){el('fountainSummary').textContent=(f.mode==='ceiling'?'Шар под потолком · без грузика':'Одиночный шар · собственный грузик')+' · '+productLabel(f.balloons[0]);el('heightHint').textContent=f.mode==='ceiling'?'Длина свободно свисающей ленты. Перетаскивай шар, чтобы разместить его.':'Длина ленты от грузика до узла шара.'}el('fountainHeight').previousElementSibling.querySelector('label').textContent=f?.mode?'Длина ленты':'Нижняя лента выбранного';el('addSingle').disabled=el('addCeiling').disabled=!ready||testing||looseAdding||balloons.length>=MAX_BALLOONS;
- const list=el('fountainList');list.replaceChildren();for(const item of fountains){const btn=document.createElement('button');btn.type='button';btn.className='fountain-chip';btn.dataset.fountainId=String(item.id);btn.setAttribute('aria-pressed',String(item.id===selectedFountainId));btn.disabled=testing;const title=document.createElement('strong');title.textContent=item.mode?(item.mode==='ceiling'?'☁ Под потолком':'◉ С грузиком')+' · №'+item.id:'№'+item.id+' · '+item.presetKey+' шаров · '+item.baseSize+' см';const detail=document.createElement('small');detail.textContent=(item.mode==='ceiling'?'Свободная лента':item.preset.name)+' · '+Math.round(item.targetHeight*100)+' см';btn.append(title,detail);list.append(btn)}
+function selectWeight(id){const f=fountains.find(f=>f.weight.id===id);if(!f)return;selectedFountainId=f.id;selectedId=f.balloons[0]?.id||null;bus.emit('change')}
+function selectBalloon(id){const b=balloons.find(x=>x.id===id);if(!b)return;selectedId=id;selectedFountainId=b.fountainId;bus.emit('change')}
+// Смещение кадра под панель и подсветка выбранного. Без DOM: только камера и материалы.
+let viewInset={bottom:0,right:0};
+function applyViewInset(){
+ if(!camera||!renderer)return;const size=renderer.getSize(new THREE.Vector2()),w=size.x,h=size.y;
+ if(viewInset.bottom||viewInset.right)camera.setViewOffset(w,h,Math.round(viewInset.right/2),Math.round(viewInset.bottom/2),w,h);else camera.clearViewOffset();
 }
+function setViewInset(inset){viewInset={bottom:Math.max(0,inset.bottom||0),right:Math.max(0,inset.right||0)};applyViewInset()}
+// Временная подсветка (до контура и затемнения в следующей версии): лёгкое свечение выбранных шаров.
+function highlightBalloons(ids){const set=new Set(ids);
+ for(const item of balloons){const mat=item.visual?.children[0]?.material;if(mat?.emissive){mat.emissive.setHex(set.has(item.id)?0x3a1c28:0);mat.emissiveIntensity=set.has(item.id)?.32:.18}}
+}
+// Точка объекта на экране (в пикселях холста) — для выносок и автотестов.
+function screenPointOf(position){const p=position.clone().project(camera),s=renderer.getSize(new THREE.Vector2());return {x:(p.x+1)/2*s.x,y:(1-p.y)/2*s.y,visible:p.z<1}}
+
 function applyForces(){for(const b of balloons){
  b.body.resetForces(false);if(b.placementMode==='ceiling'&&b.body.isSleeping()&&drag?.id!==b.id)continue;const buoyancy=b.buoyancy??buoyantForceN;let f={x:0,y:buoyancy,z:0};
  if(drag?.kind==='balloon'&&drag.id===b.id&&drag.goal){const p=b.body.translation(),v=b.body.linvel(),goal=drag.goal,mass=b.body.mass(),kp=38,kd=13;
@@ -1251,7 +1366,7 @@ function metrics(){if(!ready)return;const f=selectedFountain();
 
 function updateCamera(){const target=new THREE.Vector3(0,1.2,0),a=orbit.yaw,p=orbit.pitch,dist=orbit.distance;
  camera.position.set(target.x+dist*Math.sin(a)*Math.cos(p),target.y+dist*Math.sin(p),target.z+dist*Math.cos(a)*Math.cos(p));camera.lookAt(target)}
-function resize(){if(!renderer)return;const r=el('view').getBoundingClientRect(),w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+function resize(){if(!renderer)return;const r=el('view').getBoundingClientRect(),w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();applyViewInset()}
 function updateSceneViewport(){resize()}
 window.addEventListener('resize',updateSceneViewport);window.addEventListener('orientationchange',()=>requestAnimationFrame(updateSceneViewport));window.visualViewport?.addEventListener('resize',updateSceneViewport);
 let panelOpen=false;
@@ -1275,6 +1390,44 @@ for(const region of [el('panelGrabber'),el('labPanel').querySelector('.panel-hea
 el('toggleDetails').addEventListener('click',()=>{const p=el('labPanel'),expanded=p.classList.toggle('expanded');el('toggleDetails').setAttribute('aria-expanded',String(expanded));el('toggleDetailsText').textContent=expanded?'Скрыть':'Показатели'});
 updateSceneViewport();
 
+function renderControls(){el('ceilingCount').max=String(Math.max(0,MAX_BALLOONS-balloons.length));renderRibbonStyleControls();renderBalloonEditor();updateTopRibbonHint();const f=selectedFountain(),p=f?.preset;
+ el('compositionInfo').textContent=fountains.filter(f=>!f.mode).length+' фонтан(ов) · '+balloons.length+' шар(ов) · '+segments.length+' лент';
+ el('panelToggleCount').textContent=String(fountains.length);
+ el('addFountain').disabled=!ready||testing||looseAdding||fountains.filter(f=>!f.mode).length>=MAX_FOUNTAINS||balloons.length+Number(el('presetSelect').value)>MAX_BALLOONS;el('sceneLimits').textContent='Фонтаны: '+fountains.filter(f=>!f.mode).length+'/'+MAX_FOUNTAINS+' · Шары: '+balloons.length+'/'+MAX_BALLOONS;
+ el('deleteFountain').disabled=!ready||testing||!f;
+ el('resetFountain').disabled=!ready||testing||!f;
+ const input=el('fountainHeight');input.disabled=!ready||testing||!f;
+ if(f){input.min=String(Math.round(p.lowerMin*100));input.max=String(Math.round((f.mode?looseMaxLength(f.balloons[0].product,f.mode):fountainLowerMax(f))*100));input.value=String(Math.round(f.targetHeight*100));el('fountainHeightOut').textContent=Math.round(f.targetHeight*100)+' см';
+  el('fountainSummary').textContent='Фонтан №'+f.id+' · '+f.presetKey+' шаров ('+p.name+') · '+p.tiers.length+' узла · '+(f.balloons.length+p.tiers.length)+' лент. Перемещается отдельным грузиком.';
+  el('heightHint').textContent='Допустимый диапазон '+Math.round(p.lowerMin*100)+'–'+Math.round(fountainLowerMax(f)*100)+' см. Внутренние ленты сохраняют длины после перемещения.';
+ }else{el('fountainSummary').textContent='Добавь фонтан из каталога. Все добавленные композиции будут видны одновременно.';el('fountainHeightOut').textContent='—';el('heightHint').textContent='Сначала выбери фонтан.'}
+ if(f?.mode){el('fountainSummary').textContent=(f.mode==='ceiling'?'Шар под потолком · без грузика':'Одиночный шар · собственный грузик')+' · '+productLabel(f.balloons[0]);el('heightHint').textContent=f.mode==='ceiling'?'Длина свободно свисающей ленты. Перетаскивай шар, чтобы разместить его.':'Длина ленты от грузика до узла шара.'}el('fountainHeight').previousElementSibling.querySelector('label').textContent=f?.mode?'Длина ленты':'Нижняя лента выбранного';el('addSingle').disabled=el('addCeiling').disabled=!ready||testing||looseAdding||balloons.length>=MAX_BALLOONS;
+ const list=el('fountainList');list.replaceChildren();for(const item of fountains){const btn=document.createElement('button');btn.type='button';btn.className='fountain-chip';btn.dataset.fountainId=String(item.id);btn.setAttribute('aria-pressed',String(item.id===selectedFountainId));btn.disabled=testing;const title=document.createElement('strong');title.textContent=item.mode?(item.mode==='ceiling'?'☁ Под потолком':'◉ С грузиком')+' · №'+item.id:'№'+item.id+' · '+item.presetKey+' шаров · '+item.baseSize+' см';const detail=document.createElement('small');detail.textContent=(item.mode==='ceiling'?'Свободная лента':item.preset.name)+' · '+Math.round(item.targetHeight*100)+' см';btn.append(title,detail);list.append(btn)}
+}
+function renderRibbonStyleControls(){
+ const f=selectedFountain(),select=el('ribbonColor');select.disabled=!ready||testing||!f;select.value=f?.ribbonStyle||'';
+ const legacy=select.querySelector('[value=""]');if(legacy)legacy.disabled=!!f?.ribbonStyle;
+ el('ribbonStyleHint').textContent=f?.mode==='ceiling'?'Свободная лента шириной 5 мм. Цвет относится только к этому шару.':'Все ленты шириной 5 мм, точки узлов, перехват и хвостики грузика — одного цвета.';
+}
+function setupRibbonStyleControls(){
+ const select=el('ribbonColor'),legacy=document.createElement('option');legacy.value='';legacy.textContent='Текущие цвета';select.append(legacy);
+ for(const [key,style] of Object.entries(RIBBON_STYLES)){const o=document.createElement('option');o.value=key;o.textContent=style.label;select.append(o)}
+ select.addEventListener('change',()=>{if(!ready||testing)return;try{setCompositionRibbonStyle(selectedFountain(),select.value)}catch(e){msg(e.message,true)}});
+}
+function updateTopRibbonHint(){const f=selectedFountain(),b=chosen();if(!f||f.mode||!b){el('topRibbonHint').hidden=true;return}el('topRibbonHint').hidden=false;const sizes=FOUNTAIN_RULES[f.baseSize][b.fountainRole==='top'?'top':'side'];el('topRibbonHint').textContent='База '+f.baseSize+' см. '+(b.fountainRole==='top'?'Наверху: латекс '+sizes.join(', ')+' см, цифры и фигурки всех размеров каталога.':'Сбоку: латекс '+sizes.join(', ')+' см и маленькие фигурки.')}
+// Подписки интерфейса на события движка.
+bus.on('message',({text,problem})=>msg(text,problem));
+bus.on('loading',text=>{el('loadText').textContent=text});
+bus.on('draftStatus',text=>{el('draftStatus').textContent=text});
+if(LAB){
+ bus.on('change',()=>{renderControls();metrics()});
+ bus.on('controls',()=>renderControls());
+ bus.on('editor',()=>renderBalloonEditor());
+ bus.on('ribbonControls',()=>renderRibbonStyleControls());
+ bus.on('editorStatus',text=>{el('editorStatus').textContent=text});
+ bus.on('useTopSlot',hidden=>{el('useTopSlot').hidden=hidden});
+ bus.on('metricsTick',()=>metrics());
+}
 function pointerNdc(e){const r=el('view').getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1));raycaster.setFromCamera(ndc,camera)}
 function hitTest(e){
  pointerNdc(e);const objects=[...weights.map(w=>w.visual),...balloons.map(b=>b.visual)].filter(Boolean),hits=raycaster.intersectObjects(objects,true);
@@ -1288,12 +1441,16 @@ function hitTest(e){
  return null;
 }
 function clampTarget(v){v.x=THREE.MathUtils.clamp(v.x,-2.24,2.24);v.y=THREE.MathUtils.clamp(v.y,.29,ROOM_HEIGHT-.26);v.z=THREE.MathUtils.clamp(v.z,-2.24,2.24);return v}
-const touchPoints=new Map();let pinch=null;
+const touchPoints=new Map();let pinch=null;let tapStart=null;
 function setupPointer(){const canvas=el('view');
  canvas.addEventListener('pointerdown',e=>{
   if(!ready||testing)return;try{canvas.setPointerCapture(e.pointerId)}catch(_){ }
-  if(e.pointerType==='touch'){touchPoints.set(e.pointerId,{x:e.clientX,y:e.clientY});if(touchPoints.size>=2){if(drag?.kind==='weight'){const w=getWeight(drag.id);if(w)delete w.moveTarget}drag=null;orbitDrag=null;const pts=[...touchPoints.values()];pinch={gap:Math.max(5,Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)),distance:orbit.distance};return}}
-  const hit=hitTest(e);if(hit){
+  if(e.pointerType==='touch'){touchPoints.set(e.pointerId,{x:e.clientX,y:e.clientY});if(touchPoints.size>=2){tapStart=null;if(drag?.kind==='weight'){const w=getWeight(drag.id);if(w)delete w.moveTarget}drag=null;orbitDrag=null;const pts=[...touchPoints.values()];pinch={gap:Math.max(5,Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)),distance:orbit.distance};return}}
+  const hit=hitTest(e);
+  // Новый интерфейс: шар выбирается касанием, драг по шару и пустому месту вращает камеру, двигается только грузик.
+  if(!LAB){tapStart={id:e.pointerId,x:e.clientX,y:e.clientY,target:hit?.kind==='balloon'?{balloonId:hit.balloon.id}:null};
+   if(hit?.kind==='weight')bus.emit('pick',{weightId:hit.weight.id});}
+  if(hit&&(LAB||hit.kind==='weight')){
    const b=hit.balloon,w=hit.weight;if(b)selectBalloon(b.id);if(w)selectWeight(w.id);
    const p=hit.kind==='balloon'?vec(b.body.translation()):vec(w.body.translation());drag={kind:hit.kind,id:b?.id??w?.id??null,pointerId:e.pointerId,goal:p.clone()};pointerNdc(e);
    if(hit.kind==='weight')dragPlane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0,1,0),new THREE.Vector3(0,WEIGHT_BODY_Y,0));
@@ -1308,7 +1465,7 @@ function setupPointer(){const canvas=el('view');
   if(drag?.pointerId===e.pointerId){pointerNdc(e);const point=new THREE.Vector3();if(raycaster.ray.intersectPlane(dragPlane,point)){point.add(dragOffset);if(drag.kind==='weight'){point.y=WEIGHT_BODY_Y;point.x=THREE.MathUtils.clamp(point.x,-2.3,2.3);point.z=THREE.MathUtils.clamp(point.z,-2.3,2.3)}else if(balloons.find(b=>b.id===drag.id)?.placementMode==='ceiling'){point.x=THREE.MathUtils.clamp(point.x,-2.3,2.3);point.z=THREE.MathUtils.clamp(point.z,-2.3,2.3);point.y=drag.goal.y}else clampTarget(point);drag.goal=point}}
   else if(orbitDrag?.id===e.pointerId){orbit.yaw=orbitDrag.yaw-(e.clientX-orbitDrag.x)*.007;orbit.pitch=THREE.MathUtils.clamp(orbitDrag.pitch+(e.clientY-orbitDrag.y)*.005,-.36,1.22);updateCamera()}
  });
- const release=e=>{touchPoints.delete(e.pointerId);if(touchPoints.size<2)pinch=null;if(drag?.pointerId===e.pointerId){if(drag.kind==='weight'&&drag.goal){const w=getWeight(drag.id);if(w?.body){if(e.type==='pointercancel'||paused)delete w.moveTarget;else queueWeightMove(w,drag.goal)}}const b=drag.kind==='balloon'?balloons.find(item=>item.id===drag.id):null;drag=null;if(b)b.body.wakeUp();requestDraftSave()}if(orbitDrag?.id===e.pointerId)orbitDrag=null};
+ const release=e=>{if(!LAB&&tapStart?.id===e.pointerId){const moved=Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y);if(e.type==='pointerup'&&moved<8&&!(drag?.kind==='weight'))bus.emit('pick',tapStart.target);tapStart=null}touchPoints.delete(e.pointerId);if(touchPoints.size<2)pinch=null;if(drag?.pointerId===e.pointerId){if(drag.kind==='weight'&&drag.goal){const w=getWeight(drag.id);if(w?.body){if(e.type==='pointercancel'||paused)delete w.moveTarget;else queueWeightMove(w,drag.goal)}}const b=drag.kind==='balloon'?balloons.find(item=>item.id===drag.id):null;drag=null;if(b)b.body.wakeUp();requestDraftSave()}if(orbitDrag?.id===e.pointerId)orbitDrag=null};
  canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);
  canvas.addEventListener('wheel',e=>{e.preventDefault();orbit.distance=THREE.MathUtils.clamp(orbit.distance+e.deltaY*.002,2.0,9.5);updateCamera()},{passive:false});
 }
@@ -1317,10 +1474,10 @@ function setupPointer(){const canvas=el('view');
 function animate(now){frameReq=requestAnimationFrame(animate);if(!ready)return;
  const delta=lastFrame?Math.min((now-lastFrame)/1000,.07):DT;lastFrame=now;
  if(!paused&&!testing){accumulator+=delta;let count=0;while(accumulator>=DT&&count<5){step();accumulator-=DT;count++}if(count===5)accumulator=0}
- syncBody();for(const b of balloons)drawRibbon(b);for(const seg of segments)drawRibbon(seg);if(now-lastMetrics>180){lastMetrics=now;metrics()}updateFoilReflections(now);renderer.render(scene,camera);
+ syncBody();for(const b of balloons)drawRibbon(b);for(const seg of segments)drawRibbon(seg);if(now-lastMetrics>180){lastMetrics=now;bus.emit('metricsTick')}updateFoilReflections(now);renderer.render(scene,camera);
 }
 function setupButtons(){setupBalloonEditor();setupLooseButtons();setupRibbonStyleControls();el('presetSelect').addEventListener('change',renderControls);
- el('addFountain').addEventListener('click',()=>{if(!ready||testing)return;try{const kind=Number(el('presetSelect').value),f=addFountain(kind,null,{baseSize:Number(el('baseSelect').value)});msg('Добавлен фонтан №'+f.id+': '+kind+' шаров. Общая сцена: '+fountains.length+' фонтана, '+balloons.length+' шаров.')}catch(e){msg(String(e.message||e),true)}});
+ el('addFountain').addEventListener('click',async()=>{if(!ready||testing)return;try{const kind=Number(el('presetSelect').value),f=await createFountainPlanned(kind,null,{baseSize:Number(el('baseSelect').value)});msg('Добавлен фонтан №'+f.id+': '+kind+' шаров. Общая сцена: '+fountains.length+' фонтана, '+balloons.length+' шаров.')}catch(e){msg(String(e.message||e),true)}});
  el('fountainList').addEventListener('click',e=>{const btn=e.target.closest('[data-fountain-id]');if(!btn)return;const id=Number(btn.dataset.fountainId),f=getFountain(id);if(!f)return;selectedFountainId=id;selectedId=f.balloons[0]?.id;renderControls();metrics()});
  el('deleteFountain').addEventListener('click',()=>{const f=selectedFountain();if(!ready||testing||!f)return;if(!confirm('Удалить '+(f.mode?'шар':'фонтан')+' №'+f.id+'? Остальные сохранятся.'))return;removeFountain(f)});
  el('resetFountain').addEventListener('click',()=>{const f=selectedFountain();if(!ready||testing||!f)return;if(!confirm('Вернуть '+(f.mode?'шар':'фонтан')+' №'+f.id+' в начальное положение? Остальные не изменятся.'))return;resetSelectedFountain()});
@@ -1332,7 +1489,7 @@ function setupButtons(){setupBalloonEditor();setupLooseButtons();setupRibbonStyl
 
 
 async function readPreviousDraft(name='candysky-3d-multifountain-v23-drafts'){return new Promise((resolve,reject)=>{const req=indexedDB.open(name,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('scenes'))req.result.createObjectStore('scenes')};req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result,tx=db.transaction('scenes','readonly'),read=tx.objectStore('scenes').get('current');let result;read.onsuccess=()=>{result=read.result};tx.oncomplete=()=>{db.close();resolve(result)};tx.onabort=()=>{db.close();reject(tx.error)}}})}
-const DRAFT_DB='candysky-3d-multifountain-v53-drafts',DRAFT_STORE='scenes',DRAFT_SCHEMA=4;
+const DRAFT_DB='candysky-3d-multifountain-v60-drafts',DRAFT_STORE='scenes',DRAFT_SCHEMA=4;
 let draftSaveTimer=null,dbPromise=null,restoringDraft=false,draftWritesBlocked=false;
 function openDraftDb(){if(!('indexedDB' in window))return Promise.reject(Error('IndexedDB недоступен'));
  if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{const req=indexedDB.open(DRAFT_DB,1);
@@ -1349,11 +1506,11 @@ async function draftRecord(mode,value){const db=await openDraftDb();return new P
  tx.onerror=()=>reject(tx.error||Error('Ошибка транзакции'));
  tx.onabort=()=>reject(tx.error||Error('Транзакция отменена'));
 })}
-function snapshotScene(){return {schema:DRAFT_SCHEMA,roomHeight:ROOM_HEIGHT,weightAnchorHeight:WEIGHT_ANCHOR_Y,createdAt:new Date().toISOString(),nextFountainId,selectedFountainId,orbit:{...orbit},
- fountains:fountains.map(f=>({id:f.id,type:f.presetKey,height:f.targetHeight,...(Math.abs(f.height-f.targetHeight)>.000001?{lowerPlacementLength:f.height}:{}),...(f.ribbonStyle?{ribbonStyle:f.ribbonStyle}:{}),...(f.mode?{mode:f.mode}:{baseSize:f.baseSize,legacyLayout:!!f.legacyLayout,legacyRules:!!f.legacyRules,ribbonLengths:f.balloons.map(b=>b.placementTarget??b.length),tierLengths:Object.fromEntries(f.segments.filter(s=>s.fromKey!=='weight').map(s=>[s.toKey,s.targetLength??s.length])),tierPlacementLengths:Object.fromEntries(f.segments.filter(s=>s.targetLength!==undefined).map(s=>[s.toKey,s.length])),junctionPositions:Object.fromEntries(Object.entries(f.junctions).map(([key,j])=>[key,{...j.body.translation()}]))}),weight:{x:f.weight.body?.translation().x??f.weight.x,z:f.weight.body?.translation().z??f.weight.z},products:f.balloons.map(b=>b.product||null),colors:f.balloons.map(b=>b.color),positions:f.balloons.map(b=>{const p=b.body.translation(),q=b.body.rotation();return {x:p.x,y:p.y,z:p.z,rotation:{x:q.x,y:q.y,z:q.z,w:q.w},...(Number.isFinite(b.placementTarget)?{placementLength:b.length}:{})}})}))}}
+function snapshotScene(){return {schema:DRAFT_SCHEMA,contactLayoutVersion:1,roomHeight:ROOM_HEIGHT,weightAnchorHeight:WEIGHT_ANCHOR_Y,createdAt:new Date().toISOString(),nextFountainId,selectedFountainId,orbit:{...orbit},
+ fountains:fountains.map(f=>({id:f.id,type:f.presetKey,height:f.targetHeight,...(Math.abs(f.height-f.targetHeight)>.000001?{lowerPlacementLength:f.height}:{}),...(f.ribbonStyle?{ribbonStyle:f.ribbonStyle}:{}),...(f.mode?{mode:f.mode}:{baseSize:f.baseSize,...(Number.isFinite(f.layout?.packingRise)?{packingRise:f.layout.packingRise}:{}),legacyLayout:!!f.legacyLayout,legacyRules:!!f.legacyRules,ribbonLengths:f.balloons.map(b=>b.placementTarget??b.length),tierLengths:Object.fromEntries(f.segments.filter(s=>s.fromKey!=='weight').map(s=>[s.toKey,s.targetLength??s.length])),tierPlacementLengths:Object.fromEntries(f.segments.filter(s=>s.targetLength!==undefined).map(s=>[s.toKey,s.length])),junctionPositions:Object.fromEntries(Object.entries(f.junctions).map(([key,j])=>[key,{...j.body.translation()}]))}),weight:{x:f.weight.body?.translation().x??f.weight.x,z:f.weight.body?.translation().z??f.weight.z},products:f.balloons.map(b=>b.product||null),colors:f.balloons.map(b=>b.color),positions:f.balloons.map(b=>{const p=b.body.translation(),q=b.body.rotation();return {x:p.x,y:p.y,z:p.z,rotation:{x:q.x,y:q.y,z:q.z,w:q.w},...(Number.isFinite(b.placementTarget)?{placementLength:b.length}:{})}})}))}}
 async function saveDraftNow(explicit=false){if(!ready||testing||restoringDraft||(draftWritesBlocked&&!explicit))return;if(draftSaveTimer){clearTimeout(draftSaveTimer);draftSaveTimer=null}
- try{await draftRecord('put',snapshotScene());draftWritesBlocked=false;el('draftStatus').textContent='Сцена сохранена на устройстве · '+new Date().toLocaleTimeString('ru-RU')}
- catch(err){el('draftStatus').textContent='Не удалось сохранить: '+String(err.message||err);console.warn(err)}
+ try{await draftRecord('put',snapshotScene());draftWritesBlocked=false;bus.emit('draftStatus','Сцена сохранена на устройстве · '+new Date().toLocaleTimeString('ru-RU'))}
+ catch(err){bus.emit('draftStatus','Не удалось сохранить: '+String(err.message||err));console.warn(err)}
 }
 function requestDraftSave(){if(!ready||testing||restoringDraft||draftWritesBlocked)return;clearTimeout(draftSaveTimer);draftSaveTimer=setTimeout(saveDraftNow,1300)}
 function migrateLegacySnapshot(raw){
@@ -1371,13 +1528,13 @@ function migrateLegacySnapshot(raw){
  }
  copy.migratedFromSchema=raw.schema;return copy;
 }
-function migrateSnapshot(raw){const s=migrateLegacySnapshot(raw);return s&&[1,2,3].includes(s.schema)?migrateFountainBases(s):s}
+function migrateSnapshot(raw){const s=migrateLegacySnapshot(raw);return migrateCompactFountainSnapshot(s&&[1,2,3].includes(s.schema)?migrateFountainBases(s):s)}
 function validateSnapshot(s){if(!s||![1,2,3,4].includes(s.schema)||!Array.isArray(s.fountains)||s.fountains.length>MAX_FOUNTAINS+MAX_LOOSE)throw Error('Неверный формат черновика');if(s.fountains.reduce((sum,f)=>sum+Number(f.type),0)>MAX_BALLOONS)throw Error('Превышен лимит шаров');
  const isNum=n=>typeof n==='number'&&Number.isFinite(n);
  if(s.weightAnchorHeight!==undefined&&(!isNum(s.weightAnchorHeight)||s.weightAnchorHeight<.02||s.weightAnchorHeight>.3))throw Error('Неверное крепление грузика');const savedRoomHeight=s.roomHeight??3.2;if(!isNum(savedRoomHeight)||savedRoomHeight<2.5||savedRoomHeight>3.2)throw Error('Неверная высота комнаты в черновике');
  for(const f of s.fountains)if(f.ribbonStyle!==undefined&&!Object.hasOwn(RIBBON_STYLES,f.ribbonStyle))throw Error('Неизвестный цвет лент');const ids=new Set();for(const f of s.fountains){if(!Number.isSafeInteger(f.id)||f.id<1||ids.has(f.id)||!PRESETS[f.type]||!isNum(f.height)||(f.mode!==undefined&&!['single','ceiling'].includes(f.mode))||(f.type===1&&!f.mode)||(f.mode&&f.type!==1)||!f.weight||![f.weight.x,f.weight.z].every(isNum)||
  Math.abs(f.weight.x)>2.3||Math.abs(f.weight.z)>2.3||!Array.isArray(f.colors)||f.colors.length!==Number(f.type)||!f.colors.every(isNum)||!Array.isArray(f.positions)||f.positions.length!==Number(f.type)||!f.positions.every(p=>p&&[p.x,p.y,p.z].every(isNum)&&Math.abs(p.x)<=2.5&&Math.abs(p.z)<=2.5&&p.y>=0&&p.y<=savedRoomHeight))throw Error('Повреждённые данные фонтана');ids.add(f.id)}
- for(const f of s.fountains){if(!f.mode)validateFountainLayoutRecord(f,isNum);if(f.lowerPlacementLength!==undefined&&(!isNum(f.lowerPlacementLength)||f.lowerPlacementLength<.05||f.lowerPlacementLength>2.3))throw Error('Повреждена нижняя лента');for(let i=0;i<f.positions.length;i++){const p=f.positions[i],target=f.ribbonLengths?.[i]??(i===0?TOP_LENGTH:SIDE_LENGTH);if(p.placementLength!==undefined&&(!isNum(p.placementLength)||p.placementLength<target||p.placementLength>1.5))throw Error('Повреждена длина размещения');}
+ for(const f of s.fountains){if(f.packingRise!==undefined&&(!isNum(f.packingRise)||f.packingRise<0||f.packingRise>3.1))throw Error('Повреждена высота сборки');if(!f.mode)validateFountainLayoutRecord(f,isNum);if(f.lowerPlacementLength!==undefined&&(!isNum(f.lowerPlacementLength)||f.lowerPlacementLength<.05||f.lowerPlacementLength>2.3))throw Error('Повреждена нижняя лента');for(let i=0;i<f.positions.length;i++){const p=f.positions[i],target=f.ribbonLengths?.[i]??(i===0?TOP_LENGTH:SIDE_LENGTH);if(p.placementLength!==undefined&&(!isNum(p.placementLength)||p.placementLength<target||p.placementLength>1.5))throw Error('Повреждена длина размещения');}
  for(const p of f.positions){if(p.rotation){const q=p.rotation,values=[q.x,q.y,q.z,q.w];if(!values.every(isNum)||Math.abs(Math.hypot(...values)-1)>.01)throw Error('Повреждённая ориентация шара')}}if(f.products!==undefined){if(!Array.isArray(f.products)||f.products.length!==Number(f.type))throw Error('Повреждённый состав шаров');f.products.forEach((p,i)=>{if(p){const spec=productSpec(p);if(!f.mode&&!f.legacyRules&&!fountainProductAllowed(f.baseSize,p,i===0))throw Error('Неверная позиция товара')}})}}
  for(const f of s.fountains)if(f.mode){const product=f.products?.[0]||null,spec=productSpec(product);if(f.height<.05||f.height>looseMaxLength(product,f.mode)+.001)throw Error('Неверная длина одиночной ленты');if(f.mode==='ceiling'&&(spec.kind!=='latex'||spec.gas!=='helium'))throw Error('Под потолком доступен только гелиевый латекс')}if(s.fountains.filter(f=>!f.mode).length>MAX_FOUNTAINS||s.fountains.filter(f=>f.mode).length>MAX_LOOSE)throw Error('Превышено количество объектов');return s;
 }
@@ -1393,37 +1550,425 @@ function adaptSnapshotWeightAnchor(s){
  for(const f of copy.fountains){if(f.mode==='ceiling'||f.rebuildPositions)continue;for(let i=0;i<f.positions.length;i++){const pos=f.positions[i],spec=productSpec(f.products?.[i]||null),q=pos.rotation?new THREE.Quaternion(pos.rotation.x,pos.rotation.y,pos.rotation.z,pos.rotation.w):new THREE.Quaternion(),box=spec.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(q));pos.y=Math.max(pos.y+delta,.005-box.min.y)}}
  return copy;
 }
-async function restoreDraft(preloaded=null){if(!ready||testing||restoringDraft)return false;clearTimeout(draftSaveTimer);draftSaveTimer=null;restoringDraft=true;try{const raw=preloaded??await draftRecord('get');if(!raw){el('draftStatus').textContent='Нет сохранённой сцены';return false}const s=adaptSnapshotWeightAnchor(adaptSnapshotToRoom(validateSnapshot(migrateSnapshot(raw))));if(!s){el('draftStatus').textContent='Нет сохранённой сцены';return false}
+async function restoreDraft(preloaded=null){if(!ready||testing||restoringDraft)return false;clearTimeout(draftSaveTimer);draftSaveTimer=null;restoringDraft=true;try{const raw=preloaded??await draftRecord('get');if(!raw){bus.emit('draftStatus','Нет сохранённой сцены');return false}const s=adaptSnapshotWeightAnchor(adaptSnapshotToRoom(validateSnapshot(migrateSnapshot(raw))));if(!s){bus.emit('draftStatus','Нет сохранённой сцены');return false}
  await Promise.all(s.fountains.flatMap(f=>(f.products||[]).map(ensureProductAssets)));
- const backup=snapshotScene();try{
+ cancelAllPacking();const backup=snapshotScene();try{
   for(const f of fountains.slice())removeFountain(f,false);
-  for(const saved of s.fountains)addFountain(saved.type,saved.weight,{height:saved.height,colors:saved.colors,products:saved.products,positions:saved.rebuildPositions?null:saved.positions,id:saved.id,mode:saved.mode,ribbonStyle:saved.ribbonStyle||null,baseSize:saved.baseSize??30,ribbonLengths:saved.ribbonLengths,tierLengths:saved.tierLengths,tierPlacementLengths:saved.tierPlacementLengths,junctionPositions:saved.rebuildPositions?null:saved.junctionPositions,legacyLayout:!!saved.legacyLayout,legacyRules:!!saved.legacyRules,lowerPlacementLength:saved.lowerPlacementLength??null,restorePlacement:true});
+  for(const saved of s.fountains)addFountain(saved.type,saved.weight,{height:saved.height,colors:saved.colors,products:saved.products,positions:saved.rebuildPositions?null:saved.positions,id:saved.id,mode:saved.mode,ribbonStyle:saved.ribbonStyle||null,baseSize:saved.baseSize??30,ribbonLengths:saved.ribbonLengths,tierLengths:saved.tierLengths,tierPlacementLengths:saved.tierPlacementLengths,junctionPositions:saved.rebuildPositions?null:saved.junctionPositions,legacyLayout:!!saved.legacyLayout,legacyRules:!!saved.legacyRules,lowerPlacementLength:saved.lowerPlacementLength??null,restorePlacement:true,packingRise:saved.packingRise});
   nextFountainId=Math.max(nextFountainId,s.nextFountainId||1);
   selectedFountainId=getFountain(s.selectedFountainId)?.id||fountains[0]?.id||null;
   selectedId=selectedFountain()?.balloons[0]?.id||null;
   if(s.orbit&&[s.orbit.yaw,s.orbit.pitch,s.orbit.distance].every(Number.isFinite)){orbit={yaw:s.orbit.yaw,pitch:THREE.MathUtils.clamp(s.orbit.pitch,-.36,1.22),distance:THREE.MathUtils.clamp(s.orbit.distance,2,9.5)};updateCamera()}
- }catch(error){for(const f of fountains.slice())removeFountain(f,false);for(const old of backup.fountains)addFountain(old.type,old.weight,{height:old.height,colors:old.colors,products:old.products,positions:old.positions,id:old.id,mode:old.mode,ribbonStyle:old.ribbonStyle||null,baseSize:old.baseSize??30,ribbonLengths:old.ribbonLengths,tierLengths:old.tierLengths,tierPlacementLengths:old.tierPlacementLengths,junctionPositions:old.rebuildPositions?null:old.junctionPositions,legacyLayout:!!old.legacyLayout,legacyRules:!!old.legacyRules,lowerPlacementLength:old.lowerPlacementLength??null,restorePlacement:true});throw error}
- draftWritesBlocked=false;renderControls();metrics();el('draftStatus').textContent='Сцена восстановлена · '+s.createdAt+(s.roomAdjustedFountains?.length?' · высокие фонтаны пересобраны под потолок 3 м':'');msg('Восстановлено '+fountains.length+' фонтана из локального черновика.');return true;
- }catch(err){draftWritesBlocked=true;el('draftStatus').textContent='Ошибка восстановления: '+String(err.message||err)+'. Исходный черновик сохранён. Автосохранение выключено до нажатия «Сохранить сцену». ';console.warn(err);return false}finally{restoringDraft=false}
+ }catch(error){for(const f of fountains.slice())removeFountain(f,false);for(const old of backup.fountains)addFountain(old.type,old.weight,{height:old.height,colors:old.colors,products:old.products,positions:old.positions,id:old.id,mode:old.mode,ribbonStyle:old.ribbonStyle||null,baseSize:old.baseSize??30,ribbonLengths:old.ribbonLengths,tierLengths:old.tierLengths,tierPlacementLengths:old.tierPlacementLengths,junctionPositions:old.rebuildPositions?null:old.junctionPositions,legacyLayout:!!old.legacyLayout,legacyRules:!!old.legacyRules,lowerPlacementLength:old.lowerPlacementLength??null,restorePlacement:true,packingRise:old.packingRise});throw error}
+ draftWritesBlocked=false;bus.emit('change');bus.emit('draftStatus','Сцена восстановлена · '+s.createdAt+(s.roomAdjustedFountains?.length?' · высокие фонтаны пересобраны под потолок 3 м':''));notify('Восстановлено '+fountains.length+' фонтана из локального черновика.');return true;
+ }catch(err){draftWritesBlocked=true;bus.emit('draftStatus','Ошибка восстановления: '+String(err.message||err)+'. Исходный черновик сохранён. Автосохранение выключено до нажатия «Сохранить сцену». ');console.warn(err);return false}finally{restoringDraft=false}
 }
-async function initialize(){if(booting||ready)return;booting=true;lastLoadReport='CandySky v53 / '+new Date().toISOString()+'\n'+location.href+'\n';
+// Единственная дверь интерфейса в движок. Новый интерфейс работает только через api.
+function productWithColor(product,color){
+ const p={...(product||defaultFountainProduct())};
+ if(p.kind!=='latex'){if(FOIL_CHROME_COLORS.some(([,c])=>c===color))p.foilFinish='chrome';else delete p.foilFinish}
+ return p;
+}
+function groupKind(f){return f.mode==='ceiling'?'ceiling':f.mode==='single'?'single':'fountain'}
+function balloonView(b,f){
+ const top=!f.mode&&b.fountainRole==='top',tierIndex=f.mode?0:top?0:f.preset.tiers.findIndex(t=>t.key===b.junctionKey)+1;
+ return {id:b.id,fountainId:f.id,color:b.color,product:b.product||defaultFountainProduct(),top,tierKey:top?'top':(b.junctionKey||null),tierIndex,
+  label:slotLabel(b),productLabel:productLabel(b)};
+}
+function groupView(f){
+ const p=f.preset;
+ return {id:f.id,kind:groupKind(f),preset:f.presetKey,presetName:p?.name||'',baseSize:f.baseSize,weightId:f.weight?.id??null,
+  ribbonStyle:f.ribbonStyle||null,height:f.targetHeight,busy:!!f.layoutBusy,
+  heightMin:p.lowerMin,heightMax:f.mode?looseMaxLength(f.balloons[0].product,f.mode):fountainLowerMax(f),
+  balloons:f.balloons.map(b=>balloonView(b,f))};
+}
+const api=Object.freeze({
+ on:bus.on,
+ isReady:()=>ready&&!testing,
+ limits:()=>({fountains:MAX_FOUNTAINS,balloons:MAX_BALLOONS,fountainCount:fountains.filter(f=>!f.mode).length,balloonCount:balloons.length}),
+ // данные для интерфейса (копии, а не внутренние объекты)
+ scene:()=>fountains.map(groupView),
+ group:id=>{const f=getFountain(id);return f?groupView(f):null},
+ palette:kind=>kind==='latex'?EDITOR_COLORS.map(([name,color])=>({name,color})):[...FOIL_CHROME_COLORS,...EDITOR_COLORS].map(([name,color])=>({name,color})),
+ ribbonStyles:()=>Object.entries(RIBBON_STYLES).map(([key,s])=>({key,label:s.label,color:s.color})),
+ presets:()=>Object.entries(PRESETS).filter(([k])=>k!=='1').map(([k,p])=>({type:Number(k),name:p.name})),
+ bases:()=>[...FOUNTAIN_BASES],
+ sizes:(kind,balloonId=null)=>{
+  const b=balloonId!=null?balloons.find(x=>x.id===balloonId):null,f=b?getFountain(b.fountainId):null;
+  const list=FOIL_SHAPES[kind]?FOIL_SHAPE_SIZES[kind]:kind==='latex'?SEMPERTEX_DATA.map(d=>d.maxDiameterCm):[102];
+  return list.map(sizeCm=>({sizeCm,allowed:!(f&&!f.mode&&!fountainProductAllowed(f.baseSize,{kind,sizeCm},b.fountainRole==='top'))}));
+ },
+ productAllowed:(balloonId,product)=>{const b=balloons.find(x=>x.id===balloonId),f=b&&getFountain(b.fountainId);return !!b&&(!!f.mode||fountainProductAllowed(f.baseSize,product,b.fountainRole==='top'))},
+ // выделение: null — ничего, {fountainId} | {balloonId} | {weightId}
+ selection:()=>({fountainId:selectedFountainId,balloonId:selectedId}),
+ select:target=>{
+  if(!target){selectedFountainId=null;selectedId=null}
+  else if(target.balloonId!=null){const b=balloons.find(x=>x.id===target.balloonId);if(!b)return;selectedId=b.id;selectedFountainId=b.fountainId}
+  else if(target.weightId!=null){const f=fountains.find(x=>x.weight?.id===target.weightId);selectedFountainId=f?.id??null;selectedId=null}
+  else if(target.fountainId!=null){selectedFountainId=target.fountainId;selectedId=null}
+ },
+ selectBalloon:id=>selectBalloon(id),
+ selectWeight:id=>selectWeight(id),
+ highlight:ids=>highlightBalloons(ids),
+ setViewInset:inset=>setViewInset(inset),
+ screenPoint:target=>{const b=target.balloonId!=null?balloons.find(x=>x.id===target.balloonId):null,w=target.weightId!=null?getWeight(target.weightId):null,o=b?.visual||w?.visual;return o?screenPointOf(o.position):null},
+ // добавление и удаление
+ addFountain:(type,{baseSize=30,coords=null}={})=>createFountainPlanned(type,coords,{baseSize}),
+ cancelLayout:fountainId=>{const f=getFountain(fountainId);if(f)cancelFountainPacking(f)},
+ addLoose:(mode,product,color)=>addLoose(mode,product,color),
+ removeFountain:id=>removeFountain(getFountain(id)),
+ resetFountain:id=>{selectedFountainId=id;resetSelectedFountain()},
+ // изменение
+ replaceProduct:(balloonId,product,color)=>replaceBalloonProduct(balloons.find(b=>b.id===balloonId),product,color),
+ recolor:async(balloonIds,color)=>{let done=0;for(const id of balloonIds){const b=balloons.find(x=>x.id===id);if(!b)continue;if(await replaceBalloonProduct(b,productWithColor(b.product,color),color))done++}return done},
+ setRibbonStyle:(fountainId,key)=>setCompositionRibbonStyle(getFountain(fountainId),key),
+ setHeight:(fountainId,meters)=>{selectedFountainId=fountainId;changeFountainHeight(meters)},
+ moveWeight:(weightId,x,z)=>{const w=getWeight(weightId);if(w)queueWeightMove(w,{x,z})},
+ // черновик
+ saveDraft:()=>saveDraftNow(true),
+ restoreDraft:()=>restoreDraft(),
+ // чтение внутренностей — только для старой лабораторной панели и автотестов
+ fountains:()=>fountains,
+ balloons:()=>balloons,
+ diagnostics:()=>window.__candyMultiDiagnostics(),
+});
+window.__candyApi=api; // для автотестов, как __candyMultiDiagnostics
+
+// Новый интерфейс конструктора (v56). Работает только через api и события bus.
+// Панель показывает то, что выбрано: Композиция › Фонтан › Шар | Грузик. Табов нет.
+// ?lab в адресе — старая лабораторная панель вместо этого интерфейса.
+const UI2=(()=>{if(LAB)return null;
+ const PHONE=()=>innerWidth<900;
+ const NAMES_KIND={latex:'Латекс',foilStar:'Звезда',foilHeart:'Сердце',foilDigit:'Цифра'};
+ // Палитры студии: цвета по кругу сверху вниз (верхушка, затем ярусы). Индексы — EDITOR_COLORS.
+ const PALETTES=[['Классика',[0,1,2,3,4,5]],['Нежная',[0,5]],['Мята',[1,5,2]],['Небо',[4,5,1]]];
+ const state={level:'composition',fountainId:null,balloonId:null,catalog:null,snap:'mid',confirm:null,busy:false,
+  fountainType:7,fountainBase:30,ceilingCount:3,figure:'foilStar',digit:5};
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const hex=c=>'#'+c.toString(16).padStart(6,'0');
+ const ICON={
+  back:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>',
+  up:'<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 12V2M3 6l4-4 4 4"/></svg>',
+  chev:'<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" class="cs-chev"><path d="m4 2 4 4-4 4"/></svg>',
+  close:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
+  plus:'<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg>',
+  del:'<svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h12M7 5V3.5h4V5M5 5l.8 10h6.4L13 5"/></svg>',
+ };
+ const ic=b=>`<svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
+ const CAT=[
+  ['fountain','Фонтан','5–15 шаров на грузике',ic('<circle cx="14" cy="5.5" r="3.5"/><circle cx="9" cy="10.5" r="3.5"/><circle cx="19" cy="10.5" r="3.5"/><circle cx="14" cy="12" r="3.5"/><path d="M14 15.5V25M11 25h6"/>')],
+  ['single','Шар на грузике','латекс',ic('<ellipse cx="14" cy="9" rx="5.5" ry="6.5"/><path d="M14 15.5V25M11 25h6"/>')],
+  ['ceiling','Под потолок','гелиевый латекс',ic('<path d="M2 3h24"/><circle cx="7" cy="8" r="3.5"/><circle cx="14" cy="7" r="3.5"/><circle cx="21" cy="8.5" r="3.5"/><path d="M7 11.5v12M14 10.5v15M21 12v10"/>')],
+  ['figure','Фигура','звезда или сердце',ic('<path d="M14 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L14 16.4l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/><path d="M14 19v6M11 25h6"/>')],
+  ['digit','Цифра','фольга 102 см',ic('<path d="M18 3h-8l-1 8c1.5-1 3-1.3 4.5-1.3a4.5 4.5 0 0 1 0 9 4.6 4.6 0 0 1-4.2-2.6"/><path d="M14 19v6M11 25h6"/>')],
+ ];
+
+ // ---------- каркас ----------
+ document.body.classList.add('cs-new');
+ const root=document.createElement('div');root.id='cs';
+ root.innerHTML=`<div class="cs-top"><a class="cs-icon" href="#" aria-label="Назад в магазин">${ICON.back}</a><span class="cs-title">Конструктор</span></div>
+  <div class="cs-hint" aria-live="polite" hidden></div>
+  <div class="cs-toast" role="status" hidden></div>
+  <section class="cs-sheet" aria-label="Панель конструктора"><div class="cs-handle" role="button" tabindex="0" aria-label="Изменить высоту панели"><span></span></div><div class="cs-body"></div><div class="cs-foot"></div></section>`;
+ document.getElementById('app').append(root);
+ const $=s=>root.querySelector(s),sheet=$('.cs-sheet'),body=$('.cs-body'),foot=$('.cs-foot'),toastEl=$('.cs-toast'),hintEl=$('.cs-hint');
+
+ // ---------- шторка ----------
+ const snapHeight=snap=>{const h=innerHeight;return snap==='low'?Math.min(300,h*.42):snap==='full'?Math.round(h*.88):Math.round(Math.min(h*.58,560))};
+ let dragH=null;
+ function layout(){
+  if(PHONE()){const h=dragH??snapHeight(state.snap);sheet.style.height=h+'px';sheet.dataset.snap=state.snap;
+   api.setViewInset({bottom:Math.min(h,snapHeight('mid')),right:0});hintEl.style.bottom=(h+12)+'px';toastEl.style.bottom=(h+12)+'px'}
+  else{sheet.style.height='';api.setViewInset({bottom:0,right:400});hintEl.style.bottom='';toastEl.style.bottom=''}
+ }
+ const handle=$('.cs-handle');let hs=null;
+ handle.addEventListener('pointerdown',e=>{if(!PHONE())return;hs={id:e.pointerId,y:e.clientY,h:sheet.getBoundingClientRect().height,moved:false};handle.setPointerCapture(e.pointerId)});
+ handle.addEventListener('pointermove',e=>{if(hs?.id!==e.pointerId)return;const dy=e.clientY-hs.y;if(Math.abs(dy)>4)hs.moved=true;if(hs.moved){dragH=Math.max(140,Math.min(innerHeight*.92,hs.h-dy));layout()}});
+ const handleUp=e=>{if(hs?.id!==e.pointerId)return;if(hs.moved){const h=dragH;dragH=null;state.snap=['low','mid','full'].reduce((a,b)=>Math.abs(snapHeight(b)-h)<Math.abs(snapHeight(a)-h)?b:a)}else state.snap={low:'mid',mid:'full',full:'low'}[state.snap];hs=null;layout()};
+ handle.addEventListener('pointerup',handleUp);handle.addEventListener('pointercancel',handleUp);
+ handle.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();state.snap={low:'mid',mid:'full',full:'low'}[state.snap];layout()}});
+ addEventListener('resize',()=>layout());
+
+ // ---------- сообщения ----------
+ let toastTimer=0;
+ function toast(text,actions=[],ms=actions.length?7000:4500){clearTimeout(toastTimer);toastEl.innerHTML=`<span>${esc(text)}</span>`+actions.map((a,i)=>`<button type="button" data-toast="${i}">${esc(a[0])}</button>`).join('');toastEl.hidden=false;
+  toastEl.onclick=e=>{const b=e.target.closest('[data-toast]');if(!b)return;toastEl.hidden=true;actions[Number(b.dataset.toast)][1]()};
+  toastTimer=setTimeout(()=>{toastEl.hidden=true},ms)}
+ let hintTimer=0;function hint(text,ms=4000){clearTimeout(hintTimer);hintEl.textContent=text;hintEl.hidden=!text;if(text)hintTimer=setTimeout(()=>{hintEl.hidden=true},ms)}
+ let lastProblem=0;
+ bus.on('message',({text,problem})=>{if(problem){lastProblem=performance.now();toast(text)}});
+ // «недоступно» показываем, только если движок сам не сообщил причину
+ const refused=(ok,text,t0)=>{if(ok===false&&lastProblem<t0)toast(text)};
+ bus.on('editorStatus',text=>{if(state.busy&&text)hint(text,6000)});
+
+ // ---------- данные ----------
+ const scene=()=>api.scene();
+ const group=id=>api.group(id);
+ const findBalloon=id=>{for(const g of scene()){const b=g.balloons.find(x=>x.id===id);if(b)return {g,b}}return null};
+ const groupTitle=g=>g.kind==='fountain'?`Фонтан №${g.id}`:g.kind==='single'?'Шар на грузике':'Под потолком';
+ const groupSub=g=>g.kind==='fountain'?`${g.preset} шаров · ${g.presetName} · база ${g.baseSize} см`:g.balloons[0]?.productLabel||'';
+ const colorName=(kind,color)=>api.palette(kind==='latex'?'latex':'foil').find(p=>p.color===color)?.name||'свой цвет';
+ const dots=cols=>`<span class="cs-sw" aria-hidden="true">${cols.slice(0,6).map(c=>`<i style="background:${hex(c)}"></i>`).join('')}</span>`;
+
+ // ---------- навигация ----------
+ function go(level,ids={}){Object.assign(state,{level,catalog:null,confirm:null},ids);
+  state.snap=level==='catalog'?'full':level==='composition'?'mid':'low'; // низкая шторка: сцена и грузик видны
+  syncEngine();render();layout()}
+ function syncEngine(){
+  if(state.level==='balloon')api.select({balloonId:state.balloonId});
+  else if(state.level==='fountain'||state.level==='weight')api.select({fountainId:state.fountainId});
+  else api.select(null);
+  const g=state.fountainId!=null?group(state.fountainId):null;
+  api.highlight(state.level==='balloon'?[state.balloonId]:state.level==='fountain'&&g?g.balloons.map(b=>b.id):[]);
+ }
+ function up(){
+  if(state.level==='catalog')return go('composition');
+  if(state.level==='balloon'){const g=group(state.fountainId);return g&&g.kind==='fountain'?go('fountain',{balloonId:null}):go('composition',{fountainId:null,balloonId:null})}
+  if(state.level==='weight'){const g=group(state.fountainId);return g&&g.kind==='fountain'?go('fountain'):go('composition',{fountainId:null})}
+  if(state.level==='fountain')return go('composition',{fountainId:null});
+ }
+ bus.on('pick',t=>{
+  if(!t)return up();
+  if(t.balloonId!=null){const f=findBalloon(t.balloonId);if(f)go('balloon',{fountainId:f.g.id,balloonId:t.balloonId})}
+  else if(t.weightId!=null){const g=scene().find(x=>x.weightId===t.weightId);if(g){go('weight',{fountainId:g.id,balloonId:null});hint('Тяните грузик, чтобы передвинуть '+(g.kind==='fountain'?'фонтан':'шар'))}}
+ });
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.target.closest?.('input,select,textarea')){e.preventDefault();up()}});
+
+ // ---------- отрисовка ----------
+ let renderQueued=false;
+ function scheduleRender(){if(renderQueued)return;renderQueued=true;requestAnimationFrame(()=>{renderQueued=false;render()})}
+ for(const ev of ['change','controls','editor','ribbonControls'])bus.on(ev,scheduleRender);
+ function crumbs(items){return `<nav class="cs-crumbs" aria-label="Где вы">${items.map((it,i)=>(i?'<i aria-hidden="true">›</i>':'')+(it[1]?`<button type="button" data-act="${it[1]}">${esc(it[0])}</button>`:`<b aria-current="page">${esc(it[0])}</b>`)).join('')}</nav>`}
+ function sec(label,inner){return `<div class="cs-sec"><span class="cs-lbl">${label}</span>${inner}</div>`}
+ let lastHtml='';
+ function render(){
+  if(!api.isReady())return;
+  // выбранное могло исчезнуть (удалили, восстановили черновик)
+  if(state.fountainId!=null&&!group(state.fountainId)){state.level='composition';state.fountainId=null;state.balloonId=null}
+  if(state.level==='balloon'&&!findBalloon(state.balloonId)){state.level=state.fountainId!=null?'fountain':'composition'}
+  const html=state.level==='catalog'?renderCatalog():state.level==='fountain'?renderFountain():state.level==='balloon'?renderBalloon():state.level==='weight'?renderWeight():renderComposition();
+  // DOM заменяем только при реальном изменении: иначе кнопки пересоздаются во время фонового расчёта и нажатия теряются
+  const key=html+'|'+state.busy;if(key!==lastHtml){lastHtml=key;body.innerHTML=html;body.querySelectorAll('button').forEach(b=>{if(state.busy&&!b.dataset.keep)b.disabled=true})}
+  const s=scene(),f=`<span>${s.length} ${s.length===1?'объект':'объекта'} · ${s.reduce((n,g)=>n+g.balloons.length,0)} шаров</span>`;if(foot.innerHTML!==f)foot.innerHTML=f;
+ }
+ function renderComposition(){
+  const s=scene();
+  const rows=s.map(g=>`<button type="button" class="cs-line" data-act="open-group" data-id="${g.id}">${dots(g.balloons.map(b=>b.color))}<span><b>${esc(groupTitle(g))}</b><small>${esc(groupSub(g))}</small></span>${ICON.chev}</button>`).join('');
+  return `<div class="cs-head">${crumbs([['Композиция']])}</div>
+   <div class="cs-list">${rows||'<p class="cs-empty">Комната пустая — добавьте первый объект.</p>'}</div>
+   <button type="button" class="cs-add" data-act="catalog">${ICON.plus}Добавить</button>
+   <p class="cs-note">Нажмите на шар в сцене, чтобы изменить его. Грузик можно тянуть.</p>`;
+ }
+ function renderCatalog(){
+  const head=`<div class="cs-head"><h2>Добавить</h2><button type="button" class="cs-icon ghost" data-act="up" aria-label="Закрыть">${ICON.close}</button></div>`;
+  const lim=api.limits();
+  if(!state.catalog)return head+`<div class="cs-tiles">${CAT.map(([k,n,d,i])=>`<button type="button" class="cs-tile" data-act="cat" data-k="${k}">${i}<span>${n}<small>${d}</small></span></button>`).join('')}</div>
+   <p class="cs-note">Фонтанов ${lim.fountainCount} из ${lim.fountains}, шаров ${lim.balloonCount} из ${lim.balloons}. Связка и баблс появятся позже.</p>`;
+  const back=`<button type="button" class="cs-up" data-act="cat" data-k="">${ICON.up}Все виды</button>`;
+  if(state.catalog==='fountain')return head+back+sec('Сколько шаров',`<div class="cs-opts">${api.presets().map(p=>`<button type="button" class="cs-opt${p.type===state.fountainType?' on':''}" data-act="set" data-k="fountainType" data-v="${p.type}">${p.type}<small>${esc(p.name)}</small></button>`).join('')}</div>`)
+   +sec('Размер шаров (база)',`<div class="cs-opts">${api.bases().map(b=>`<button type="button" class="cs-opt${b===state.fountainBase?' on':''}" data-act="set" data-k="fountainBase" data-v="${b}">${b} см</button>`).join('')}</div>`)
+   +`<button type="button" class="cs-cta" data-act="add-fountain">Добавить фонтан</button>`;
+  if(state.catalog==='ceiling')return head+back+sec('Сколько шаров',`<div class="cs-step"><button type="button" data-act="ceil" data-v="-1" aria-label="Меньше">−</button><b>${state.ceilingCount}</b><button type="button" data-act="ceil" data-v="1" aria-label="Больше">+</button></div>`)
+   +sec('Цвет',`<div class="cs-dots">${api.palette('latex').map((p,i)=>`<button type="button" class="cs-dot${i===0?' on':''}" data-act="ceil-color" data-v="${p.color}" aria-label="${esc(p.name)}" style="background:${hex(p.color)}"></button>`).join('')}</div>`)
+   +`<button type="button" class="cs-cta" data-act="add-ceiling" data-color="${api.palette('latex')[0].color}">Добавить под потолок</button>`;
+  if(state.catalog==='figure')return head+back+sec('Фигура',`<div class="cs-opts">${['foilStar','foilHeart'].map(k=>`<button type="button" class="cs-opt${k===state.figure?' on':''}" data-act="set" data-k="figure" data-v="${k}">${NAMES_KIND[k]}</button>`).join('')}</div>`)
+   +`<button type="button" class="cs-cta" data-act="add-figure">Добавить ${state.figure==='foilStar'?'звезду':'сердце'}</button>`;
+  if(state.catalog==='digit')return head+back+sec('Цифра',`<div class="cs-keys">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button type="button" class="cs-key${d===state.digit?' on':''}" data-act="set" data-k="digit" data-v="${d}">${d}</button>`).join('')}</div>`)
+   +`<button type="button" class="cs-cta" data-act="add-digit">Добавить цифру ${state.digit}</button>`;
+  return head;
+ }
+ function ribbonSection(g){
+  const styles=api.ribbonStyles();
+  return sec('Цвет лент',`<div class="cs-dots">${styles.map(s=>`<button type="button" class="cs-dot sm${g.ribbonStyle===s.key?' on':''}" data-act="ribbon" data-v="${s.key}" aria-label="${esc(s.label)}" style="background:${hex(s.color)}"></button>`).join('')}</div>`);
+ }
+ function heightSection(g,label){
+  const cm=v=>Math.round(v*100);
+  return sec(`${label} · <em data-out="h">${cm(g.height)} см</em>`,`<input type="range" class="cs-range" data-act="height" min="${cm(g.heightMin)}" max="${cm(g.heightMax)}" value="${cm(g.height)}" aria-label="${esc(label)}">`);
+ }
+ function deleteButton(g){
+  return state.confirm===g.id?`<div class="cs-confirm"><span>Удалить ${g.kind==='fountain'?'фонтан':'шар'}?</span><button type="button" class="cs-opt danger" data-act="delete" data-keep="1">Удалить</button><button type="button" class="cs-opt" data-act="confirm-cancel">Нет</button></div>`
+   :`<button type="button" class="cs-opt danger" data-act="confirm-delete">${ICON.del}Удалить</button>`;
+ }
+ function renderFountain(){
+  const g=group(state.fountainId);if(!g)return renderComposition();
+  const pal=api.palette('latex');
+  const cards=PALETTES.map(([n,idx],i)=>`<button type="button" class="cs-pal" data-act="palette" data-v="${i}"><span aria-hidden="true">${idx.slice(0,3).map(k=>`<i style="background:${hex(pal[k].color)}"></i>`).join('')}</span>${n}</button>`).join('');
+  return `<div class="cs-head">${crumbs([['Композиция','to-composition'],[groupTitle(g)]])}</div>
+   <div class="cs-title2"><b>${esc(groupTitle(g))}</b><small>${esc(groupSub(g))}</small></div>
+   ${sec('Палитра студии',`<div class="cs-pals">${cards}</div>`)}
+   <p class="cs-note">Свои цвета — нажмите на шар в сцене. После смены цвета можно применить его ко всему ярусу или фонтану.</p>
+   ${heightSection(g,'Нижняя лента')}
+   ${ribbonSection(g)}
+   <div class="cs-row"><button type="button" class="cs-opt" data-act="reset">Сбросить позу</button>${deleteButton(g)}</div>`;
+ }
+ function renderBalloon(){
+  const f=findBalloon(state.balloonId);if(!f)return renderComposition();const {g,b}=f,p=b.product,loose=g.kind!=='fountain';
+  const fam=p.kind==='latex'?'latex':'foil',pal=api.palette(fam);
+  const colors=`<div class="cs-dots">${pal.map(c=>`<button type="button" class="cs-dot${c.color===b.color?' on':''}" data-act="color" data-v="${c.color}" aria-label="${esc(c.name)}" aria-pressed="${c.color===b.color}" style="background:${hex(c.color)}"></button>`).join('')}</div>`;
+  const sizes=api.sizes(p.kind,b.id).filter(s=>s.allowed);
+  const sizeRow=p.kind==='foilDigit'?'':sec('Размер',`<div class="cs-opts">${sizes.map(s=>`<button type="button" class="cs-opt${s.sizeCm===p.sizeCm?' on':''}" data-act="size" data-v="${s.sizeCm}">${String(s.sizeCm).replace('.',',')} см</button>`).join('')}</div>`);
+  const canType=(b.top||g.kind==='single');
+  const typeRow=canType?sec(b.top?'Верхушка':'Вид',`<div class="cs-seg">${['latex','foilStar','foilHeart','foilDigit'].map(k=>{const prod=defaultProduct(k,b.id);const ok=prod&&api.productAllowed(b.id,prod);return `<button type="button" class="${k===p.kind?'on':''}" data-act="kind" data-v="${k}"${ok?'':' disabled'}>${NAMES_KIND[k]}</button>`}).join('')}</div>`):'';
+  const digitRow=p.kind==='foilDigit'?sec('Цифра',`<div class="cs-keys">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button type="button" class="cs-key${d===p.digit?' on':''}" data-act="digit" data-v="${d}">${d}</button>`).join('')}</div>`):'';
+  const upBtn=loose?'':`<button type="button" class="cs-up" data-act="to-fountain">${ICON.up}${esc(groupTitle(g))}</button>`;
+  const title=loose?groupTitle(g):b.top?'Верхушка':`Ярус ${b.tierIndex}`;
+  return `<div class="cs-head">${crumbs(loose?[['Композиция','to-composition'],[title]]:[['Композиция','to-composition'],[groupTitle(g),'to-fountain'],[title]])}</div>
+   <div class="cs-headrow">${upBtn}<div class="cs-title2 r"><b>${esc(title)}</b><small>${esc(b.productLabel)}</small></div></div>
+   ${g.busy?'<div class="cs-row"><span class="cs-note">Рассчитываю посадку шаров…</span><button type="button" class="cs-opt" data-act="cancel-layout" data-keep="1">Отменить расчёт</button></div>':''}
+   ${sec(`Цвет · <em>${esc(colorName(p.kind,b.color))}</em>`,colors)}
+   ${typeRow}${digitRow}${sizeRow}
+   ${loose?heightSection(g,g.kind==='ceiling'?'Длина ленты':'Лента до грузика')+ribbonSection(g)+`<div class="cs-row">${deleteButton(g)}</div>`:''}`;
+ }
+ function renderWeight(){
+  const g=group(state.fountainId);if(!g)return renderComposition();
+  const upBtn=g.kind==='fountain'?`<button type="button" class="cs-up" data-act="to-fountain">${ICON.up}${esc(groupTitle(g))}</button>`:`<button type="button" class="cs-up" data-act="open-balloon" data-id="${g.balloons[0].id}">${ICON.up}Шар</button>`;
+  return `<div class="cs-head">${crumbs([['Композиция','to-composition'],[groupTitle(g),g.kind==='fountain'?'to-fountain':''],['Грузик']].map(x=>x[1]===''?[x[0]]:x))}</div>
+   <div class="cs-headrow">${upBtn}<div class="cs-title2 r"><b>Грузик</b><small>стандартный, фольга</small></div></div>
+   <p class="cs-note">Тяните грузик в сцене, чтобы передвинуть ${g.kind==='fountain'?'фонтан':'шар'}. Другие виды грузиков появятся позже.</p>`;
+ }
+ function defaultProduct(kind,balloonId){
+  const sizes=api.sizes(kind,balloonId).filter(s=>s.allowed);if(!sizes.length)return null;
+  const pick=pref=>sizes.find(s=>s.sizeCm===pref)?.sizeCm??sizes[0].sizeCm;
+  if(kind==='latex')return {kind,sizeCm:pick(30),finish:'fashion'};
+  if(kind==='foilDigit')return {kind,sizeCm:102,digit:0};
+  return {kind,sizeCm:pick(kind==='foilStar'?42:37)};
+ }
+
+ // ---------- действия ----------
+ async function run(fn){if(state.busy)return;state.busy=true;render();try{return await fn()}catch(e){toast(String(e?.message||e))}finally{state.busy=false;render()}}
+ async function recolor(ids,color,offer){
+  const done=await run(()=>api.recolor(ids,color));
+  if(offer&&done){const {g,b}=offer;const tier=g.balloons.filter(x=>x.tierKey===b.tierKey&&x.id!==b.id&&x.product.kind===b.product.kind).map(x=>x.id),all=g.balloons.filter(x=>x.id!==b.id&&x.product.kind==='latex'&&b.product.kind==='latex').map(x=>x.id);
+   const acts=[];if(tier.length)acts.push(['Весь ярус',()=>recolor(tier,color)]);if(all.length)acts.push(['Весь фонтан',()=>recolor(all,color)]);
+   if(acts.length)toast('Цвет изменён. Так же:',acts)}
+ }
+ async function applyPalette(i){
+  const g=group(state.fountainId);if(!g)return;const pal=api.palette('latex'),idx=PALETTES[i][1],by=new Map();
+  g.balloons.forEach((b,k)=>{if(b.product.kind!=='latex')return;const c=pal[idx[k%idx.length]].color;if(!by.has(c))by.set(c,[]);by.get(c).push(b.id)});
+  await run(async()=>{for(const [c,ids] of by)await api.recolor(ids,c)});
+  toast('Палитра «'+PALETTES[i][0]+'» применена.');
+ }
+ async function addAndSelect(fn,level){const g=await run(fn);if(!g)return;const v=group(g.id);if(!v)return;
+  if(level==='balloon')go('balloon',{fountainId:v.id,balloonId:v.balloons[0].id});else go('fountain',{fountainId:v.id,balloonId:null});
+  hint(v.kind==='ceiling'?'Шар поднимется к потолку':'Тяните грузик, чтобы передвинуть')}
+ root.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');if(!t||t.disabled)return;const a=t.dataset.act,v=t.dataset.v;
+  if(a==='up')return up();
+  if(a==='catalog')return go('catalog');
+  if(a==='to-composition')return go('composition',{fountainId:null,balloonId:null});
+  if(a==='to-fountain')return go('fountain',{balloonId:null});
+  if(a==='open-group'){const g=group(Number(t.dataset.id));if(!g)return;return g.kind==='fountain'?go('fountain',{fountainId:g.id,balloonId:null}):go('balloon',{fountainId:g.id,balloonId:g.balloons[0].id})}
+  if(a==='open-balloon')return go('balloon',{balloonId:Number(t.dataset.id)});
+  if(a==='cat'){state.catalog=t.dataset.k||null;return render()}
+  if(a==='set'){state[t.dataset.k]=t.dataset.k==='figure'?v:Number(v);return render()}
+  if(a==='ceil'){state.ceilingCount=Math.max(1,Math.min(40,state.ceilingCount+Number(v)));return render()}
+  if(a==='ceil-color'){body.querySelectorAll('[data-act="ceil-color"]').forEach(x=>x.classList.toggle('on',x===t));body.querySelector('[data-act="add-ceiling"]').dataset.color=v;return}
+  if(a==='add-fountain')return addAndSelect(()=>api.addFountain(state.fountainType,{baseSize:state.fountainBase}),'fountain');
+  if(a==='add-figure')return addAndSelect(()=>api.addLoose('single',{kind:state.figure,sizeCm:state.figure==='foilStar'?42:37,foilFinish:'chrome'},0xffbf40),'balloon');
+  if(a==='add-digit')return addAndSelect(()=>api.addLoose('single',{kind:'foilDigit',sizeCm:102,digit:state.digit,foilFinish:'chrome'},0xffbf40),'balloon');
+  if(a==='add-ceiling'){const color=Number(t.dataset.color);return run(async()=>{let n=0;for(let i=0;i<state.ceilingCount;i++){await api.addLoose('ceiling',{kind:'latex',sizeCm:30,finish:'fashion'},color);n++}return n}).then(n=>{if(n){go('composition',{fountainId:null,balloonId:null});hint('Добавлено под потолок: '+n)}})}
+  const f=state.balloonId!=null?findBalloon(state.balloonId):null;
+  if(a==='color'&&f){const g=f.g;return recolor([f.b.id],Number(v),g.kind==='fountain'?f:null)}
+  if(a==='size'&&f){const t0=performance.now();return run(()=>api.replaceProduct(f.b.id,{...f.b.product,sizeCm:Number(v)},f.b.color)).then(ok=>refused(ok,'Этот размер здесь недоступен.',t0))}
+  if(a==='kind'&&f){const prod=defaultProduct(v,f.b.id);if(!prod)return;const color=v==='latex'?api.palette('latex')[0].color:0xffbf40;if(v!=='latex')prod.foilFinish='chrome';
+   const t0=performance.now();return run(()=>api.replaceProduct(f.b.id,prod,f.b.product.kind===v?f.b.color:color)).then(ok=>refused(ok,'Здесь такой вид недоступен.',t0))}
+  if(a==='digit'&&f)return run(()=>api.replaceProduct(f.b.id,{...f.b.product,digit:Number(v)},f.b.color));
+  if(a==='cancel-layout'){api.cancelLayout(state.fountainId);return}
+  if(a==='palette')return applyPalette(Number(v));
+  if(a==='ribbon')return run(()=>api.setRibbonStyle(state.fountainId,v));
+  if(a==='reset'){api.resetFountain(state.fountainId);return}
+  if(a==='confirm-delete'){state.confirm=state.fountainId;return render()}
+  if(a==='confirm-cancel'){state.confirm=null;return render()}
+  if(a==='delete'){const id=state.fountainId;api.removeFountain(id);toast('Удалено.');return go('composition',{fountainId:null,balloonId:null})}
+ });
+ // добавление шара на грузике — из плитки сразу, без подшага
+ root.addEventListener('click',e=>{const t=e.target.closest('[data-act="cat"][data-k="single"]');if(!t)return;e.stopImmediatePropagation();
+  addAndSelect(()=>api.addLoose('single',{kind:'latex',sizeCm:30,finish:'fashion'},api.palette('latex')[0].color),'balloon')},true);
+ root.addEventListener('input',e=>{const t=e.target.closest('[data-act="height"]');if(t){const o=body.querySelector('[data-out="h"]');if(o)o.textContent=t.value+' см'}});
+ root.addEventListener('change',e=>{const t=e.target.closest('[data-act="height"]');if(t)api.setHeight(state.fountainId,Number(t.value)/100)});
+
+ bus.on('ready',()=>{go('composition',{fountainId:null,balloonId:null})});
+ return {state,render,go};
+})();
+
+async function initialize(){if(booting||ready)return;booting=true;lastLoadReport='CandySky v60 / '+new Date().toISOString()+'\n'+location.href+'\n';
  el('loading').hidden=false;el('retry').hidden=true;el('copyError').hidden=true;
  try{el('loadText').textContent='Подготавливаю утверждённые модели…';await loadDigitModels();el('loadText').textContent='Загружаю Three.js…';THREE=await loadThree();el('loadText').textContent='Загружаю Rapier WASM…';RAPIER=await loadRapier();
-  createScene();el('loadText').textContent='Подготавливаю оформление комнаты…';await setupRoomWallTextures();await setupRoomFloorTexture();await setupRoomCeilingTexture();await setupFourthWallTexture();if(!pointersBound){setupPointer();pointersBound=true}if(!controlsBound){setupButtons();controlsBound=true}
+  createScene(el('view'));el('loadText').textContent='Подготавливаю оформление комнаты…';await setupRoomWallTextures();await setupRoomFloorTexture();await setupRoomCeilingTexture();await setupFourthWallTexture();if(!pointersBound){setupPointer();pointersBound=true}if(!controlsBound){setupButtons();controlsBound=true}
   ready=true;try{
-   let saved=await draftRecord('get');if(!saved){try{saved=await readPreviousDraft('candysky-3d-multifountain-v52-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v51-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v50-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v49-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v48-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v45-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v44-drafts')||await readPreviousDraft('candysky-3d-multifountain-v43-drafts')||await readPreviousDraft('candysky-3d-multifountain-v42-drafts')||await readPreviousDraft('candysky-3d-multifountain-v41-drafts')||await readPreviousDraft('candysky-3d-multifountain-v40-drafts')||await readPreviousDraft('candysky-3d-multifountain-v39-drafts')||await readPreviousDraft('candysky-3d-multifountain-v38-drafts')||await readPreviousDraft('candysky-3d-multifountain-v37-drafts')||await readPreviousDraft('candysky-3d-multifountain-v36-drafts')||await readPreviousDraft('candysky-3d-multifountain-v35-drafts')||await readPreviousDraft('candysky-3d-multifountain-v34-drafts')||await readPreviousDraft('candysky-3d-multifountain-v33-drafts')||await readPreviousDraft('candysky-3d-multifountain-v32-drafts')||await readPreviousDraft('candysky-3d-multifountain-v31-drafts')||await readPreviousDraft('candysky-3d-multifountain-v30-drafts')||await readPreviousDraft('candysky-3d-multifountain-v29-drafts')||await readPreviousDraft('candysky-3d-multifountain-v28-drafts')||await readPreviousDraft('candysky-3d-multifountain-v27-drafts')||await readPreviousDraft('candysky-3d-multifountain-v26-drafts')||await readPreviousDraft('candysky-3d-multifountain-v25-drafts')||await readPreviousDraft()||await readPreviousDraft('candysky-3d-multifountain-v21-drafts')}catch(err){console.warn('Предыдущий черновик недоступен',err)}}
+   let saved=await draftRecord('get');if(!saved){try{saved=await readPreviousDraft('candysky-3d-multifountain-v56-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v55-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v54-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v53-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v52-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v51-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v50-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v49-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v48-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v45-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v44-drafts')||await readPreviousDraft('candysky-3d-multifountain-v43-drafts')||await readPreviousDraft('candysky-3d-multifountain-v42-drafts')||await readPreviousDraft('candysky-3d-multifountain-v41-drafts')||await readPreviousDraft('candysky-3d-multifountain-v40-drafts')||await readPreviousDraft('candysky-3d-multifountain-v39-drafts')||await readPreviousDraft('candysky-3d-multifountain-v38-drafts')||await readPreviousDraft('candysky-3d-multifountain-v37-drafts')||await readPreviousDraft('candysky-3d-multifountain-v36-drafts')||await readPreviousDraft('candysky-3d-multifountain-v35-drafts')||await readPreviousDraft('candysky-3d-multifountain-v34-drafts')||await readPreviousDraft('candysky-3d-multifountain-v33-drafts')||await readPreviousDraft('candysky-3d-multifountain-v32-drafts')||await readPreviousDraft('candysky-3d-multifountain-v31-drafts')||await readPreviousDraft('candysky-3d-multifountain-v30-drafts')||await readPreviousDraft('candysky-3d-multifountain-v29-drafts')||await readPreviousDraft('candysky-3d-multifountain-v28-drafts')||await readPreviousDraft('candysky-3d-multifountain-v27-drafts')||await readPreviousDraft('candysky-3d-multifountain-v26-drafts')||await readPreviousDraft('candysky-3d-multifountain-v25-drafts')||await readPreviousDraft()||await readPreviousDraft('candysky-3d-multifountain-v21-drafts')}catch(err){console.warn('Предыдущий черновик недоступен',err)}}
    if(saved){const restored=await restoreDraft(saved);if(!restored&&!fountains.length)addFountain(7,{x:0,z:0})}
    else addFountain(7,{x:0,z:0});
   }catch(err){draftWritesBlocked=true;el('draftStatus').textContent='Черновик недоступен: '+String(err.message||err)+'. Автосохранение выключено до нажатия «Сохранить сцену». ';if(!fountains.length)addFountain(7,{x:0,z:0})}
-  renderControls();el('offlineStatus').textContent='Тестовый v53: Three.js/Rapier с jsDelivr. Офлайн не готов.';
+  renderControls();bus.emit('ready');el('offlineStatus').textContent='Тестовый v60: Three.js/Rapier с jsDelivr. Офлайн не готов.';
   el('loading').hidden=true;cancelAnimationFrame(frameReq);lastFrame=0;animate(0);msg('Общая сцена готова: '+fountains.length+' фонтан(ов).');
  }catch(err){ready=false;lastLoadReport+='\nОшибка: '+String(err.message||err);el('loadText').textContent='Запуск не удался: '+String(err.message||err)+'; нужен интернет для CDN.';el('retry').hidden=false;el('copyError').hidden=false;msg('Не удалось запустить Rapier',true);console.error(err)}finally{booting=false}
 }
 el('retry').addEventListener('click',initialize);
 el('copyError').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastLoadReport)}catch{el('loadText').textContent=lastLoadReport}});
 window.__candyMultiDiagnostics=()=>({ready,fountains:fountains.map(f=>({id:f.id,type:f.presetKey,balloons:f.balloons.length,junctions:Object.keys(f.junctions).length,connections:f.segments.length+f.balloons.length,height:f.height,targetHeight:f.targetHeight,weight:f.weight.body?.translation(),products:f.balloons.map(b=>b.product||null),positions:f.balloons.map(b=>b.body.translation()),lengths:f.segments.map(s=>s.length).concat(f.balloons.map(b=>b.length))})),totalBalloons:balloons.length,totalSegments:segments.length,totalJoints:segments.length+balloons.length,oneWorld:!!world,elapsed,overlap:ready?overlapMetric():null,paused});
+// Background planning; only the selected composition is committed to the live world.
+let packingWorker=null,packingWorkerReady=false,packingActive=null,packingQueue=[],packingSequence=0,packingSceneEpoch=0;
+const packingModelKey=p=>[p.kind,p.sizeCm,p.digit??''].join(':');
+function packingPayload(base,n,products,height){
+ const unique=new Map();for(const p of products){const key=packingModelKey(p);if(unique.has(key))continue;const s=productSpec(p),v=s.geometry.attributes.position,vertices=new Float32Array(v.count*3);for(let i=0;i<v.count;i++){vertices[i*3]=v.getX(i);vertices[i*3+1]=v.getY(i);vertices[i*3+2]=v.getZ(i)}const cached=s.kind==='latex'?latexMassProperties.get(s.series):null;const m={key,...(cached?{massProperties:{com:{...cached.com},inertia:{...cached.inertia},frame:{...cached.frame}}}:{}),measure:fountainBodyMeasure(s),vertices,...(s.parts?{parts:s.parts.map(p=>({...p}))}:{}),hulls:s.hulls.map(h=>new Float32Array(h))};for(const field of ['kind','sizeCm','series','top','tie','tieX','volume','mass','width','height','radius'])if(s[field]!==undefined)m[field]=s[field];unique.set(key,m)}
+ return {base,n,products:products.map(p=>({...p})),height,models:[...unique.values()],presets:PRESETS,bases:FOUNTAIN_BASES,profiles:SEMPERTEX_DATA.map(d=>({series:d.series,profile:d.profile})),uniform:products.every(p=>p.kind==='latex'&&p.sizeCm===base),nativeLayout:fountainLayout(base,n,products),nativeMaxHeight:fountainLowerMax({preset:PRESETS[n],layout:fountainLayout(base,n,products)},fountainLayout(base,n,products),products)};
+}
+function packingWorldSignature(){const ids=[];world.bodies.forEach(b=>ids.push(b.handle));return ids.sort((a,b)=>a-b).join(',')}
+function packingWorldContext(owner=null){const iterations=[];world.bodies.forEach(b=>iterations.push([b.handle,b.additionalSolverIterations()]));return {signature:packingWorldSignature(),snapshot:world.takeSnapshot(),iterations,buoyancies:balloons.filter(b=>b.fountainId!==owner?.id).map(b=>[b.body.handle,b.buoyancy]),replace:owner?{weight:owner.weight.body.handle,segmentJoints:owner.segments.map(s=>s.joint?.handle).filter(h=>h!==undefined),balloons:owner.balloons.map(b=>({body:b.body.handle,joint:b.joint?.handle})),nodes:Object.values(owner.junctions).map(j=>j.body.handle)}:null}}
+function packingAbort(){const e=new Error('Расчёт отменён');e.name='AbortError';return e}
+function showPackingStatus(job,stage){if(job.owner&&selectedFountainId!==job.owner.id)return;const labels={prepare:'Подготавливаю сборку…',calculate:'Рассчитываю посадку шаров…',settle:'Уточняю длины лент…',refine:'Уточняю длины лент…',validate:'Проверяю сборку…'};bus.emit('editorStatus',labels[stage]||'Рассчитываю фонтан…')}
+function pumpPackingQueue(){
+ if(packingActive||!packingQueue.length)return;const job=packingActive=packingQueue.shift();
+ try{job.data.scene=packingWorldContext(job.owner);if(job.owner){const p=job.owner.weight.body.translation();job.data.anchor={x:p.x,z:p.z}}if(!packingWorker){packingWorkerReady=false;packingWorker=new Worker(new URL('assets/packing-worker-26ac569dc607.mjs',location.href),{type:'module'});packingWorker.onmessage=({data})=>{if(data.ready){packingWorkerReady=true;if(packingActive)packingWorker.postMessage({id:packingActive.id,data:packingActive.data});return}const current=packingActive;if(!current||data.id!==current.id)return;if(data.progress){showPackingStatus(current,data.progress);return}clearTimeout(current.timer);packingActive=null;if(data.error)current.reject(new Error(data.error));else if(current.data.scene.signature!==packingWorldSignature())current.reject(new Error('Состав сцены изменился во время расчёта. Повтори замену.'));else current.resolve(data.result);queueMicrotask(pumpPackingQueue)};packingWorker.onerror=()=>{const current=packingActive;packingWorker?.terminate();packingWorker=null;packingWorkerReady=false;packingActive=null;if(current){clearTimeout(current.timer);current.reject(new Error('Не удалось запустить расчёт. Проверь соединение и повтори.'))}pumpPackingQueue()}}
+  job.timer=setTimeout(()=>{if(packingActive!==job)return;packingWorker?.terminate();packingWorker=null;packingWorkerReady=false;packingActive=null;job.reject(new Error('Расчёт занял слишком много времени. Сцена сохранена; можно повторить.'));pumpPackingQueue()},180000);if(packingWorkerReady)packingWorker.postMessage({id:job.id,data:job.data});
+ }catch(error){packingActive=null;clearTimeout(job.timer);job.reject(new Error('Не удалось запустить расчёт. Прежний фонтан сохранён.'));pumpPackingQueue()}
+}
+function planPacking(data,owner=null){return new Promise((resolve,reject)=>{packingQueue.push({id:++packingSequence,data,owner,resolve,reject});pumpPackingQueue()})}
+function cancelFountainPacking(f){for(const job of packingQueue.filter(j=>j.owner===f))job.reject(packingAbort());packingQueue=packingQueue.filter(j=>j.owner!==f);if(packingActive?.owner===f){const job=packingActive;packingActive=null;clearTimeout(job.timer);packingWorker?.terminate();packingWorker=null;packingWorkerReady=false;job.reject(packingAbort());queueMicrotask(pumpPackingQueue)}}
+function cancelAllPacking(){packingSceneEpoch++;for(const j of packingQueue)j.reject(packingAbort());packingQueue=[];if(packingActive){const job=packingActive;packingActive=null;clearTimeout(job.timer);packingWorker?.terminate();packingWorker=null;packingWorkerReady=false;job.reject(packingAbort())}}
+const packingQueryShapes=new Map();
+function packingQueryShape(product){const key=packingModelKey(product);if(packingQueryShapes.has(key))return packingQueryShapes.get(key);const s=productSpec(product),parts=s.kind==='latex'?s.parts.map(p=>new RAPIER.Ball(p.r)):s.hulls.map(h=>RAPIER.ColliderDesc.convexHull(h).shape),offsets=s.kind==='latex'?s.parts.map(p=>({x:p.x,y:p.y,z:p.z})):parts.map(()=>({x:0,y:0,z:0})),shape=new RAPIER.Compound(parts,offsets,parts.map(()=>({x:0,y:0,z:0,w:1})));packingQueryShapes.set(key,shape);return shape}
+function translatePackedPlan(plan,x,z){return {...plan,positions:plan.positions.map(p=>({...p,x:p.x+x,z:p.z+z})),junctionPositions:Object.fromEntries(Object.entries(plan.junctionPositions).map(([key,p])=>[key,{x:p.x+x,y:p.y,z:p.z+z}]))}}
+function validatePackedSpace(plan,products,excludeId=null){
+ for(let i=0;i<products.length;i++){
+  const spec=productSpec(products[i]),pose=plan.positions[i],q=new THREE.Quaternion(pose.rotation.x,pose.rotation.y,pose.rotation.z,pose.rotation.w),matrix=new THREE.Matrix4().makeRotationFromQuaternion(q).elements,v=spec.geometry.attributes.position;
+  for(let j=0;j<v.count;j++){const x=pose.x+matrix[0]*v.getX(j)+matrix[4]*v.getY(j)+matrix[8]*v.getZ(j),y=pose.y+matrix[1]*v.getX(j)+matrix[5]*v.getY(j)+matrix[9]*v.getZ(j),z=pose.z+matrix[2]*v.getX(j)+matrix[6]*v.getY(j)+matrix[10]*v.getZ(j);if(Math.abs(x)>ROOM_HALF-.003||Math.abs(z)>ROOM_HALF-.003||y>ROOM_HEIGHT+.002||y<.005)throw Error('Для этой сборки не хватает места у стены или потолка. Передвинь грузик ближе к центру.')}
+  if(!spec.geometry.boundingSphere)spec.geometry.computeBoundingSphere();const sphere=spec.geometry.boundingSphere,center=sphere.center.clone().applyQuaternion(q).add(vec(pose));
+  for(const other of balloons){if(other.fountainId===excludeId)continue;const os=productSpec(other.product),p=other.body.translation(),r=other.body.rotation();if(!os.geometry.boundingSphere)os.geometry.computeBoundingSphere();const oc=os.geometry.boundingSphere.center.clone().applyQuaternion(new THREE.Quaternion(r.x,r.y,r.z,r.w)).add(vec(p));if(center.distanceTo(oc)>sphere.radius+os.geometry.boundingSphere.radius+.015)continue;const contact=packingQueryShape(products[i]).contactShape(pose,pose.rotation,packingQueryShape(other.product),p,r,.02);if(contact&&contact.distance<-.01)throw Error('Для пересборки не хватает места между композициями. Раздвинь грузики и повтори.')}
+ }
+}
+function adoptPackingMass(plan,products){if(!plan.massProperties)return;for(const p of products){const s=productSpec(p),props=plan.massProperties[s.series];if(s.kind==='latex'&&props&&!latexMassProperties.has(s.series))latexMassProperties.set(s.series,props)}}
+function capturePackingState(f){return {height:f.height,targetHeight:f.targetHeight,layout:f.layout,legacyLayout:f.legacyLayout,legacyRules:f.legacyRules,positions:f.balloons.map(b=>{const p=b.body.translation(),q=b.body.rotation();return {...p,rotation:{...q}}}),products:f.balloons.map(b=>({...b.product})),colors:f.balloons.map(b=>b.color),ribbonLengths:f.balloons.map(b=>b.length),targets:f.balloons.map(b=>b.placementTarget),tierLengths:Object.fromEntries(f.segments.filter(s=>s.fromKey!=='weight').map(s=>[s.toKey,s.length])),tierTargets:Object.fromEntries(f.segments.filter(s=>s.targetLength!==undefined).map(s=>[s.toKey,s.targetLength])),junctionPositions:Object.fromEntries(Object.entries(f.junctions).map(([k,j])=>[k,{...j.body.translation()}])),oldRibbons:[...f.balloons,...f.segments].map(b=>b.ribbon.nodes.map(p=>p.clone()))}}
+function clearPackedBodies(f){
+ releaseFountainFoilReflections(f.id);for(const seg of f.segments){if(seg.joint)world.removeImpulseJoint(seg.joint,true);if(seg.ribbon?.mesh){scene.remove(seg.ribbon.mesh);seg.ribbon.mesh.geometry.dispose();seg.ribbon.mesh.material.dispose()}}segments=segments.filter(s=>s.fountainId!==f.id);f.segments=[];
+ for(const b of f.balloons)disposeBalloon(b);for(const j of Object.values(f.junctions)){if(j.body)world.removeRigidBody(j.body);if(j.mesh){scene.remove(j.mesh);j.mesh.geometry.dispose();j.mesh.material.dispose()}}f.junctions={};
+}
+function rebuildPackedBodies(f,plan,products,colors){
+ adoptPackingMass(plan,products);clearPackedBodies(f);f.layout={...fountainLayout(f.baseSize,f.presetKey,products),lengths:plan.ribbonLengths.slice(),links:{...plan.tierLengths},...(Number.isFinite(plan.packingRise)?{packingRise:plan.packingRise}:{})};f.height=f.targetHeight=plan.height;f.junctionPositions=plan.junctionPositions;f.tierPlacementLengths=null;f.legacyLayout=false;f.legacyRules=false;createFountainJunctions(f);
+ for(let i=0;i<f.balloons.length;i++){const b=f.balloons[i];b.product={...products[i]};b.color=colors[i];b.spawn=plan.positions[i];createBalloonPhysics(b)}updateFountainSolver(f);applyCompositionRibbonStyle(f);
+}
+function applyPackedPlan(f,plan,products,colors){
+ const old=capturePackingState(f);try{rebuildPackedBodies(f,plan,products,colors)}catch(error){rebuildPackedBodies(f,old,old.products,old.colors);f.layout=old.layout;f.targetHeight=old.targetHeight;f.legacyLayout=old.legacyLayout;f.legacyRules=old.legacyRules;old.targets.forEach((t,i)=>{if(Number.isFinite(t))f.balloons[i].placementTarget=t});for(const s of f.segments)if(old.tierTargets[s.toKey]!==undefined)s.targetLength=old.tierTargets[s.toKey];throw error}
+ const now=performance.now();f.balloons.forEach((b,i)=>{b.visualTransition={position:vec(old.positions[i]),quaternion:new THREE.Quaternion(old.positions[i].rotation.x,old.positions[i].rotation.y,old.positions[i].rotation.z,old.positions[i].rotation.w),start:now};b.ribbon.visualFrom=old.oldRibbons[i];b.ribbon.visualStart=now});
+ for(const [key,j] of Object.entries(f.junctions))j.visualTransition={position:vec(old.junctionPositions[key]),start:now};f.segments.forEach((s,i)=>{s.ribbon.visualFrom=old.oldRibbons[f.balloons.length+i];s.ribbon.visualStart=now});syncBody();requestDraftSave();
+}
+function visualRibbonNodes(b,nodes){const r=b.ribbon;if(!r.visualFrom)return nodes;const t=THREE.MathUtils.smoothstep((performance.now()-r.visualStart)/450,0,1);if(t>=1){delete r.visualFrom;delete r.visualNodes;return nodes}if(!r.visualNodes||r.visualNodes.length!==nodes.length)r.visualNodes=nodes.map(p=>p.clone());const old=r.visualFrom;for(let i=0;i<nodes.length;i++){const a=i/(nodes.length-1)*(old.length-1),k=Math.floor(a),p=r.visualNodes[i];p.copy(old[k]).lerp(old[Math.min(k+1,old.length-1)],a-k).lerp(nodes[i],t)}const f=getFountain(b.fountainId);if(b.role==='connector'){r.visualNodes.at(-1).copy(f.junctions[b.toKey].mesh.position);r.visualNodes[0].copy(b.fromKey==='weight'?new THREE.Vector3(f.weight.visual.position.x,f.weight.visual.position.y+WEIGHT_TIE_Y,f.weight.visual.position.z):f.junctions[b.fromKey].mesh.position)}else{r.visualNodes.at(-1).set(b.tieX||0,b.tieY,0).applyQuaternion(b.visual.quaternion).add(b.visual.position);r.visualNodes[0].copy(f.junctions[b.junctionKey].mesh.position)}return r.visualNodes}
+async function replaceWithPackedLayout(b,product,color){
+ const f=getFountain(b.fountainId);if(!f||f.layoutBusy)return false;const index=f.balloons.indexOf(b),products=f.balloons.map(x=>({...x.product}));products[index]={...product};f.layoutBusy=true;bus.emit('controls');
+ try{await Promise.all(products.map(ensureProductAssets));if(getFountain(f.id)!==f)throw packingAbort();const payload=packingPayload(f.baseSize,f.presetKey,products,f.targetHeight),anchor=f.weight.body.translation();payload.anchor={x:anchor.x,z:anchor.z};const plan=await planPacking(payload,f);if(getFountain(f.id)!==f)throw packingAbort();const p=f.weight.body.translation(),translated=translatePackedPlan(plan,p.x,p.z);validatePackedSpace(translated,products,f.id);const colors=f.balloons.map(x=>x.color);colors[index]=color;applyPackedPlan(f,translated,products,colors);if(selectedFountainId===f.id)bus.emit('editorStatus','Фонтан пересобран. Длины лент рассчитаны.');return true}
+ catch(error){if(error.name!=='AbortError'){if(selectedFountainId===f.id)bus.emit('editorStatus',String(error.message||error));notify(String(error.message||error),true)}return false}
+ finally{f.layoutBusy=false;if(getFountain(f.id)===f)bus.emit('controls')}
+}
+async function createFountainPlanned(n,coords=null,options={}){
+ const epoch=packingSceneEpoch,base=options.baseSize??30,products=options.products??Array.from({length:n},()=>defaultFountainProduct(base));if(products.every(p=>p.kind==='latex'&&p.sizeCm===base))return addFountain(n,coords,options);
+ if(products.some((p,i)=>!fountainProductAllowed(base,p,i===0)))throw Error('Состав не соответствует правилам базы');if(fountains.filter(f=>!f.mode).length>=MAX_FOUNTAINS||balloons.length+n>MAX_BALLOONS)throw Error('Достигнут лимит сцены');
+ await Promise.all(products.map(ensureProductAssets));const pos=coords||placeForNextFountain(),payload=packingPayload(base,n,products,options.height??PRESETS[n].lowerDefault);payload.anchor=pos;const plan=await planPacking(payload),translated=translatePackedPlan(plan,pos.x,pos.z);if(epoch!==packingSceneEpoch)throw packingAbort();validatePackedSpace(translated,products);adoptPackingMass(plan,products);return addFountain(n,pos,{...options,...translated,products,baseSize:base,planned:true,packingRise:plan.packingRise});
+}
+const packingCancelButton=document.createElement('button');packingCancelButton.type='button';packingCancelButton.id='cancelFountainPacking';packingCancelButton.textContent='Отменить расчёт';packingCancelButton.hidden=true;el('replaceBalloon').after(packingCancelButton);packingCancelButton.addEventListener('click',()=>{const f=selectedFountain();if(f)cancelFountainPacking(f)});
+const renderControlsBeforePacking=renderControls;
+renderControls=function(){renderControlsBeforePacking();const f=selectedFountain();el('fountainHeight').disabled=el('fountainHeight').disabled||!!f?.layoutBusy;el('replaceBalloon').disabled=!ready||!chosen()||!!f?.layoutBusy;packingCancelButton.hidden=!f?.layoutBusy;if(f?.layoutBusy)el('editorStatus').textContent='Рассчитываю посадку фонтана… Остальная сцена доступна.'};
 initialize();
-
 </script>
 </body>
 </html>

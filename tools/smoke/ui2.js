@@ -10,7 +10,10 @@ async function open(browser,viewport,dsf){const ctx=await browser.newContext({vi
  await ctx.route('https://cdn.jsdelivr.net/**',r=>{const k=Object.keys(CDN).find(k=>r.request().url().includes(k));return k?r.fulfill({path:path.join(vendor,CDN[k]),contentType:'text/javascript'}):r.abort()});
  const page=await ctx.newPage();page.setDefaultTimeout(8000);current=page;page.errors=[];page.on('pageerror',e=>page.errors.push(e.message));page.on('console',m=>{if(m.type()==='error')page.errors.push(m.text())});
  await page.goto(base+name,{timeout:180000,waitUntil:'domcontentloaded'});
- await page.waitForFunction(()=>window.__candyApi&&window.__candyApi.isReady(),null,{timeout:240000});await page.waitForTimeout(2500);return page}
+ await page.waitForFunction(()=>window.__candyApi&&window.__candyApi.isReady()&&window.__candyApi.scene().length>0,null,{timeout:240000});
+ await page.evaluate(()=>{window.__events=[];for(const ev of['message','editorStatus'])window.__candyApi.on(ev,d=>window.__events.push(ev+': '+JSON.stringify(d)));
+  new MutationObserver(()=>{const t=document.querySelector('.cs-toast');if(t&&!t.hidden)window.__events.push('toast: '+t.innerText.replace(/\s+/g,' '))}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']})});
+ await page.waitForTimeout(2500);return page}
 let base,current=null;
 const level=p=>p.evaluate(()=>document.querySelector('.cs-crumbs')?.innerText.replace(/\s+/g,' ').trim());
 const pt=(p,t)=>p.evaluate(t=>window.__candyApi.screenPoint(t),t);
@@ -39,6 +42,16 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
  await p.click('.cs-pal:has-text("Небо")');await p.waitForTimeout(5000);
  s=await scene(p);ok(new Set(s[0].balloons.map(b=>b.color)).size>1,'палитра «Небо» применена');
  await p.screenshot({path:shots+'/phone-4-fountain.png',timeout:120000});
+ // верхушка → цифра 7
+  s=await scene(p);q=await pt(p,{balloonId:s[0].balloons[0].id});await p.mouse.click(q.x,q.y-18);await p.waitForTimeout(500);
+ ok((await level(p)).endsWith('Верхушка'),'тап по видимой части верхушки');
+ await p.click('.cs-seg button:has-text("Цифра")');
+ // замена может идти через фоновый расчёт раскладки — ждём, пока панель снова станет активной
+ await p.waitForSelector('.cs-key:not([disabled])',{timeout:120000}).catch(async e=>{throw Error('цифра не встала; сообщение: '+await p.evaluate(()=>document.querySelector('.cs-toast')?.innerText))});await p.click('.cs-key:has-text("7")');
+ await p.waitForFunction(()=>{const b=window.__candyApi.scene()[0].balloons[0].product;return b.kind==='foilDigit'&&b.digit===7},null,{timeout:120000});
+ s=await scene(p);ok(s[0].balloons[0].product.kind==='foilDigit'&&s[0].balloons[0].product.digit===7,'верхушка заменена на цифру 7');
+ await p.screenshot({path:shots+'/phone-8-digit.png',timeout:120000});
+ await p.keyboard.press('Escape');await p.waitForTimeout(300);
  // грузик: тап выбирает, драг двигает
  const w0=await p.evaluate(()=>window.__candyMultiDiagnostics().fountains[0].weight);
  q=await pt(p,{weightId:f.weightId});await p.mouse.move(q.x,q.y);await p.mouse.down();await p.mouse.move(q.x+70,q.y+20,{steps:10});await p.mouse.up();await p.waitForTimeout(2500);
@@ -53,13 +66,6 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
  s=await scene(p);ok(s.some(g=>g.kind==='single'&&g.balloons[0].product.kind==='foilStar'),'добавлена звезда на грузике');
  ok((await level(p)).endsWith('Шар на грузике'),'новый объект сразу выбран');
  await p.screenshot({path:shots+'/phone-7-new-star.png',timeout:120000});
- // верхушка → цифра 7
- await p.click('.cs-crumbs button:has-text("Композиция")');await p.click('.cs-line >> nth=0');await p.waitForTimeout(300);
- s=await scene(p);q=await pt(p,{balloonId:s[0].balloons[0].id});await p.mouse.click(q.x,q.y-18);await p.waitForTimeout(500);
- ok((await level(p)).endsWith('Верхушка'),'тап по видимой части верхушки');
- await p.click('.cs-seg button:has-text("Цифра")');await p.waitForTimeout(5000);await p.click('.cs-key:has-text("7")');await p.waitForTimeout(5000);
- s=await scene(p);ok(s[0].balloons[0].product.kind==='foilDigit'&&s[0].balloons[0].product.digit===7,'верхушка заменена на цифру 7');
- await p.screenshot({path:shots+'/phone-8-digit.png',timeout:120000});
  ok(!p.errors.length,'ошибок JS на телефоне нет '+JSON.stringify(p.errors));
  // ---------- компьютер ----------
  const d=await open(browser,{width:1440,height:900},1);
@@ -69,4 +75,4 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
  await d.keyboard.press('Escape');await d.waitForTimeout(400);await d.screenshot({path:shots+'/desktop-fountain.png',timeout:120000});
  ok(!d.errors.length,'ошибок JS на компьютере нет '+JSON.stringify(d.errors));
  await browser.close();server.close();console.log('ВСЁ ПРОШЛО');
-})().catch(async e=>{console.error(String(e.message||e).split('\n')[0]);if(current){try{console.error('уровень:',await level(current));await current.screenshot({path:shots+'/FAIL.png',timeout:120000})}catch{}}process.exit(1)});
+})().catch(async e=>{console.error(String(e.message||e).split('\n')[0]);if(current){try{console.error('уровень:',await level(current));console.error('события:',(await current.evaluate(()=>window.__events.slice(-15))).join('\n  '));await current.screenshot({path:shots+'/FAIL.png',timeout:120000})}catch{}}process.exit(1)});

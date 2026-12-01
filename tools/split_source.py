@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Одноразовое разрезание монолита v53 на исходники src/ (v54-шаг 1).
+"""Одноразовое разрезание монолита (main v56) на исходники src/ (v54-шаг 1).
 
 Ничего не меняет в тексте: каждая строка исходного HTML попадает ровно в один
 файл. Три больших base64-ресурса выносятся в двоичные файлы src/assets/.
 Проверка — tools/build.py должен собрать файл, побайтно равный исходнику.
 
-Запуск: python3 tools/split_v53.py candysky-rapier-lab-1-v53-fountain-bases.html
+Запуск: python3 tools/split_main-v56.py candysky-rapier-lab-1-main-v56-fountain-bases.html
 """
 import base64, pathlib, re, sys
 

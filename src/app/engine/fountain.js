@@ -50,7 +50,7 @@ function placeForNextFountain(){const candidates=[{x:-1.15,z:0},{x:1.15,z:0},{x:
  const ordered=candidates.map(p=>({...p,score:score(p)})).sort((a,b)=>b.score-a.score);
  return ordered[0];
 }
-function addFountain(type,coords=null,{height=null,colors=null,positions=null,id=null,products=null,restorePlacement=false,mode=null,ribbonStyle=null,baseSize=30,ribbonLengths=null,tierLengths=null,tierPlacementLengths=null,junctionPositions=null,legacyLayout=false,legacyRules=false,lowerPlacementLength=null}={}){
+function addFountain(type,coords=null,{height=null,colors=null,positions=null,id=null,products=null,restorePlacement=false,mode=null,ribbonStyle=null,baseSize=30,ribbonLengths=null,tierLengths=null,tierPlacementLengths=null,junctionPositions=null,legacyLayout=false,legacyRules=false,lowerPlacementLength=null,planned=false,packingRise=null}={}){
  if(!PRESETS[type])throw Error('Неизвестный фонтан: '+type);if(!mode&&!FOUNTAIN_BASES.includes(baseSize))throw Error('Неизвестная база фонтана');
  if(!mode&&fountains.filter(f=>!f.mode).length>=MAX_FOUNTAINS)throw Error('Максимум '+MAX_FOUNTAINS+' фонтана в сцене.');
  if(balloons.length+Number(type)>MAX_BALLOONS)throw Error('В сцене максимум '+MAX_BALLOONS+' шаров. Свободно: '+(MAX_BALLOONS-balloons.length)+'.');
@@ -60,8 +60,8 @@ function addFountain(type,coords=null,{height=null,colors=null,positions=null,id
  if(!mode&&!legacyRules&&actualProducts.some((p,i)=>!fountainProductAllowed(baseSize,p,i===0)))throw Error('Состав не соответствует правилам базы '+baseSize+' см');
  const fid=id===null?nextFountainId++:id;nextFountainId=Math.max(nextFountainId,fid+1);const weight={id:nextWeightId++,fountainId:fid,x:pos.x,z:pos.z};
  const f={mode,ribbonStyle,id:fid,presetKey:Number(type),preset,weight,baseSize,legacyLayout,legacyRules,tierPlacementLengths,junctionPositions,junctions:{},segments:[],balloons:[],height:height===null?preset.lowerDefault:THREE.MathUtils.clamp(height,preset.lowerMin,preset.lowerMax),targetHeight:0};
- if(!mode){f.layout=initialFountainLayout(baseSize,type,actualProducts,ribbonLengths,tierLengths);if(!restorePlacement)f.height=Math.min(f.height,fountainLowerMax(f,f.layout,actualProducts))}
- f.targetHeight=f.height;if(lowerPlacementLength!==null)f.height=lowerPlacementLength;fountains.push(f);if(mode!=='ceiling')weights.push(weight);
+ if(!mode){f.layout=initialFountainLayout(baseSize,type,actualProducts,ribbonLengths,tierLengths);if(!restorePlacement&&!planned)f.height=Math.min(f.height,fountainLowerMax(f,f.layout,actualProducts))}
+ if(f.layout&&Number.isFinite(packingRise))f.layout.packingRise=packingRise;f.targetHeight=f.height;if(lowerPlacementLength!==null)f.height=lowerPlacementLength;fountains.push(f);if(mode!=='ceiling')weights.push(weight);
  try{
   if(mode!=='ceiling')createWeightPhysics(weight);createFountainJunctions(f);
   for(let i=0;i<Number(type);i++){
@@ -75,7 +75,7 @@ function addFountain(type,coords=null,{height=null,colors=null,positions=null,id
  }catch(error){removeFountain(f,false);throw error}
  applyCompositionRibbonStyle(f);selectedFountainId=fid;selectedId=f.balloons[0]?.id||null;bus.emit('change');requestDraftSave();return f;
 }
-function removeFountain(f,announce=true){if(!f||!fountains.includes(f))return;releaseFountainFoilReflections(f.id);
+function removeFountain(f,announce=true){if(!f||!fountains.includes(f))return;cancelFountainPacking(f);releaseFountainFoilReflections(f.id);
  for(const seg of f.segments){if(seg.joint){world.removeImpulseJoint(seg.joint,true);seg.joint=null}
   if(seg.ribbon?.mesh){scene.remove(seg.ribbon.mesh);seg.ribbon.mesh.geometry.dispose();seg.ribbon.mesh.material.dispose()}}
  segments=segments.filter(seg=>seg.fountainId!==f.id);

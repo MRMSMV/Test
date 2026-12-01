@@ -19,14 +19,14 @@ async function setupRoomFloorTexture(){
  if(image.naturalWidth!==2000||image.naturalHeight!==2000)throw Error('Неверный размер текстуры пола');
  const size=Math.min(foilReflectionMobile()?1000:2000,renderer.capabilities.maxTextureSize),canvas=document.createElement('canvas');canvas.width=canvas.height=size;canvas.getContext('2d').drawImage(image,0,0,2000,2000,0,0,size,size);const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());roomFloorTexture=map;roomFloorMesh.material.map=map;roomFloorMesh.material.color.setHex(0xffffff);roomFloorMesh.material.needsUpdate=true;
 }
-const ROOM_CEILING_IMAGE='data:image/webp;base64,@@ASSET_B64 room-ceiling.webp@@';
+const ROOM_CEILING_IMAGE='./assets/ceiling-greige-b152d0405a45.webp';
 let roomCeilingMesh=null,roomCeilingTexture=null;
 async function setupRoomCeilingTexture(){
  const image=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Не удалось загрузить оформление потолка'));img.src=ROOM_CEILING_IMAGE});
  if(image.naturalWidth!==2000||image.naturalHeight!==2000)throw Error('Неверный размер текстуры потолка');
  const size=Math.min(foilReflectionMobile()?1000:2000,renderer.capabilities.maxTextureSize),canvas=document.createElement('canvas');canvas.width=canvas.height=size;canvas.getContext('2d').drawImage(image,0,0,size,size);const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());roomCeilingTexture=map;roomCeilingMesh.material.map=map;roomCeilingMesh.material.needsUpdate=true;
 }
-const ROOM_FOURTH_WALL_IMAGE='data:image/webp;base64,@@ASSET_B64 room-fourth-wall.webp@@';
+const ROOM_FOURTH_WALL_IMAGE='./assets/wall04-cs-e293a47d6d58.webp';
 let roomFourthWallMesh=null,roomFourthWallTexture=null;
 async function setupFourthWallTexture(){
  const image=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Не удалось загрузить четвёртую стену'));img.src=ROOM_FOURTH_WALL_IMAGE});

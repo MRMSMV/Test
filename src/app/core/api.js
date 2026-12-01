@@ -13,7 +13,7 @@ function balloonView(b,f){
 function groupView(f){
  const p=f.preset;
  return {id:f.id,kind:groupKind(f),preset:f.presetKey,presetName:p?.name||'',baseSize:f.baseSize,weightId:f.weight?.id??null,
-  ribbonStyle:f.ribbonStyle||null,height:f.targetHeight,
+  ribbonStyle:f.ribbonStyle||null,height:f.targetHeight,busy:!!f.layoutBusy,
   heightMin:p.lowerMin,heightMax:f.mode?looseMaxLength(f.balloons[0].product,f.mode):fountainLowerMax(f),
   balloons:f.balloons.map(b=>balloonView(b,f))};
 }
@@ -48,7 +48,8 @@ const api=Object.freeze({
  setViewInset:inset=>setViewInset(inset),
  screenPoint:target=>{const b=target.balloonId!=null?balloons.find(x=>x.id===target.balloonId):null,w=target.weightId!=null?getWeight(target.weightId):null,o=b?.visual||w?.visual;return o?screenPointOf(o.position):null},
  // добавление и удаление
- addFountain:(type,{baseSize=30,coords=null}={})=>addFountain(type,coords,{baseSize}),
+ addFountain:(type,{baseSize=30,coords=null}={})=>createFountainPlanned(type,coords,{baseSize}),
+ cancelLayout:fountainId=>{const f=getFountain(fountainId);if(f)cancelFountainPacking(f)},
  addLoose:(mode,product,color)=>addLoose(mode,product,color),
  removeFountain:id=>removeFountain(getFountain(id)),
  resetFountain:id=>{selectedFountainId=id;resetSelectedFountain()},

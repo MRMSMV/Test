@@ -1,18 +1,15 @@
 {
   "retainedBuilds": [
-    "v55",
-    "v53"
+    "v60",
+    "v56"
   ],
-  "indexBuild": "v55",
-  "rollbackBuild": "v53",
+  "indexBuild": "v60",
+  "rollbackBuild": "v56",
   "previousBuildPreservedByteForByte": true,
   "removedFromCurrentTree": [
-    "candysky-rapier-lab-1-v52-fourth-wall.html",
-    "test-report-v52.json",
-    "foil-baseline-check-v52.json",
-    "integration-v52.json",
-    "v52-wall04-inside.png",
-    "v52-wall04-outside.png"
+    "candysky-rapier-lab-1-v55-ceiling-batches.html",
+    "integration-v55.json",
+    "test-report-v55.json"
   ],
   "gitHistoryPreserved": true
 }

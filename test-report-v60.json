@@ -1,0 +1,66 @@
+{
+  "version": "v60",
+  "base": "v56 из main (фоновый расчёт смешанных фонтанов)",
+  "buildSha256": "86c8c8cace3939ac275b79e868b101f4ce9fb9436bf2085e66ad6bb326ac3e4b",
+  "browser": "Chromium / Rapier WASM (Three.js и Rapier — локальные копии тех же версий, CDN в среде проверки закрыт)",
+  "realIPhoneSafariTested": false,
+  "labModeSameAsV56": {
+    "boot": true,
+    "addFountain11": true,
+    "addSingle": true,
+    "addCeiling3": true,
+    "replaceTopDigit5": true,
+    "editorStatus": true,
+    "draftStatus": true,
+    "afterReload": true,
+    "errors": true
+  },
+  "newUiChecks": [
+    "старая панель скрыта",
+    "старт: уровень «Композиция»",
+    "тап по верхнему шару → уровень шара",
+    "после смены цвета — «Так же: …»",
+    "«Весь фонтан» перекрасил все 7 шаров",
+    "драг по шару не меняет выделение (камера)",
+    "тап в пустоту → уровень фонтана",
+    "палитра «Небо» применена",
+    "тап по видимой части верхушки",
+    "верхушка заменена на цифру 7",
+    "драг за грузик передвинул фонтан",
+    "выбран грузик",
+    "добавлена звезда на грузике",
+    "новый объект сразу выбран",
+    "ошибок JS на телефоне нет []",
+    "на компьютере фонтан в левой части, не под панелью (x=520)",
+    "ошибок JS на компьютере нет []"
+  ],
+  "newUiAllPassed": true,
+  "viewports": [
+    "390×844 @2x",
+    "1440×900 @1x"
+  ],
+  "draftImportAndApi": {
+    "oldSaved": [
+      "7:latex",
+      "13:latex"
+    ],
+    "newImported": [
+      "7:latex",
+      "13:latex"
+    ],
+    "missing404": [],
+    "api": {
+      "added": 1,
+      "replaced": true,
+      "topKind": "foilStar",
+      "weightMoved": true,
+      "ribbon": "gold",
+      "removed": true,
+      "changeEvents": true
+    },
+    "errors": []
+  },
+  "layerCheck": "tools/check_layers.py — 0 нарушений",
+  "noteAfterRun": "после прогонов в CSS скрыта старая подсказка .tip (только при новом интерфейсе); логика не менялась",
+  "jsErrors": []
+}

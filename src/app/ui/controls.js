@@ -1,4 +1,4 @@
-function renderControls(){renderRibbonStyleControls();renderBalloonEditor();updateTopRibbonHint();const f=selectedFountain(),p=f?.preset;
+function renderControls(){el('ceilingCount').max=String(Math.max(0,MAX_BALLOONS-balloons.length));renderRibbonStyleControls();renderBalloonEditor();updateTopRibbonHint();const f=selectedFountain(),p=f?.preset;
  el('compositionInfo').textContent=fountains.filter(f=>!f.mode).length+' фонтан(ов) · '+balloons.length+' шар(ов) · '+segments.length+' лент';
  el('panelToggleCount').textContent=String(fountains.length);
  el('addFountain').disabled=!ready||testing||looseAdding||fountains.filter(f=>!f.mode).length>=MAX_FOUNTAINS||balloons.length+Number(el('presetSelect').value)>MAX_BALLOONS;el('sceneLimits').textContent='Фонтаны: '+fountains.filter(f=>!f.mode).length+'/'+MAX_FOUNTAINS+' · Шары: '+balloons.length+'/'+MAX_BALLOONS;
