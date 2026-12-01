@@ -88,7 +88,9 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
   let c0=await pt(p,{balloonId:cid});await p.mouse.click(c0.x,c0.y);await p.waitForTimeout(1500);c0=await pt(p,{balloonId:cid});
   await p.mouse.move(c0.x,c0.y);await p.mouse.down();await p.mouse.move(c0.x+80,c0.y-30,{steps:10});await p.waitForTimeout(2500);await p.mouse.up();await p.waitForTimeout(1500);
   const c1=await pt(p,{balloonId:cid});ok(Math.hypot(c1.x-c0.x,c1.y-c0.y)>30,'шар под потолком тянется пальцем ('+Math.round(Math.hypot(c1.x-c0.x,c1.y-c0.y))+' px)');
-  await p.evaluate(id=>{const api=window.__candyApi,g=api.scene().find(x=>x.balloons.some(b=>b.id===id));if(g)api.removeFountain(g.id)},cid);await p.waitForTimeout(1500);await p.keyboard.press('Escape');await p.waitForTimeout(500)}
+  await p.evaluate(id=>{const api=window.__candyApi,g=api.scene().find(x=>x.balloons.some(b=>b.id===id));if(g)api.removeFountain(g.id)},cid);await p.waitForTimeout(1500);
+  {const tq=await pt(p,{balloonId:s[0].balloons[0].id});await p.mouse.click(tq.x,tq.y-16);await p.waitForTimeout(1200)} /* вернуть выделение верхушки, как было до этого блока */
+  ok((await level(p)).endsWith('Верхушка'),'после проверки потолка снова выбрана верхушка')}
  // тап в пустоту — на уровень выше
  await p.mouse.click(30,140);await p.waitForTimeout(600);
  ok((await level(p))==='Композиция › Фонтан №'+f.id,'тап в пустоту → уровень фонтана');
