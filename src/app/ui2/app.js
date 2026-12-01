@@ -34,24 +34,53 @@ const UI2=(()=>{if(LAB)return null;
   <button type="button" class="cs-icon cs-undo" data-act="undo" aria-label="Отменить" title="Нечего отменять" disabled><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4 2.5 7.5 6 11"/><path d="M3 7.5h7.5a4.5 4.5 0 0 1 0 9H8"/></svg></button>
   <div class="cs-hint" aria-live="polite" hidden></div>
   <div class="cs-toast" role="status" hidden></div>
+  <button type="button" class="cs-icon cs-panel-toggle" aria-expanded="true" aria-label="Скрыть панель" title="Скрыть панель"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M10 2.5v11"/></svg></button>
   <section class="cs-sheet" aria-label="Панель конструктора"><div class="cs-handle" role="button" tabindex="0" aria-label="Изменить высоту панели"><span></span></div><div class="cs-body"></div><div class="cs-foot"></div></section>`;
  document.getElementById('app').append(root);
  const $=s=>root.querySelector(s),sheet=$('.cs-sheet'),body=$('.cs-body'),foot=$('.cs-foot'),toastEl=$('.cs-toast'),hintEl=$('.cs-hint');
 
- // ---------- шторка ----------
- const snapHeight=snap=>{const h=innerHeight;return snap==='low'?Math.min(300,h*.42):snap==='full'?Math.round(h*.88):Math.round(Math.min(h*.58,560))};
+ // ---------- шторка (телефон) / правая панель (компьютер) ----------
+ // Телефон: 4 высоты — свёрнута (только шапка), низкая, средняя, полная. Тянуть можно за шапку целиком и за список,
+ // когда он прокручен до верха; быстрый флик переключает на одну высоту. Компьютер: панель убирается вправо.
+ const SNAPS=['peek','low','mid','full'];
+ const snapHeight=snap=>{const h=innerHeight;return snap==='peek'?72:snap==='low'?Math.min(300,h*.42):snap==='full'?Math.round(h*.88):Math.round(Math.min(h*.58,560))};
  let dragH=null;
+ function setSnap(snap){state.snap=snap;layout()}
  function layout(){
-  if(PHONE()){const h=dragH??snapHeight(state.snap);sheet.style.height=h+'px';sheet.dataset.snap=state.snap;
+  const collapsed=!PHONE()&&state.desktopHidden;document.body.classList.toggle('cs-panel-hidden',collapsed);
+  if(PHONE()){const h=dragH??snapHeight(state.snap);sheet.style.height=h+'px';sheet.dataset.snap=dragH!=null?'drag':state.snap;sheet.classList.toggle('dragging',dragH!=null);
    api.setViewInset({bottom:Math.min(h,snapHeight('mid')),right:0});hintEl.style.bottom=(h+12)+'px';toastEl.style.bottom=(h+12)+'px'}
-  else{sheet.style.height='';api.setViewInset({bottom:0,right:400});hintEl.style.bottom='';toastEl.style.bottom=''}
+  else{sheet.style.height='';sheet.dataset.snap='side';api.setViewInset({bottom:0,right:collapsed?0:400});hintEl.style.bottom='';toastEl.style.bottom=''}
  }
- const handle=$('.cs-handle');let hs=null;
- handle.addEventListener('pointerdown',e=>{if(!PHONE())return;hs={id:e.pointerId,y:e.clientY,h:sheet.getBoundingClientRect().height,moved:false};handle.setPointerCapture(e.pointerId)});
- handle.addEventListener('pointermove',e=>{if(hs?.id!==e.pointerId)return;const dy=e.clientY-hs.y;if(Math.abs(dy)>4)hs.moved=true;if(hs.moved){dragH=Math.max(140,Math.min(innerHeight*.92,hs.h-dy));layout()}});
- const handleUp=e=>{if(hs?.id!==e.pointerId)return;if(hs.moved){const h=dragH;dragH=null;state.snap=['low','mid','full'].reduce((a,b)=>Math.abs(snapHeight(b)-h)<Math.abs(snapHeight(a)-h)?b:a)}else state.snap={low:'mid',mid:'full',full:'low'}[state.snap];hs=null;layout()};
- handle.addEventListener('pointerup',handleUp);handle.addEventListener('pointercancel',handleUp);
- handle.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();state.snap={low:'mid',mid:'full',full:'low'}[state.snap];layout()}});
+ // жест: шапка (ручка + крошки) — всегда; содержимое — только вниз и только если прокручено до верха
+ let gesture=null;
+ const inHeader=t=>!!t.closest('.cs-handle,.cs-head,.cs-headrow');
+ function gestureStart(y,target){if(!PHONE())return;gesture={y0:y,h0:sheet.getBoundingClientRect().height,header:inHeader(target),body:!!target.closest('.cs-body'),active:false,moved:false,track:[[performance.now(),y]],target}}
+ function gestureMove(y,e){
+  if(!gesture)return;const dy=y-gesture.y0;if(Math.abs(dy)>6)gesture.moved=true;
+  if(!gesture.active){if(!gesture.moved)return;if(gesture.header||(gesture.body&&dy>0&&body.scrollTop<=0))gesture.active=true;else{gesture=null;return}}
+  e.cancelable&&e.preventDefault();dragH=Math.max(snapHeight('peek'),Math.min(innerHeight*.92,gesture.h0-dy));gesture.track.push([performance.now(),y]);if(gesture.track.length>6)gesture.track.shift();layout();
+ }
+ function gestureEnd(){
+  if(!gesture)return;const g=gesture;gesture=null;
+  if(!g.active){if(!g.moved&&state.snap==='peek'&&!g.target.closest('button'))setSnap('low');return}
+  const h=dragH;dragH=null;const [t0,y0]=g.track[0],[t1,y1]=g.track.at(-1),v=(y1-y0)/Math.max(1,t1-t0); // px/мс, плюс — вниз
+  const from=SNAPS.indexOf(state.snap);let next;
+  if(Math.abs(v)>.45)next=SNAPS[Math.max(0,Math.min(SNAPS.length-1,from+(v>0?-1:1)))];
+  else next=SNAPS.reduce((a,b)=>Math.abs(snapHeight(b)-h)<Math.abs(snapHeight(a)-h)?b:a);
+  setSnap(next);
+ }
+ sheet.addEventListener('touchstart',e=>gestureStart(e.touches[0].clientY,e.target),{passive:true});
+ sheet.addEventListener('touchmove',e=>gestureMove(e.touches[0].clientY,e),{passive:false});
+ sheet.addEventListener('touchend',gestureEnd);sheet.addEventListener('touchcancel',gestureEnd);
+ // мышь (и эмуляция в тестах) — за шапку
+ sheet.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||!PHONE()||!inHeader(e.target)&&!(state.snap==='peek'))return;gestureStart(e.clientY,e.target);gesture.header=true;
+  const mv=ev=>gestureMove(ev.clientY,ev),up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);gestureEnd()};addEventListener('pointermove',mv);addEventListener('pointerup',up)});
+ const handle=$('.cs-handle');
+ handle.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setSnap(SNAPS[(SNAPS.indexOf(state.snap)+1)%SNAPS.length])}});
+ // компьютер: убрать/показать панель
+ root.querySelector('.cs-panel-toggle').addEventListener('click',()=>{state.desktopHidden=!state.desktopHidden;layout();syncPanelToggle()});
+ function syncPanelToggle(){const b=root.querySelector('.cs-panel-toggle'),hidden=!!state.desktopHidden;b.setAttribute('aria-expanded',String(!hidden));b.setAttribute('aria-label',hidden?'Показать панель':'Скрыть панель');b.title=b.getAttribute('aria-label')}
  addEventListener('resize',()=>layout());
 
  // ---------- сообщения ----------
@@ -77,7 +106,8 @@ const UI2=(()=>{if(LAB)return null;
 
  // ---------- навигация ----------
  function go(level,ids={}){Object.assign(state,{level,catalog:null,confirm:null},ids);
-  state.snap=level==='catalog'?'full':level==='composition'?'mid':'low'; // низкая шторка: сцена и грузик видны
+  state.snap=level==='catalog'?'full':'low'; // низкая шторка: сцена и грузик видны
+  if(state.desktopHidden&&level!=='composition'){state.desktopHidden=false;syncPanelToggle()}
   syncEngine();render();layout()}
  function syncEngine(){
   if(state.level==='balloon')api.select({balloonId:state.balloonId});
@@ -94,6 +124,8 @@ const UI2=(()=>{if(LAB)return null;
   if(state.level==='balloon'){const g=group(state.fountainId);return g&&g.kind==='fountain'?go('fountain',{balloonId:null}):go('composition',{fountainId:null,balloonId:null})}
   if(state.level==='weight'){const g=group(state.fountainId);return g&&g.kind==='fountain'?go('fountain'):go('composition',{fountainId:null})}
   if(state.level==='fountain')return go('composition',{fountainId:null});
+  // уже на верхнем уровне: тап по пустой сцене убирает панель (телефон — сворачивает шторку)
+  if(state.level==='composition'){if(PHONE())setSnap('peek');else{state.desktopHidden=true;layout();syncPanelToggle()}}
  }
  bus.on('pick',t=>{
   if(!t)return up();
@@ -122,7 +154,7 @@ const UI2=(()=>{if(LAB)return null;
  function renderComposition(){
   const s=scene();
   const rows=s.map(g=>`<button type="button" class="cs-line" data-act="open-group" data-id="${g.id}">${dots(g.balloons.map(b=>b.color))}<span><b>${esc(groupTitle(g))}</b><small>${esc(groupSub(g))}</small></span>${ICON.chev}</button>`).join('');
-  return `<div class="cs-head">${crumbs([['Композиция']])}</div>
+  return `<div class="cs-head">${crumbs([['Композиция']])}<span class="cs-headtools"><small>${s.length} ${s.length===1?'объект':s.length<5&&s.length?'объекта':'объектов'}</small><button type="button" class="cs-icon ghost cs-mini" data-act="catalog" aria-label="Добавить">${ICON.plus}</button></span></div>
    <div class="cs-list">${rows||'<p class="cs-empty">Комната пустая — добавьте первый объект.</p>'}</div>
    <button type="button" class="cs-add" data-act="catalog">${ICON.plus}Добавить</button>
    <p class="cs-note">Нажмите на шар в сцене, чтобы изменить его. Грузик можно тянуть.</p>`;

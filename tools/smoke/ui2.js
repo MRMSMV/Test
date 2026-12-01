@@ -25,6 +25,14 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
  ok(!(await p.evaluate(()=>!!document.querySelector('.panel')?.offsetParent)),'старая панель скрыта');
  ok((await level(p))==='Композиция','старт: уровень «Композиция»');
  await p.screenshot({path:shots+'/phone-1-composition.png',timeout:120000});
+ // шторка: тап по пустой сцене на верхнем уровне сворачивает, касание шторки разворачивает, свайп за шапку вниз сворачивает
+ const sheetH=()=>p.evaluate(()=>document.querySelector('.cs-sheet').getBoundingClientRect().height);
+ await p.mouse.click(30,140);await p.waitForTimeout(600);ok((await sheetH())<100,'тап по пустой сцене свернул шторку');
+ await p.screenshot({path:shots+'/phone-1b-peek.png',timeout:120000});
+ await p.mouse.click(195,844-30);await p.waitForTimeout(600);ok((await sheetH())>200,'касание свёрнутой шторки развернуло её');
+ {const r=await p.evaluate(()=>{const b=document.querySelector('.cs-handle').getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2}});
+  await p.mouse.move(r.x,r.y);await p.mouse.down();await p.mouse.move(r.x,r.y+220,{steps:12});await p.mouse.up();await p.waitForTimeout(600);
+  ok((await sheetH())<100,'свайп за шапку вниз свернул шторку');await p.mouse.click(195,844-30);await p.waitForTimeout(500)}
  let s=await scene(p);const f=s[0],top=f.balloons[0];
  let q=await pt(p,{balloonId:top.id});await p.mouse.click(q.x,q.y);await p.waitForTimeout(600);
  ok((await level(p)).endsWith('Верхушка'),'тап по верхнему шару → уровень шара');
@@ -96,6 +104,14 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
  ok((await d.textContent('.cs-hover-card b')).includes('Верхушка'),'выноска называет шар');
  await d.screenshot({path:shots+'/desktop-hover.png',timeout:120000});
  await d.mouse.move(20,880);await d.waitForTimeout(500);ok(!(await d.isVisible('.cs-hover-card')),'выноска прячется, когда мышь ушла');
+ // компьютер: панель убирается и возвращается
+ await d.keyboard.press('Escape');await d.waitForTimeout(300);
+ const fx0=(await pt(d,{balloonId:(await scene(d))[0].balloons[0].id})).x;
+ await d.click('.cs-panel-toggle');await d.waitForTimeout(700);
+ ok(await d.evaluate(()=>document.body.classList.contains('cs-panel-hidden')),'компьютер: панель скрыта');
+ const fx1=(await pt(d,{balloonId:(await scene(d))[0].balloons[0].id})).x;ok(fx1>fx0+100,'кадр расширился на весь экран');
+ await d.screenshot({path:shots+'/desktop-panel-hidden.png',timeout:120000});
+ await d.click('.cs-panel-toggle');await d.waitForTimeout(500);ok(!(await d.evaluate(()=>document.body.classList.contains('cs-panel-hidden'))),'панель вернулась');
  ok(!d.errors.length,'ошибок JS на компьютере нет '+JSON.stringify(d.errors));
  await browser.close();server.close();console.log('ВСЁ ПРОШЛО');
 })().catch(async e=>{console.error(String(e.message||e).split('\n')[0]);if(current){try{console.error('уровень:',await level(current));console.error('события:',(await current.evaluate(()=>window.__events.slice(-15))).join('\n  '));await current.screenshot({path:shots+'/FAIL.png',timeout:120000})}catch{}}process.exit(1)});

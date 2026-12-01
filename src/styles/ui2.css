@@ -13,7 +13,14 @@ body.cs-new .topbar,body.cs-new .panel,body.cs-new .panel-toggle,body.cs-new .pa
 .cs-icon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(18,17,20,.55);border:1px solid rgba(255,255,255,.12);color:var(--cs-text);text-decoration:none;flex:none}
 .cs-icon.ghost{background:none;border-color:transparent}
 .cs-sheet{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--cs-bg);border-top:1px solid rgba(255,255,255,.1);border-radius:20px 20px 0 0;display:flex;flex-direction:column;transition:height .28s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 40px rgba(0,0,0,.35)}
-.cs-handle{display:flex;justify-content:center;padding:9px 0 6px;touch-action:none;cursor:grab;flex:none}
+.cs-handle{display:flex;justify-content:center;padding:10px 0 8px;touch-action:none;cursor:grab;flex:none}
+.cs-sheet .cs-head{touch-action:none}
+.cs-sheet.dragging{transition:none}
+.cs-sheet[data-snap="peek"] .cs-body{overflow:hidden}
+.cs-sheet[data-snap="peek"] .cs-foot{display:none}
+.cs-headtools{display:flex;align-items:center;gap:6px;color:var(--cs-muted);font-size:12.5px}
+.cs-mini{width:34px;height:34px}
+.cs-panel-toggle{display:none}
 .cs-handle span{width:36px;height:4px;border-radius:4px;background:rgba(255,255,255,.24)}
 .cs-body{flex:1;min-height:0;overflow:auto;padding:0 16px 12px;display:flex;flex-direction:column;gap:16px;overscroll-behavior:contain}
 .cs-foot{flex:none;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 12px);border-top:1px solid var(--cs-line);font-size:12.5px;color:var(--cs-muted)}
@@ -108,6 +115,13 @@ body.cs-new .topbar,body.cs-new .panel,body.cs-new .panel-toggle,body.cs-new .pa
  .cs-foot{padding:14px 24px 18px}
  .cs-top{left:28px;top:22px}
  .cs-undo{right:424px;top:22px}
+ .cs-panel-toggle{display:grid;position:fixed;right:472px;top:22px;z-index:7;cursor:pointer}
+ .cs-sheet{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+ body.cs-panel-hidden .cs-sheet{transform:translateX(100%)}
+ body.cs-panel-hidden .cs-panel-toggle{right:24px}
+ body.cs-panel-hidden .cs-undo{right:72px}
+ body.cs-panel-hidden .cs-toast{right:24px}
+ body.cs-panel-hidden .cs-hint{left:50vw}
  .cs-toast{left:auto;right:424px;width:min(460px,calc(100vw - 460px));bottom:24px}
  .cs-hint{left:calc((100vw - 400px)/2);bottom:28px}
 }
