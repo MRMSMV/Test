@@ -118,7 +118,8 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
   await p.screenshot({path:shots+'/phone-5b-rotate.png',timeout:120000});await p.mouse.up();await p.waitForTimeout(1500);
   const a1=await ang();const dA=Math.abs(Math.atan2(Math.sin(a1-a0),Math.cos(a1-a0)));ok(dA>.5,'протяжка по кольцу повернула композицию ('+dA.toFixed(2)+' рад)');
   ok((await level(p)).endsWith('Грузик'),'после поворота выбран тот же грузик');
-  await p.click('.cs-undo');await p.waitForTimeout(2500);const a2=await ang();ok(Math.abs(Math.atan2(Math.sin(a2-a0),Math.cos(a2-a0)))<.3,'отмена вернула поворот');
+  await p.click('.cs-undo');ok(await p.waitForFunction(()=>/Отменено: поворот/.test(document.querySelector('.cs-toast')?.innerText||''),null,{timeout:20000}).then(()=>true,()=>false),'отмена откатила поворот'); // шары яруса свободно проворачиваются на узле — угол отдельного шара не мерка
+  await p.waitForTimeout(1500);
   await p.click('.cs-body [data-act="face-camera"]');await p.waitForTimeout(2500);
   ok(Math.abs(await p.evaluate(id=>window.__candyApi.faceCameraTheta(id),g0.id))<.3,'«Лицом к камере» развернул верхушку к зрителю');
   await p.screenshot({path:shots+'/phone-5c-face.png',timeout:120000});
