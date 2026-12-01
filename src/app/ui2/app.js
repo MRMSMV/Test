@@ -38,10 +38,11 @@ const UI2=(()=>{if(LAB)return null;
   <div class="cs-hint" aria-live="polite" hidden></div>
   <div class="cs-toast" role="status" hidden></div>
   <button type="button" class="cs-icon cs-panel-toggle" aria-expanded="true" aria-label="Скрыть панель" title="Скрыть панель"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M10 2.5v11"/></svg></button>
+  <div class="cs-shell" aria-hidden="true"><i class="s-bot"></i><i class="s-mid"></i><i class="s-top"></i></div>
   <div class="cs-capsule" role="region" aria-label="Свёрнутая панель"></div>
   <section class="cs-sheet" aria-label="Панель конструктора"><div class="cs-handle" role="button" tabindex="0" aria-label="Изменить высоту панели"><span></span></div><div class="cs-body"></div><div class="cs-foot"></div></section>`;
  document.getElementById('app').append(root);
- const $=s=>root.querySelector(s),sheet=$('.cs-sheet'),body=$('.cs-body'),foot=$('.cs-foot'),toastEl=$('.cs-toast'),hintEl=$('.cs-hint'),capsule=$('.cs-capsule');
+ const $=s=>root.querySelector(s),sheet=$('.cs-sheet'),body=$('.cs-body'),foot=$('.cs-foot'),toastEl=$('.cs-toast'),hintEl=$('.cs-hint'),capsule=$('.cs-capsule'),shell=$('.cs-shell');
 
  // ---------- шторка (телефон) / правая панель (компьютер) ----------
  // Телефон: 4 высоты — свёрнута (только шапка), низкая, средняя, полная. Тянуть можно за шапку целиком и за список,
@@ -49,7 +50,7 @@ const UI2=(()=>{if(LAB)return null;
  const SNAPS=['peek','low','mid','full'];
  const snapHeight=snap=>{const h=innerHeight;return snap==='peek'?72:snap==='low'?Math.min(300,h*.42):snap==='full'?Math.round(h*.88):Math.round(Math.min(h*.58,560))};
  let dragH=null,lastOpenH=0,wasCap=null,morphTok=0;const CAP_INSET=124; /* высота капсулы с отступами: кадр поднят над ней */
- const MORPH=380; /* капсула ↔ шторка и кадр — одна длительность и одна кривая */
+ const MORPH=270; /* капсула ↔ шторка и кадр — одна кривая; длительность выбрана на макете (0,30 с на форму) */
  const bezier=(x1,y1,x2,y2)=>t=>{let u=t;for(let i=0;i<6;i++){const x=3*(1-u)**2*u*x1+3*(1-u)*u*u*x2+u**3-t,dx=3*(1-u)**2*x1+6*(1-u)*u*(x2-x1)+3*u*u*(1-x2);if(Math.abs(dx)<1e-6)break;u=Math.max(0,Math.min(1,u-x/dx))}return 3*(1-u)**2*u*y1+3*(1-u)*u*u*y2+u**3};
  const easeSheet=bezier(.32,.72,0,1);
  function setSnap(snap){state.snap=snap;layout()}
@@ -61,21 +62,23 @@ const UI2=(()=>{if(LAB)return null;
  }
  function layout(){
   const collapsed=!PHONE()&&!!state.desktopHidden; /* !! обязательно: toggle(класс, undefined) переключает, а не выключает */ document.body.classList.toggle('cs-panel-hidden',collapsed);
+  capsule.style.transition=PHONE()&&dragH!=null?'none':''; /* сначала снять запрет анимации, потом показывать — иначе капсула появляется мгновенно */
   const capOn=PHONE()?(state.snap==='peek'&&dragH==null&&state.level!=='catalog'):collapsed;document.body.classList.toggle('cs-capsule-on',capOn);
   const capH=capOn?capsule.getBoundingClientRect().height+28:0;
   if(PHONE()){
-   // свёрнутая шторка держит свою последнюю высоту (маска сжимается с того места, где её отпустили)
+   // свёрнутая шторка держит свою последнюю высоту (форма сжимается с того места, где её отпустили)
    const h=dragH??(capOn?(lastOpenH||snapHeight('low')):snapHeight(state.snap==='peek'?'low':state.snap));if(!capOn)lastOpenH=h;
-   const cs=getComputedStyle(capsule),capTop=(parseFloat(cs.bottom)||14)+capsule.offsetHeight;sheet.style.setProperty('--cap-top',capTop+'px');
-   capsule.style.setProperty('--rise',Math.max(0,h-capTop)+'px');capsule.style.transition=dragH!=null?'none':''; /* спрятанная капсула стоит у верхнего края шторки и едет вместе с ним */
+   // подложка: свёрнута — по размеру капсулы, открыта — по высоте шторки
+   const capBot=parseFloat(getComputedStyle(capsule).bottom)||14,W=innerWidth;document.body.classList.toggle('cs-sheet-drag',dragH!=null);
+   shell.style.setProperty('--sh',capOn?capsule.offsetHeight:h);shell.style.setProperty('--sb',capOn?capBot:0);shell.style.setProperty('--sx',capOn?(W-24)/W:1);
    const opening=wasCap&&!capOn&&dragH==null;
-   if(opening){sheet.classList.add('dragging');sheet.style.height=h+'px';void sheet.offsetHeight;sheet.classList.remove('dragging')} /* раскрытие: высота встаёт сразу, под маской, — растёт только форма */
+   if(opening){sheet.classList.add('dragging');sheet.style.height=h+'px';void sheet.offsetHeight;sheet.classList.remove('dragging')} /* раскрытие: высота встаёт сразу, пока содержимое скрыто, — растёт только форма */
    sheet.style.height=h+'px';sheet.dataset.snap=dragH!=null?'drag':state.snap;sheet.classList.toggle('dragging',dragH!=null);
-   // маску снимаем через кадр: сначала отрисуется новое содержимое, иначе тяжёлый кадр «съедает» начало перехода и форма прыгает
+   // содержимое показываем через кадр: сначала оно отрисуется, иначе тяжёлый кадр «съедает» начало перехода
    const tok=++morphTok;if(opening)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(tok===morphTok)sheet.classList.remove('is-cap')}));else sheet.classList.toggle('is-cap',capOn);wasCap=capOn;
    if(dragH==null)applyInset({bottom:capOn?CAP_INSET:Math.min(snapHeight(state.snap),snapHeight('mid')),right:0},MORPH); /* кадр следует только за высотой, которую выбрал пользователь; выбор объекта высоту не меняет, поэтому скачков нет */
    const above=capOn?capH:h;hintEl.style.bottom=(above+12)+'px';toastEl.style.bottom=(above+12)+'px'}
-  else{morphTok++;sheet.classList.remove('is-cap');wasCap=null;capsule.style.setProperty('--rise','12px');capsule.style.transition='';sheet.style.height='';sheet.dataset.snap='side';applyInset({bottom:collapsed?CAP_INSET:0,right:collapsed?0:400});hintEl.style.bottom=collapsed?(capH+12)+'px':'';toastEl.style.bottom=collapsed?(capH+12)+'px':''}
+  else{morphTok++;sheet.classList.remove('is-cap');wasCap=null;document.body.classList.remove('cs-sheet-drag');sheet.style.height='';sheet.dataset.snap='side';applyInset({bottom:collapsed?CAP_INSET:0,right:collapsed?0:400});hintEl.style.bottom=collapsed?(capH+12)+'px':'';toastEl.style.bottom=collapsed?(capH+12)+'px':''}
  }
  // жест: шапка (ручка + крошки) — всегда; содержимое — только вниз и только если прокручено до верха
  let gesture=null;

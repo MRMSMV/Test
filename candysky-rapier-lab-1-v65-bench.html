@@ -181,12 +181,25 @@ body.cs-new .topbar,body.cs-new .panel,body.cs-new .panel-toggle,body.cs-new .pa
 .cs-icon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(18,17,20,.55);border:1px solid rgba(255,255,255,.12);color:var(--cs-text);text-decoration:none;flex:none}
 .cs-icon.ghost{background:none;border-color:transparent}
 .cs-sheet{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--cs-bg);border-top:1px solid rgba(255,255,255,.1);border-radius:20px 20px 0 0;display:flex;flex-direction:column;box-shadow:0 -10px 40px rgba(0,0,0,.35);
- /* v65: капсула ↔ шторка — только сдвиг и прозрачность (считает видеокарта, без масок): верх шторки идёт от верха капсулы, капсула едет вместе с ним и растворяется */
- transform:none;opacity:1;transition:height .38s cubic-bezier(.32,.72,0,1),transform .42s cubic-bezier(.32,.72,0,1),opacity .12s ease .04s}
-.cs-sheet.is-cap{transform:translateY(calc(100% - var(--cap-top,90px)));opacity:0;pointer-events:none;transition:height .38s cubic-bezier(.32,.72,0,1),transform .42s cubic-bezier(.32,.72,0,1),opacity .14s ease .22s}
+ transform:none;opacity:1;transition:height .27s cubic-bezier(.32,.72,0,1),opacity .13s ease .09s}
+/* v65, «живая форма» (выбрано на макете: 0,30 с, резкая кривая, сцена едет). На телефоне фон шторки и капсулы рисует одна
+   подложка из трёх кусков (низ, середина, верх) — она тянется из капсулы в шторку только сдвигом и масштабом (видеокарта);
+   содержимое проявляется поверх и обрезается по краю шторки, чтобы при свайпе не торчать над формой */
+@media (max-width:899px){
+ .cs-sheet{overflow:hidden;background:transparent;border-top-color:transparent;box-shadow:none}
+ .cs-capsule{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+}
+.cs-sheet.is-cap{opacity:0;pointer-events:none;transition:height .27s cubic-bezier(.32,.72,0,1),opacity .05s ease}
+.cs-shell{position:fixed;left:0;right:0;bottom:0;height:0;z-index:5;pointer-events:none;transform-origin:50% 100%;transform:translateY(calc(-1px * var(--sb,14))) scaleX(var(--sx,1));transition:transform .3s cubic-bezier(.32,.72,0,1)}
+.cs-shell i{position:absolute;left:0;right:0;background:#161518;transition:transform .3s cubic-bezier(.32,.72,0,1)}
+.cs-shell .s-bot{bottom:0;height:20px;border-radius:0 0 20px 20px}
+.cs-shell .s-mid{bottom:19.5px;height:100px;transform-origin:50% 100%;transform:scaleY(calc((var(--sh,90) - 39) / 100))}
+.cs-shell .s-top{bottom:0;height:20px;border-radius:20px 20px 0 0;transform:translateY(calc(-1px * (var(--sh,90) - 20)));box-shadow:0 -8px 24px rgba(0,0,0,.28)}
+body.cs-sheet-drag .cs-shell,body.cs-sheet-drag .cs-shell i{transition:none}
+body.cs-intro #cs .cs-shell{display:none}
 .cs-handle{display:flex;justify-content:center;padding:10px 0 8px;touch-action:none;cursor:grab;flex:none}
 .cs-sheet .cs-head{touch-action:none}
-.cs-sheet.dragging{transition:none}
+.cs-sheet.dragging{transition:none!important} /* за пальцем — без анимации */
 .cs-sheet[data-snap="peek"]:not(.is-cap) .cs-body{overflow:hidden}
 .cs-sheet[data-snap="peek"]:not(.is-cap) .cs-foot{display:none} /* пока шторка уходит в капсулу, внутри ничего не перестраивается */
 .cs-headtools{display:flex;align-items:center;gap:6px;color:var(--cs-muted);font-size:12.5px}
@@ -279,9 +292,9 @@ body.cs-new .topbar,body.cs-new .panel,body.cs-new .panel-toggle,body.cs-new .pa
 .cs-schema g:focus-visible circle{stroke:var(--cs-accent);stroke-width:3}
 .cs-schema-lbl{font:600 10px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;fill:rgba(243,239,236,.45)}
 .cs-schema-mark{font:700 12px Inter,sans-serif;text-anchor:middle;fill:#2a1a1c;pointer-events:none}
-.cs-capsule{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:7;display:flex;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(calc(-1 * var(--rise,12px)));transition:opacity .09s ease,transform .42s cubic-bezier(.32,.72,0,1),visibility 0s linear .09s;flex-direction:column;gap:9px;padding:11px 8px 10px 14px;border-radius:20px;background:rgba(24,23,27,.94);border:1px solid rgba(255,255,255,.1);box-shadow:0 12px 32px rgba(0,0,0,.45);touch-action:none} /* без размытия под капсулой: при 94 % непрозрачности его не видно, а на анимации оно дорогое */
-/* капсула едет вместе с верхним краем шторки; проявляется под конец закрытия, гаснет в начале раскрытия */
-body.cs-capsule-on .cs-capsule{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .14s ease .24s,transform .42s cubic-bezier(.32,.72,0,1),visibility 0s}
+.cs-capsule{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:7;display:flex;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .06s ease,visibility 0s linear .06s;flex-direction:column;gap:9px;padding:11px 8px 10px 14px;border-radius:20px;background:rgba(24,23,27,.94);border:1px solid rgba(255,255,255,.1);box-shadow:0 12px 32px rgba(0,0,0,.45);touch-action:none} /* без размытия под капсулой: при 94 % непрозрачности его не видно, а на анимации оно дорогое */
+/* текст капсулы гаснет сразу при раскрытии и проявляется, когда форма почти села */
+body.cs-capsule-on .cs-capsule{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .11s ease .19s,visibility 0s}
 .cs-capgrab{position:absolute;left:50%;top:5px;width:28px;height:3px;margin-left:-14px;border-radius:3px;background:rgba(255,255,255,.22)}
 .cs-caprow1{display:flex;align-items:center;gap:6px;padding-top:2px}
 .cs-captitle{flex:1;min-width:0;text-align:left;font-weight:600!important;font-size:14px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 0!important}
@@ -294,6 +307,7 @@ body.cs-capsule-on .cs-capsule{opacity:1;visibility:visible;pointer-events:auto;
 body.cs-intro #cs .cs-capsule{display:none}
 @media (min-width:900px){
  .cs-capsule{left:50%;right:auto;width:540px;margin-left:-270px;bottom:24px}
+ .cs-shell{display:none}
  .cs-sheet{left:auto;top:0;width:400px;height:auto!important;border-radius:0;border-top:0;border-left:1px solid var(--cs-line);background:#141316;box-shadow:none;transition:none}
  .cs-handle{display:none}
  .cs-body{padding:22px 24px 16px;gap:20px}
@@ -1967,10 +1981,11 @@ const UI2=(()=>{if(LAB)return null;
   <div class="cs-hint" aria-live="polite" hidden></div>
   <div class="cs-toast" role="status" hidden></div>
   <button type="button" class="cs-icon cs-panel-toggle" aria-expanded="true" aria-label="Скрыть панель" title="Скрыть панель"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M10 2.5v11"/></svg></button>
+  <div class="cs-shell" aria-hidden="true"><i class="s-bot"></i><i class="s-mid"></i><i class="s-top"></i></div>
   <div class="cs-capsule" role="region" aria-label="Свёрнутая панель"></div>
   <section class="cs-sheet" aria-label="Панель конструктора"><div class="cs-handle" role="button" tabindex="0" aria-label="Изменить высоту панели"><span></span></div><div class="cs-body"></div><div class="cs-foot"></div></section>`;
  document.getElementById('app').append(root);
- const $=s=>root.querySelector(s),sheet=$('.cs-sheet'),body=$('.cs-body'),foot=$('.cs-foot'),toastEl=$('.cs-toast'),hintEl=$('.cs-hint'),capsule=$('.cs-capsule');
+ const $=s=>root.querySelector(s),sheet=$('.cs-sheet'),body=$('.cs-body'),foot=$('.cs-foot'),toastEl=$('.cs-toast'),hintEl=$('.cs-hint'),capsule=$('.cs-capsule'),shell=$('.cs-shell');
 
  // ---------- шторка (телефон) / правая панель (компьютер) ----------
  // Телефон: 4 высоты — свёрнута (только шапка), низкая, средняя, полная. Тянуть можно за шапку целиком и за список,
@@ -1978,7 +1993,7 @@ const UI2=(()=>{if(LAB)return null;
  const SNAPS=['peek','low','mid','full'];
  const snapHeight=snap=>{const h=innerHeight;return snap==='peek'?72:snap==='low'?Math.min(300,h*.42):snap==='full'?Math.round(h*.88):Math.round(Math.min(h*.58,560))};
  let dragH=null,lastOpenH=0,wasCap=null,morphTok=0;const CAP_INSET=124; /* высота капсулы с отступами: кадр поднят над ней */
- const MORPH=380; /* капсула ↔ шторка и кадр — одна длительность и одна кривая */
+ const MORPH=270; /* капсула ↔ шторка и кадр — одна кривая; длительность выбрана на макете (0,30 с на форму) */
  const bezier=(x1,y1,x2,y2)=>t=>{let u=t;for(let i=0;i<6;i++){const x=3*(1-u)**2*u*x1+3*(1-u)*u*u*x2+u**3-t,dx=3*(1-u)**2*x1+6*(1-u)*u*(x2-x1)+3*u*u*(1-x2);if(Math.abs(dx)<1e-6)break;u=Math.max(0,Math.min(1,u-x/dx))}return 3*(1-u)**2*u*y1+3*(1-u)*u*u*y2+u**3};
  const easeSheet=bezier(.32,.72,0,1);
  function setSnap(snap){state.snap=snap;layout()}
@@ -1990,21 +2005,23 @@ const UI2=(()=>{if(LAB)return null;
  }
  function layout(){
   const collapsed=!PHONE()&&!!state.desktopHidden; /* !! обязательно: toggle(класс, undefined) переключает, а не выключает */ document.body.classList.toggle('cs-panel-hidden',collapsed);
+  capsule.style.transition=PHONE()&&dragH!=null?'none':''; /* сначала снять запрет анимации, потом показывать — иначе капсула появляется мгновенно */
   const capOn=PHONE()?(state.snap==='peek'&&dragH==null&&state.level!=='catalog'):collapsed;document.body.classList.toggle('cs-capsule-on',capOn);
   const capH=capOn?capsule.getBoundingClientRect().height+28:0;
   if(PHONE()){
-   // свёрнутая шторка держит свою последнюю высоту (маска сжимается с того места, где её отпустили)
+   // свёрнутая шторка держит свою последнюю высоту (форма сжимается с того места, где её отпустили)
    const h=dragH??(capOn?(lastOpenH||snapHeight('low')):snapHeight(state.snap==='peek'?'low':state.snap));if(!capOn)lastOpenH=h;
-   const cs=getComputedStyle(capsule),capTop=(parseFloat(cs.bottom)||14)+capsule.offsetHeight;sheet.style.setProperty('--cap-top',capTop+'px');
-   capsule.style.setProperty('--rise',Math.max(0,h-capTop)+'px');capsule.style.transition=dragH!=null?'none':''; /* спрятанная капсула стоит у верхнего края шторки и едет вместе с ним */
+   // подложка: свёрнута — по размеру капсулы, открыта — по высоте шторки
+   const capBot=parseFloat(getComputedStyle(capsule).bottom)||14,W=innerWidth;document.body.classList.toggle('cs-sheet-drag',dragH!=null);
+   shell.style.setProperty('--sh',capOn?capsule.offsetHeight:h);shell.style.setProperty('--sb',capOn?capBot:0);shell.style.setProperty('--sx',capOn?(W-24)/W:1);
    const opening=wasCap&&!capOn&&dragH==null;
-   if(opening){sheet.classList.add('dragging');sheet.style.height=h+'px';void sheet.offsetHeight;sheet.classList.remove('dragging')} /* раскрытие: высота встаёт сразу, под маской, — растёт только форма */
+   if(opening){sheet.classList.add('dragging');sheet.style.height=h+'px';void sheet.offsetHeight;sheet.classList.remove('dragging')} /* раскрытие: высота встаёт сразу, пока содержимое скрыто, — растёт только форма */
    sheet.style.height=h+'px';sheet.dataset.snap=dragH!=null?'drag':state.snap;sheet.classList.toggle('dragging',dragH!=null);
-   // маску снимаем через кадр: сначала отрисуется новое содержимое, иначе тяжёлый кадр «съедает» начало перехода и форма прыгает
+   // содержимое показываем через кадр: сначала оно отрисуется, иначе тяжёлый кадр «съедает» начало перехода
    const tok=++morphTok;if(opening)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(tok===morphTok)sheet.classList.remove('is-cap')}));else sheet.classList.toggle('is-cap',capOn);wasCap=capOn;
    if(dragH==null)applyInset({bottom:capOn?CAP_INSET:Math.min(snapHeight(state.snap),snapHeight('mid')),right:0},MORPH); /* кадр следует только за высотой, которую выбрал пользователь; выбор объекта высоту не меняет, поэтому скачков нет */
    const above=capOn?capH:h;hintEl.style.bottom=(above+12)+'px';toastEl.style.bottom=(above+12)+'px'}
-  else{morphTok++;sheet.classList.remove('is-cap');wasCap=null;capsule.style.setProperty('--rise','12px');capsule.style.transition='';sheet.style.height='';sheet.dataset.snap='side';applyInset({bottom:collapsed?CAP_INSET:0,right:collapsed?0:400});hintEl.style.bottom=collapsed?(capH+12)+'px':'';toastEl.style.bottom=collapsed?(capH+12)+'px':''}
+  else{morphTok++;sheet.classList.remove('is-cap');wasCap=null;document.body.classList.remove('cs-sheet-drag');sheet.style.height='';sheet.dataset.snap='side';applyInset({bottom:collapsed?CAP_INSET:0,right:collapsed?0:400});hintEl.style.bottom=collapsed?(capH+12)+'px':'';toastEl.style.bottom=collapsed?(capH+12)+'px':''}
  }
  // жест: шапка (ручка + крошки) — всегда; содержимое — только вниз и только если прокручено до верха
  let gesture=null;
