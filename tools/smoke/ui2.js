@@ -66,7 +66,7 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
  ok((await level(p)).endsWith('Верхушка'),'тап по видимой части верхушки');
  await p.click('.cs-seg button:has-text("Цифра")');
  // замена может идти через фоновый расчёт раскладки — ждём, пока панель снова станет активной
- await p.waitForSelector('.cs-key:not([disabled])',{timeout:120000}).catch(async e=>{throw Error('цифра не встала; сообщение: '+await p.evaluate(()=>document.querySelector('.cs-toast')?.innerText))});await p.click('.cs-key:has-text("7")');
+ await p.waitForSelector('.cs-key:not([disabled])',{timeout:120000}).catch(async e=>{throw Error('цифра не встала; сообщение: '+await p.evaluate(()=>document.querySelector('.cs-toast')?.innerText))});await p.evaluate(()=>document.querySelector('.cs-keys').scrollIntoView({block:'center'}));await p.click('.cs-key:has-text("7")');
  await p.waitForFunction(()=>{const b=window.__candyApi.scene()[0].balloons[0].product;return b.kind==='foilDigit'&&b.digit===7},null,{timeout:120000});
  s=await scene(p);ok(s[0].balloons[0].product.kind==='foilDigit'&&s[0].balloons[0].product.digit===7,'верхушка заменена на цифру 7');
  await p.screenshot({path:shots+'/phone-8-digit.png',timeout:120000});
