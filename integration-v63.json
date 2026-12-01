@@ -1,0 +1,11 @@
+{
+  "version": "v63",
+  "rollback": "v62",
+  "privateDocumentationIncluded": false,
+  "realIPhoneTested": false,
+  "sha256": {
+    "candysky-rapier-lab-1-v63-rotate.html": "85ff92e7cab7a1fbba6d8d6bb191ebceb505dea87cf96e702ed0bbfd48898afa",
+    "test-report-v63.json": "6da767b77c3236a070fa7fbceb77e38e3369799ddc744fbbab118c75e800dde1",
+    "version-retention.json": "c596a9768b27f86ded1dab80ca0406f01c203a2f9913e8be984a08984956d0d2"
+  }
+}
