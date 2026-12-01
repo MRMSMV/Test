@@ -10,7 +10,7 @@ async function open(browser,viewport,dsf){const ctx=await browser.newContext({vi
  await ctx.route('https://cdn.jsdelivr.net/**',r=>{const k=Object.keys(CDN).find(k=>r.request().url().includes(k));return k?r.fulfill({path:path.join(vendor,CDN[k]),contentType:'text/javascript'}):r.abort()});
  const page=await ctx.newPage();page.setDefaultTimeout(8000);current=page;page.errors=[];page.on('pageerror',e=>page.errors.push(e.message));page.on('console',m=>{if(m.type()==='error')page.errors.push(m.text())});
  await page.goto(base+name,{timeout:180000,waitUntil:'domcontentloaded'});
- await page.waitForFunction(()=>window.__candyApi&&window.__candyApi.isReady()&&window.__candyApi.scene().length>0,null,{timeout:240000});
+ await page.waitForFunction(()=>window.__candyApi&&window.__candyApi.isReady()&&window.__candyApi.scene().length>0&&!document.body.classList.contains('cs-intro'),null,{timeout:240000});
  await page.evaluate(()=>{window.__events=[];for(const ev of['message','editorStatus'])window.__candyApi.on(ev,d=>window.__events.push(ev+': '+JSON.stringify(d)));
   new MutationObserver(()=>{const t=document.querySelector('.cs-toast');if(t&&!t.hidden)window.__events.push('toast: '+t.innerText.replace(/\s+/g,' '))}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']})});
  await page.waitForTimeout(2500);return page}

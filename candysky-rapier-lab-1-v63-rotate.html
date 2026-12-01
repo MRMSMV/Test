@@ -1882,6 +1882,7 @@ const api=Object.freeze({
  rotateGroup:(fountainId,theta)=>{const f=getFountain(fountainId);const ok=rotateGroupBy(f,theta);if(ok)requestDraftSave();return ok},
  faceCameraTheta:fountainId=>faceCameraTheta(getFountain(fountainId)),
  floorScreenPoint:(x,z)=>screenPointOf(new THREE.Vector3(x,0,z)),
+ projectPoint:(x,y,z)=>screenPointOf(new THREE.Vector3(x,y,z)),
  weightAngle:fountainId=>{const f=getFountain(fountainId),b=f?.balloons[0]?.body;if(!b)return null;const r=b.rotation(),v=new THREE.Vector3(0,0,1).applyQuaternion(new THREE.Quaternion(r.x,r.y,r.z,r.w));return Math.atan2(v.x,v.z)},
  // снимок сцены — для отмены удаления (полная пересборка, поэтому только для редких действий)
  snapshot:()=>snapshotScene(),
