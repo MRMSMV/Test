@@ -1908,7 +1908,7 @@ const UI2=(()=>{if(LAB)return null;
  const NAMES_KIND={latex:'Латекс',foilStar:'Звезда',foilHeart:'Сердце',foilDigit:'Цифра'};
  // Палитры студии: цвета по кругу сверху вниз (верхушка, затем ярусы). Индексы — EDITOR_COLORS.
  const PALETTES=[['Классика',[0,1,2,3,4,5]],['Нежная',[0,5]],['Мята',[1,5,2]],['Небо',[4,5,1]]];
- const state={level:'composition',fountainId:null,balloonId:null,catalog:null,snap:'mid',confirm:null,busy:false,
+ const state={level:'composition',fountainId:null,balloonId:null,catalog:null,snap:'low',confirm:null,busy:false,
   fountainType:7,fountainBase:30,ceilingCount:3,figure:'foilStar',digit:5};
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const hex=c=>'#'+c.toString(16).padStart(6,'0');
