@@ -1,0 +1,41 @@
+/* Заставка «E · Обводка PRO» (v63). Тёмный старт #121114, обводка = цвет заливки, волна заливки, фактура, подпись. */
+html.cs-boot #loading{display:none!important}
+.csl{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden;font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif}
+.csl[hidden]{display:none}
+.csl-bg{position:absolute;inset:0;background:#121114;transition:opacity .6s cubic-bezier(.65,0,.35,1)}
+.csl-scrim{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse 62% 30% at var(--cx) var(--cy),rgba(9,8,10,.86) 0%,rgba(8,7,9,.93) 55%,rgba(6,5,7,.97) 100%);transition:opacity 1.05s cubic-bezier(.3,0,.2,1)}
+.csl.wall .csl-bg{opacity:0}.csl.wall .csl-scrim{opacity:1;transition:none}
+.csl.wall.lit .csl-scrim{opacity:0;transition:opacity 1.05s cubic-bezier(.3,0,.2,1)}
+.csl-word,.csl-lines,.csl-sub{position:absolute;left:0;top:0;transform-origin:0 0}
+.csl-word,.csl-lines,.csl-subw{transition:opacity .35s cubic-bezier(.65,0,.35,1)}
+.csl.nologo .csl-word,.csl.nologo .csl-lines,.csl.nologo .csl-subw{opacity:0}
+/* волна ровной заливки слева направо */
+.csl-word{-webkit-mask-image:linear-gradient(90deg,#000 0,#000 33.3%,transparent 40%,transparent 100%);mask-image:linear-gradient(90deg,#000 0,#000 33.3%,transparent 40%,transparent 100%);
+ -webkit-mask-size:300% 100%;mask-size:300% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:100% 0;mask-position:100% 0;
+ transition:-webkit-mask-position var(--fd) cubic-bezier(.65,0,.35,1) var(--fs),mask-position var(--fd) cubic-bezier(.65,0,.35,1) var(--fs),opacity .35s}
+.csl.draw .csl-word{-webkit-mask-position:0 0;mask-position:0 0}
+.csl-vf.pink{fill:#f3bdbb}.csl-vf.mint{fill:#a2dacd}.csl-vf.sub{fill:#efe6dc}
+.csl-tex{opacity:0;transition:opacity .7s cubic-bezier(.65,0,.35,1)}
+.csl.tex .csl-tex{opacity:1}
+/* обводка цветом заливки, ~1,5 px на экране, уходит вместе с ровной заливкой */
+.csl-pl{fill:none;stroke-width:var(--sw);stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1.001;stroke-dashoffset:1;
+ transition:stroke-dashoffset var(--t) cubic-bezier(.65,0,.35,1) var(--d),opacity .5s cubic-bezier(.65,0,.35,1)}
+.csl-pl.pink{stroke:#f3bdbb}.csl-pl.mint{stroke:#a2dacd}
+.csl.draw .csl-pl{stroke-dashoffset:0}
+.csl.tex .csl-pl{opacity:0}
+/* подпись не обводится: проявляется с подъёмом на 7 px */
+.csl-subw{position:absolute;inset:0;opacity:0;transform:translateY(7px);transition:opacity .6s cubic-bezier(.65,0,.35,1),transform .6s cubic-bezier(.65,0,.35,1)}
+.csl.subon .csl-subw{opacity:1;transform:none}
+.csl-text{position:absolute;left:24px;right:24px;bottom:calc(26px + env(safe-area-inset-bottom,0px));margin:0;text-align:center;font-size:12px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.55);transition:opacity .4s}
+.csl.wall .csl-text{opacity:0}
+.csl.err .csl-text{color:#f3efec;font-size:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));opacity:1}
+.csl-retry{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(26px + env(safe-area-inset-bottom,0px));height:44px;padding:0 22px;border-radius:12px;border:0;background:#f3bdbb;color:#2a1a1c;font:600 15px Inter,sans-serif;pointer-events:auto;cursor:pointer}
+.csl.gone{opacity:0;transition:opacity .5s}
+/* пока идёт заставка, интерфейс конструктора спрятан и сцена не принимает касания */
+body.cs-intro #view{pointer-events:none}
+body.cs-intro #cs .cs-top,body.cs-intro #cs .cs-undo,body.cs-intro #cs .cs-panel-toggle{opacity:0;pointer-events:none}
+body.cs-intro #cs .cs-sheet{transform:translateY(105%)}
+#cs .cs-top,#cs .cs-undo{transition:opacity .45s ease}
+#cs .cs-sheet{transition:height .28s cubic-bezier(.2,.8,.2,1),transform .55s cubic-bezier(.2,.8,.2,1)}
+#cs .cs-sheet.dragging{transition:none}
+@media (min-width:900px){body.cs-intro #cs .cs-sheet{transform:translateX(105%)}}

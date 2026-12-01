@@ -80,6 +80,23 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
  ok((await level(p)).endsWith('Грузик'),'выбран грузик');
  await p.click('.cs-undo');await p.waitForTimeout(3000);
  const w2=await p.evaluate(()=>window.__candyMultiDiagnostics().fountains[0].weight);ok(Math.hypot(w2.x-w0.x,w2.z-w0.z)<.05,'отмена вернула грузик на место');
+ // поворот за кольцо грузика (v63+): протяжка по кольцу, отмена, «Лицом к камере»
+ if(await p.evaluate(()=>!!window.__candyApi.rotateGroup)){
+  const g0=(await scene(p))[0];q=await pt(p,{weightId:g0.weightId});await p.mouse.click(q.x,q.y);await p.waitForTimeout(600);
+  ok((await level(p)).endsWith('Грузик'),'грузик выбран для поворота');
+  const ang=()=>p.evaluate(id=>window.__candyApi.weightAngle(id),g0.id),a0=await ang();
+  const c=await p.evaluate(()=>window.__candyMultiDiagnostics().fountains[0].weight);
+  const sp=phi=>p.evaluate(([x,z])=>window.__candyApi.floorScreenPoint(x,z),[c.x+.36*Math.cos(phi),c.z+.36*Math.sin(phi)]);
+  let r=await sp(Math.PI/2);await p.mouse.move(r.x,r.y);await p.mouse.down();
+  for(let i=1;i<=14;i++){r=await sp(Math.PI/2-i*.08);await p.mouse.move(r.x,r.y);await p.waitForTimeout(40)}
+  await p.screenshot({path:shots+'/phone-5b-rotate.png',timeout:120000});await p.mouse.up();await p.waitForTimeout(1500);
+  const a1=await ang();const dA=Math.abs(Math.atan2(Math.sin(a1-a0),Math.cos(a1-a0)));ok(dA>.5,'протяжка по кольцу повернула композицию ('+dA.toFixed(2)+' рад)');
+  ok((await level(p)).endsWith('Грузик'),'после поворота выбран тот же грузик');
+  await p.click('.cs-undo');await p.waitForTimeout(2500);const a2=await ang();ok(Math.abs(Math.atan2(Math.sin(a2-a0),Math.cos(a2-a0)))<.35,'отмена вернула поворот');
+  await p.click('[data-act="face-camera"]');await p.waitForTimeout(2500);
+  ok(Math.abs(await p.evaluate(id=>window.__candyApi.faceCameraTheta(id),g0.id))<.3,'«Лицом к камере» развернул верхушку к зрителю');
+  await p.screenshot({path:shots+'/phone-5c-face.png',timeout:120000});
+ }
  await p.screenshot({path:shots+'/phone-5-weight.png',timeout:120000});
  // каталог: звезда на грузике
  await p.keyboard.press('Escape');await p.keyboard.press('Escape');await p.waitForTimeout(300);

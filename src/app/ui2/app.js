@@ -16,6 +16,7 @@ const UI2=(()=>{if(LAB)return null;
   chev:'<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" class="cs-chev"><path d="m4 2 4 4-4 4"/></svg>',
   close:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
   plus:'<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg>',
+  face:'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2.5M8 12v2.5M1.5 8H4M12 8h2.5"/></svg>',
   del:'<svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h12M7 5V3.5h4V5M5 5l.8 10h6.4L13 5"/></svg>',
  };
  const ic=b=>`<svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
@@ -28,6 +29,8 @@ const UI2=(()=>{if(LAB)return null;
  ];
 
  // ---------- каркас ----------
+ const INTRO=!!window.CSLoader; // заставка идёт — интерфейс спрятан до конца отъезда камеры
+ if(INTRO)document.body.classList.add('cs-intro');
  document.body.classList.add('cs-new');
  const root=document.createElement('div');root.id='cs';
  root.innerHTML=`<div class="cs-top"><a class="cs-icon" href="#" aria-label="Назад в магазин">${ICON.back}</a><span class="cs-title">Конструктор</span></div>
@@ -46,11 +49,17 @@ const UI2=(()=>{if(LAB)return null;
  const snapHeight=snap=>{const h=innerHeight;return snap==='peek'?72:snap==='low'?Math.min(300,h*.42):snap==='full'?Math.round(h*.88):Math.round(Math.min(h*.58,560))};
  let dragH=null;
  function setSnap(snap){state.snap=snap;layout()}
+ let insetNow={bottom:0,right:0},insetTween=0;
+ function applyInset(target,ms=0){
+  if(document.body.classList.contains('cs-intro')){insetNow={bottom:0,right:0};api.setViewInset(insetNow);return}
+  cancelAnimationFrame(insetTween);if(!ms){insetNow={...target};api.setViewInset(insetNow);return}
+  const from={...insetNow},t0=performance.now();const step=now=>{const k=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-k,3);insetNow={bottom:from.bottom+(target.bottom-from.bottom)*e,right:from.right+(target.right-from.right)*e};api.setViewInset(insetNow);if(k<1)insetTween=requestAnimationFrame(step)};insetTween=requestAnimationFrame(step);
+ }
  function layout(){
   const collapsed=!PHONE()&&state.desktopHidden;document.body.classList.toggle('cs-panel-hidden',collapsed);
   if(PHONE()){const h=dragH??snapHeight(state.snap);sheet.style.height=h+'px';sheet.dataset.snap=dragH!=null?'drag':state.snap;sheet.classList.toggle('dragging',dragH!=null);
-   api.setViewInset({bottom:Math.min(h,snapHeight('mid')),right:0});hintEl.style.bottom=(h+12)+'px';toastEl.style.bottom=(h+12)+'px'}
-  else{sheet.style.height='';sheet.dataset.snap='side';api.setViewInset({bottom:0,right:collapsed?0:400});hintEl.style.bottom='';toastEl.style.bottom=''}
+   applyInset({bottom:Math.min(h,snapHeight('mid')),right:0});hintEl.style.bottom=(h+12)+'px';toastEl.style.bottom=(h+12)+'px'}
+  else{sheet.style.height='';sheet.dataset.snap='side';applyInset({bottom:0,right:collapsed?0:400});hintEl.style.bottom='';toastEl.style.bottom=''}
  }
  // жест: шапка (ручка + крошки) — всегда; содержимое — только вниз и только если прокручено до верха
  let gesture=null;
@@ -130,7 +139,7 @@ const UI2=(()=>{if(LAB)return null;
  bus.on('pick',t=>{
   if(!t)return up();
   if(t.balloonId!=null){const f=findBalloon(t.balloonId);if(f)go('balloon',{fountainId:f.g.id,balloonId:t.balloonId})}
-  else if(t.weightId!=null){const g=scene().find(x=>x.weightId===t.weightId);if(g){go('weight',{fountainId:g.id,balloonId:null});hint('Тяните грузик, чтобы передвинуть '+(g.kind==='fountain'?'фонтан':'шар'))}}
+  else if(t.weightId!=null){const g=scene().find(x=>x.weightId===t.weightId);if(g){go('weight',{fountainId:g.id,balloonId:null});hint('Тяните грузик — двигать, по кольцу — повернуть')}}
  });
  addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.target.closest?.('input,select,textarea')){e.preventDefault();up()}});
 
@@ -242,7 +251,8 @@ const UI2=(()=>{if(LAB)return null;
   const upBtn=g.kind==='fountain'?`<button type="button" class="cs-up" data-act="to-fountain">${ICON.up}${esc(groupTitle(g))}</button>`:`<button type="button" class="cs-up" data-act="open-balloon" data-id="${g.balloons[0].id}">${ICON.up}Шар</button>`;
   return `<div class="cs-head">${crumbs([['Композиция','to-composition'],[groupTitle(g),g.kind==='fountain'?'to-fountain':''],['Грузик']].map(x=>x[1]===''?[x[0]]:x))}</div>
    <div class="cs-headrow">${upBtn}<div class="cs-title2 r"><b>Грузик</b><small>стандартный, фольга</small></div></div>
-   <p class="cs-note">Тяните грузик в сцене, чтобы передвинуть ${g.kind==='fountain'?'фонтан':'шар'}. Другие виды грузиков появятся позже.</p>`;
+   <p class="cs-note">Тяните грузик — ${g.kind==='fountain'?'фонтан':'шар'} едет. Ведите по кольцу или за ⟲ — поворачивается вокруг грузика.</p>
+   <div class="cs-row"><button type="button" class="cs-opt" data-act="face-camera">${ICON.face}Лицом к камере</button></div>`;
  }
  function defaultProduct(kind,balloonId){
   const sizes=api.sizes(kind,balloonId).filter(s=>s.allowed);if(!sizes.length)return null;
@@ -259,6 +269,16 @@ const UI2=(()=>{if(LAB)return null;
  async function undo(){const h=history.pop();syncUndo();if(!h)return;undoing=true;try{await run(h.undo)}finally{undoing=false;syncUndo()}toast('Отменено: '+h.label)}
  const snapBalloons=ids=>ids.map(id=>{const f=findBalloon(id);return f&&{id,product:{...f.b.product},color:f.b.color}}).filter(Boolean);
  const restoreBalloons=snap=>async()=>{for(const x of snap)await api.replaceProduct(x.id,x.product,x.color)};
+ // поворот: плавно маленькими шагами (физика между шагами работает)
+ function rotateSmooth(id,theta,ms=450){return new Promise(res=>{let done=0;const t0=performance.now();
+  const tick=now=>{const k=Math.min(1,(now-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,target=theta*e;api.rotateGroup(id,target-done);done=target;if(k<1)requestAnimationFrame(tick);else res()};requestAnimationFrame(tick)})}
+ bus.on('groupRotated',({fountainId,theta})=>remember('поворот',()=>rotateSmooth(fountainId,-theta)));
+ // компьютер: Q / E — плавно крутят, пока зажаты
+ let keyRot=null;
+ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if((k!=='q'&&k!=='e'&&k!=='й'&&k!=='у')||e.ctrlKey||e.metaKey||e.target.closest?.('input,textarea')||state.fountainId==null||state.level==='composition'||state.level==='catalog')return;
+  if(keyRot)return;const dir=(k==='q'||k==='й')?1:-1,id=state.fountainId;keyRot={id,dir,total:0,last:performance.now()};
+  const tick=now=>{if(!keyRot)return;const dt=Math.min(.05,(now-keyRot.last)/1000);keyRot.last=now;const th=keyRot.dir*1.6*dt;if(api.rotateGroup(keyRot.id,th))keyRot.total+=th;keyRot.raf=requestAnimationFrame(tick)};keyRot.raf=requestAnimationFrame(tick)});
+ addEventListener('keyup',e=>{if(!keyRot)return;const k=e.key.toLowerCase();if(!['q','e','й','у'].includes(k))return;cancelAnimationFrame(keyRot.raf);const {id,total}=keyRot;keyRot=null;if(Math.abs(total)>.01)remember('поворот',()=>rotateSmooth(id,-total))});
  bus.on('weightMoved',({weightId,from})=>remember('перемещение',()=>api.moveWeight(weightId,from.x,from.z)));
  addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!e.target.closest?.('input,textarea')){e.preventDefault();undo()}});
  root.addEventListener('keydown',e=>{const t=e.target.closest?.('g[data-act]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
@@ -311,6 +331,7 @@ const color=v==='latex'?api.palette('latex')[0].color:0xffbf40;if(v!=='latex')pr
   if(a==='confirm-cancel'){state.confirm=null;return render()}
   if(a==='delete'){const id=state.fountainId,snap=api.snapshot();api.removeFountain(id);remember('удаление',()=>api.restoreSnapshot(snap));toast('Удалено.',[['Отменить',undo]]);return go('composition',{fountainId:null,balloonId:null})}
   if(a==='undo')return undo();
+  if(a==='face-camera'){const id=state.fountainId,th=api.faceCameraTheta(id);if(Math.abs(th)<.02){hint('Уже смотрит в камеру',2500);return}return rotateSmooth(id,th).then(()=>remember('поворот',()=>rotateSmooth(id,-th)))}
  });
  // добавление шара на грузике — из плитки сразу, без подшага
  root.addEventListener('click',e=>{const t=e.target.closest('[data-act="cat"][data-k="single"]');if(!t)return;e.stopImmediatePropagation();
@@ -353,6 +374,23 @@ const color=v==='latex'?api.palette('latex')[0].color:0xffbf40;if(v!=='latex')pr
  });
  view.addEventListener('pointerleave',hideHover);view.addEventListener('pointerdown',hideHover);
 
- bus.on('ready',()=>{go('composition',{fountainId:null,balloonId:null})});
+ // ---------- заставка: передача кадра движку ----------
+ const wait=ms=>new Promise(r=>setTimeout(r,ms)),frames=n=>new Promise(r=>{const f=()=>--n<=0?r():requestAnimationFrame(f);requestAnimationFrame(f)});
+ const easeIO=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2; // ≈ cubic-bezier(.65,0,.35,1)
+ const tween=(ms,fn)=>new Promise(r=>{const t0=performance.now();const step=now=>{const k=Math.min(1,(now-t0)/ms);fn(easeIO(k),k);if(k<1)requestAnimationFrame(step);else r()};requestAnimationFrame(step)});
+ async function intro(){
+  const L=window.CSLoader;if(!L)return;
+  await L.logo;
+  const t0=performance.now();while(!api.scene().length&&performance.now()-t0<8000)await wait(100); // первая композиция строится в фоне
+  const P=L.pose(),d1=P.distance/L.PUSH,d2=d1/1.05,view=document.getElementById('view');
+  api.setViewInset({bottom:0,right:0});api.setOrbit({yaw:P.yaw,pitch:P.pitch,distance:d1});await frames(3);
+  L.reveal();await wait(650);L.dropLogo();await wait(300);                       // стена в темноте, логотип уже настоящий (3D)
+  await tween(1000,e=>api.setOrbit({distance:d1+(d2-d1)*e}));                    // едва заметный наезд на 5 %
+  L.scrimOff();                                                                  // отъезд: тень уходит, комната высветляется
+  await tween(1400,(e,k)=>{api.setOrbit({distance:d2+(P.distance-d2)*e});const b=k<.45?k/.45*5:k<.8?5-(k-.45)/.35*4.5:.5*(1-(k-.8)/.2);view.style.filter=b>.05?`blur(${b.toFixed(2)}px)`:''});
+  view.style.filter='';L.remove();document.body.classList.remove('cs-intro');
+  const h=PHONE()?Math.min(snapHeight(state.snap),snapHeight('mid')):0;applyInset(PHONE()?{bottom:h,right:0}:{bottom:0,right:state.desktopHidden?0:400},550);
+ }
+ bus.on('ready',()=>{go('composition',{fountainId:null,balloonId:null});intro()});
  return {state,render,go};
 })();

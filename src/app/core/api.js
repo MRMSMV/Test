@@ -48,6 +48,8 @@ const api=Object.freeze({
  focus:opts=>setFocus(opts),
  hit:(clientX,clientY)=>{const h=hitTest({clientX,clientY,pointerType:'mouse'});return h?.kind==='balloon'?{balloonId:h.balloon.id}:h?.kind==='weight'?{weightId:h.weight.id}:null},
  setViewInset:inset=>setViewInset(inset),
+ getOrbit:()=>({...orbit}),
+ setOrbit:o=>{Object.assign(orbit,o);updateCamera()},
  screenPoint:target=>{const b=target.balloonId!=null?balloons.find(x=>x.id===target.balloonId):null,w=target.weightId!=null?getWeight(target.weightId):null,o=b?.visual||w?.visual;return o?screenPointOf(o.position):null},
  // добавление и удаление
  addFountain:(type,{baseSize=30,coords=null}={})=>createFountainPlanned(type,coords,{baseSize}),
@@ -61,6 +63,10 @@ const api=Object.freeze({
  setRibbonStyle:(fountainId,key)=>setCompositionRibbonStyle(getFountain(fountainId),key),
  setHeight:(fountainId,meters)=>{selectedFountainId=fountainId;changeFountainHeight(meters)},
  moveWeight:(weightId,x,z)=>{const w=getWeight(weightId);if(w)queueWeightMove(w,{x,z})},
+ rotateGroup:(fountainId,theta)=>{const f=getFountain(fountainId);const ok=rotateGroupBy(f,theta);if(ok)requestDraftSave();return ok},
+ faceCameraTheta:fountainId=>faceCameraTheta(getFountain(fountainId)),
+ floorScreenPoint:(x,z)=>screenPointOf(new THREE.Vector3(x,0,z)),
+ weightAngle:fountainId=>{const f=getFountain(fountainId),b=f?.balloons[0]?.body;if(!b)return null;const r=b.rotation(),v=new THREE.Vector3(0,0,1).applyQuaternion(new THREE.Quaternion(r.x,r.y,r.z,r.w));return Math.atan2(v.x,v.z)},
  // снимок сцены — для отмены удаления (полная пересборка, поэтому только для редких действий)
  snapshot:()=>snapshotScene(),
  restoreSnapshot:snap=>restoreDraft(snap),

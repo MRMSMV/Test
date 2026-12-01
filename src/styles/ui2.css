@@ -1,4 +1,6 @@
 /* Новый интерфейс v56: тёмная панель в стиле утверждённых макетов. Старая панель скрыта (кроме ?lab). */
+/* старая лабораторная оболочка прячется сразу (класс ставится в <head>, до разбора большого скрипта) */
+html.cs-boot .topbar,html.cs-boot .panel,html.cs-boot .panel-toggle,html.cs-boot .panel-backdrop,html.cs-boot .tip{display:none!important}
 /* в конструкторе текст не выделяется протяжкой и долгим нажатием (iOS) — кроме полей ввода */
 body.cs-new{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body.cs-new input,body.cs-new textarea{-webkit-user-select:text;user-select:text}

@@ -8,7 +8,7 @@ function applyForces(){for(const b of balloons){
   f={x:control.x*scale,y:buoyancy+holdingForce+control.y*scale,z:control.z*scale};
  }if(b.placementMode==='ceiling'){b.body.resetTorques(false);const load=.00025*b.length*GRAVITY,attach=getTie(b),com=b.body.worldCom(),q=b.body.rotation(),up=new THREE.Vector3(0,1,0).applyQuaternion(new THREE.Quaternion(q.x,q.y,q.z,q.w)),moment=buoyancy*.025;f.y-=load;b.body.addTorque({x:(attach.z-com.z)*load-up.z*moment,y:0,z:-(attach.x-com.x)*load+up.x*moment},false)}b.body.addForce(f,false);
 }}
-function queueWeightMove(w,goal){const top=getFountain(w.fountainId)?.balloons[0],p=top?.product;w.moveTarget={x:goal.x,z:goal.z,smooth:top?.fountainRole==='top'&&isLargeTopProduct(p)}}
+function queueWeightMove(w,goal){const top=getFountain(w.fountainId)?.balloons[0],p=top?.product;w.moveTarget={x:goal.x,z:goal.z,smooth:false}}
 function moveWeights(){
  if(drag?.kind==='weight'&&drag.goal){const w=getWeight(drag.id);if(w?.body)queueWeightMove(w,drag.goal)}
  for(const w of weights){if(!w.body||!w.moveTarget)continue;const target=w.moveTarget,p=w.body.translation(),dx=target.x-p.x,dz=target.z-p.z,distance=Math.hypot(dx,dz),scale=target.smooth&&distance>2*DT?2*DT/distance:1;
