@@ -1,0 +1,71 @@
+// Сценарий нового интерфейса (v56+): касания, уровни, перекраска, грузик, каталог. Скриншоты телефон/компьютер.
+//   node tools/smoke/ui2.js <файл.html> <vendor-node_modules> <папка для скриншотов>
+const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
+const [,,file,vendor,shots]=process.argv;fs.mkdirSync(shots,{recursive:true});
+const root=path.resolve(path.dirname(file)),name=path.basename(file);
+const server=http.createServer((q,r)=>{const p=path.join(root,decodeURIComponent(q.url.split('?')[0]));fs.readFile(p,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':p.endsWith('.html')?'text/html':'application/octet-stream'});r.end(d)})});
+const CDN={'three@0.164.1':'three/build/three.module.js','rapier3d-compat@0.21.0':'@dimforge/rapier3d-compat/dist/rapier.mjs'};
+const ok=(c,m)=>{if(!c)throw Error('ПРОВАЛ: '+m);console.log('ok —',m)};
+async function open(browser,viewport,dsf){const ctx=await browser.newContext({viewport,deviceScaleFactor:dsf,hasTouch:false});
+ await ctx.route('https://cdn.jsdelivr.net/**',r=>{const k=Object.keys(CDN).find(k=>r.request().url().includes(k));return k?r.fulfill({path:path.join(vendor,CDN[k]),contentType:'text/javascript'}):r.abort()});
+ const page=await ctx.newPage();page.setDefaultTimeout(8000);current=page;page.errors=[];page.on('pageerror',e=>page.errors.push(e.message));page.on('console',m=>{if(m.type()==='error')page.errors.push(m.text())});
+ await page.goto(base+name,{timeout:180000,waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>window.__candyApi&&window.__candyApi.isReady(),null,{timeout:240000});await page.waitForTimeout(2500);return page}
+let base,current=null;
+const level=p=>p.evaluate(()=>document.querySelector('.cs-crumbs')?.innerText.replace(/\s+/g,' ').trim());
+const pt=(p,t)=>p.evaluate(t=>window.__candyApi.screenPoint(t),t);
+const scene=p=>p.evaluate(()=>window.__candyApi.scene());
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));base=`http://127.0.0.1:${server.address().port}/`;
+ const browser=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ // ---------- телефон ----------
+ const p=await open(browser,{width:390,height:844},2);
+ ok(!(await p.evaluate(()=>!!document.querySelector('.panel')?.offsetParent)),'старая панель скрыта');
+ ok((await level(p))==='Композиция','старт: уровень «Композиция»');
+ await p.screenshot({path:shots+'/phone-1-composition.png'});
+ let s=await scene(p);const f=s[0],top=f.balloons[0];
+ let q=await pt(p,{balloonId:top.id});await p.mouse.click(q.x,q.y);await p.waitForTimeout(600);
+ ok((await level(p)).endsWith('Верхушка'),'тап по верхнему шару → уровень шара');
+ await p.screenshot({path:shots+'/phone-2-balloon.png'});
+ await p.click('.cs-dot[aria-label="Мятный"]');await p.waitForSelector('.cs-toast button',{state:'visible',timeout:8000});
+ ok(true,'после смены цвета — «Так же: …»');
+ await p.click('.cs-toast button:has-text("Весь фонтан")');await p.waitForTimeout(4000);
+ s=await scene(p);ok(s[0].balloons.every(b=>b.color===0xa5daca),'«Весь фонтан» перекрасил все 7 шаров');
+ // драг по шару крутит камеру и не меняет выбор
+ q=await pt(p,{balloonId:s[0].balloons[2].id});await p.mouse.move(q.x,q.y);await p.mouse.down();await p.mouse.move(q.x+120,q.y,{steps:8});await p.mouse.up();await p.waitForTimeout(500);
+ ok((await level(p)).endsWith('Верхушка'),'драг по шару не меняет выделение (камера)');
+ // тап в пустоту — на уровень выше
+ await p.mouse.click(30,140);await p.waitForTimeout(600);
+ ok((await level(p))==='Композиция › Фонтан №'+f.id,'тап в пустоту → уровень фонтана');
+ await p.click('.cs-pal:has-text("Небо")');await p.waitForTimeout(5000);
+ s=await scene(p);ok(new Set(s[0].balloons.map(b=>b.color)).size>1,'палитра «Небо» применена');
+ await p.screenshot({path:shots+'/phone-4-fountain.png'});
+ // грузик: тап выбирает, драг двигает
+ const w0=await p.evaluate(()=>window.__candyMultiDiagnostics().fountains[0].weight);
+ q=await pt(p,{weightId:f.weightId});await p.mouse.move(q.x,q.y);await p.mouse.down();await p.mouse.move(q.x+70,q.y+20,{steps:10});await p.mouse.up();await p.waitForTimeout(2500);
+ const w1=await p.evaluate(()=>window.__candyMultiDiagnostics().fountains[0].weight);
+ ok(Math.hypot(w1.x-w0.x,w1.z-w0.z)>.1,'драг за грузик передвинул фонтан');
+ ok((await level(p)).endsWith('Грузик'),'выбран грузик');
+ await p.screenshot({path:shots+'/phone-5-weight.png'});
+ // каталог: звезда на грузике
+ await p.keyboard.press('Escape');await p.keyboard.press('Escape');await p.waitForTimeout(300);
+ await p.click('.cs-add');await p.waitForTimeout(400);await p.screenshot({path:shots+'/phone-6-catalog.png'});
+ await p.click('.cs-tile:has-text("Фигура")');await p.click('.cs-cta');await p.waitForTimeout(4000);
+ s=await scene(p);ok(s.some(g=>g.kind==='single'&&g.balloons[0].product.kind==='foilStar'),'добавлена звезда на грузике');
+ ok((await level(p)).endsWith('Шар на грузике'),'новый объект сразу выбран');
+ await p.screenshot({path:shots+'/phone-7-new-star.png'});
+ // верхушка → цифра 7
+ await p.click('.cs-crumbs button:has-text("Композиция")');await p.click('.cs-line >> nth=0');await p.waitForTimeout(300);
+ s=await scene(p);q=await pt(p,{balloonId:s[0].balloons[0].id});await p.mouse.click(q.x,q.y);await p.waitForTimeout(500);
+ await p.click('.cs-seg button:has-text("Цифра")');await p.waitForTimeout(5000);await p.click('.cs-key:has-text("7")');await p.waitForTimeout(5000);
+ s=await scene(p);ok(s[0].balloons[0].product.kind==='foilDigit'&&s[0].balloons[0].product.digit===7,'верхушка заменена на цифру 7');
+ await p.screenshot({path:shots+'/phone-8-digit.png'});
+ ok(!p.errors.length,'ошибок JS на телефоне нет '+JSON.stringify(p.errors));
+ // ---------- компьютер ----------
+ const d=await open(browser,{width:1440,height:900},1);
+ s=await scene(d);q=await pt(d,{balloonId:s[0].balloons[0].id});await d.mouse.click(q.x,q.y);await d.waitForTimeout(800);
+ ok(q.x<1040,'на компьютере фонтан в левой части, не под панелью (x='+Math.round(q.x)+')');
+ await d.screenshot({path:shots+'/desktop-balloon.png'});
+ await d.keyboard.press('Escape');await d.waitForTimeout(400);await d.screenshot({path:shots+'/desktop-fountain.png'});
+ ok(!d.errors.length,'ошибок JS на компьютере нет '+JSON.stringify(d.errors));
+ await browser.close();server.close();console.log('ВСЁ ПРОШЛО');
+})().catch(async e=>{console.error(String(e.message||e).split('\n')[0]);if(current){try{console.error('уровень:',await level(current));await current.screenshot({path:shots+'/FAIL.png'})}catch{}}process.exit(1)});

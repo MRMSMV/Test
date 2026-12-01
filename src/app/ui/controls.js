@@ -24,13 +24,15 @@ function setupRibbonStyleControls(){
 }
 function updateTopRibbonHint(){const f=selectedFountain(),b=chosen();if(!f||f.mode||!b){el('topRibbonHint').hidden=true;return}el('topRibbonHint').hidden=false;const sizes=FOUNTAIN_RULES[f.baseSize][b.fountainRole==='top'?'top':'side'];el('topRibbonHint').textContent='База '+f.baseSize+' см. '+(b.fountainRole==='top'?'Наверху: латекс '+sizes.join(', ')+' см, цифры и фигурки всех размеров каталога.':'Сбоку: латекс '+sizes.join(', ')+' см и маленькие фигурки.')}
 // Подписки интерфейса на события движка.
-bus.on('change',()=>{renderControls();metrics()});
-bus.on('controls',()=>renderControls());
-bus.on('editor',()=>renderBalloonEditor());
-bus.on('ribbonControls',()=>renderRibbonStyleControls());
-bus.on('editorStatus',text=>{el('editorStatus').textContent=text});
-bus.on('useTopSlot',hidden=>{el('useTopSlot').hidden=hidden});
 bus.on('message',({text,problem})=>msg(text,problem));
 bus.on('loading',text=>{el('loadText').textContent=text});
 bus.on('draftStatus',text=>{el('draftStatus').textContent=text});
-bus.on('metricsTick',()=>metrics());
+if(LAB){
+ bus.on('change',()=>{renderControls();metrics()});
+ bus.on('controls',()=>renderControls());
+ bus.on('editor',()=>renderBalloonEditor());
+ bus.on('ribbonControls',()=>renderRibbonStyleControls());
+ bus.on('editorStatus',text=>{el('editorStatus').textContent=text});
+ bus.on('useTopSlot',hidden=>{el('useTopSlot').hidden=hidden});
+ bus.on('metricsTick',()=>metrics());
+}

@@ -11,12 +11,16 @@ function hitTest(e){
  return null;
 }
 function clampTarget(v){v.x=THREE.MathUtils.clamp(v.x,-2.24,2.24);v.y=THREE.MathUtils.clamp(v.y,.29,ROOM_HEIGHT-.26);v.z=THREE.MathUtils.clamp(v.z,-2.24,2.24);return v}
-const touchPoints=new Map();let pinch=null;
+const touchPoints=new Map();let pinch=null;let tapStart=null;
 function setupPointer(){const canvas=el('view');
  canvas.addEventListener('pointerdown',e=>{
   if(!ready||testing)return;try{canvas.setPointerCapture(e.pointerId)}catch(_){ }
-  if(e.pointerType==='touch'){touchPoints.set(e.pointerId,{x:e.clientX,y:e.clientY});if(touchPoints.size>=2){if(drag?.kind==='weight'){const w=getWeight(drag.id);if(w)delete w.moveTarget}drag=null;orbitDrag=null;const pts=[...touchPoints.values()];pinch={gap:Math.max(5,Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)),distance:orbit.distance};return}}
-  const hit=hitTest(e);if(hit){
+  if(e.pointerType==='touch'){touchPoints.set(e.pointerId,{x:e.clientX,y:e.clientY});if(touchPoints.size>=2){tapStart=null;if(drag?.kind==='weight'){const w=getWeight(drag.id);if(w)delete w.moveTarget}drag=null;orbitDrag=null;const pts=[...touchPoints.values()];pinch={gap:Math.max(5,Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)),distance:orbit.distance};return}}
+  const hit=hitTest(e);
+  // Новый интерфейс: шар выбирается касанием, драг по шару и пустому месту вращает камеру, двигается только грузик.
+  if(!LAB){tapStart={id:e.pointerId,x:e.clientX,y:e.clientY,target:hit?.kind==='balloon'?{balloonId:hit.balloon.id}:null};
+   if(hit?.kind==='weight')bus.emit('pick',{weightId:hit.weight.id});}
+  if(hit&&(LAB||hit.kind==='weight')){
    const b=hit.balloon,w=hit.weight;if(b)selectBalloon(b.id);if(w)selectWeight(w.id);
    const p=hit.kind==='balloon'?vec(b.body.translation()):vec(w.body.translation());drag={kind:hit.kind,id:b?.id??w?.id??null,pointerId:e.pointerId,goal:p.clone()};pointerNdc(e);
    if(hit.kind==='weight')dragPlane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0,1,0),new THREE.Vector3(0,WEIGHT_BODY_Y,0));
@@ -31,7 +35,7 @@ function setupPointer(){const canvas=el('view');
   if(drag?.pointerId===e.pointerId){pointerNdc(e);const point=new THREE.Vector3();if(raycaster.ray.intersectPlane(dragPlane,point)){point.add(dragOffset);if(drag.kind==='weight'){point.y=WEIGHT_BODY_Y;point.x=THREE.MathUtils.clamp(point.x,-2.3,2.3);point.z=THREE.MathUtils.clamp(point.z,-2.3,2.3)}else if(balloons.find(b=>b.id===drag.id)?.placementMode==='ceiling'){point.x=THREE.MathUtils.clamp(point.x,-2.3,2.3);point.z=THREE.MathUtils.clamp(point.z,-2.3,2.3);point.y=drag.goal.y}else clampTarget(point);drag.goal=point}}
   else if(orbitDrag?.id===e.pointerId){orbit.yaw=orbitDrag.yaw-(e.clientX-orbitDrag.x)*.007;orbit.pitch=THREE.MathUtils.clamp(orbitDrag.pitch+(e.clientY-orbitDrag.y)*.005,-.36,1.22);updateCamera()}
  });
- const release=e=>{touchPoints.delete(e.pointerId);if(touchPoints.size<2)pinch=null;if(drag?.pointerId===e.pointerId){if(drag.kind==='weight'&&drag.goal){const w=getWeight(drag.id);if(w?.body){if(e.type==='pointercancel'||paused)delete w.moveTarget;else queueWeightMove(w,drag.goal)}}const b=drag.kind==='balloon'?balloons.find(item=>item.id===drag.id):null;drag=null;if(b)b.body.wakeUp();requestDraftSave()}if(orbitDrag?.id===e.pointerId)orbitDrag=null};
+ const release=e=>{if(!LAB&&tapStart?.id===e.pointerId){const moved=Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y);if(e.type==='pointerup'&&moved<8&&!(drag?.kind==='weight'))bus.emit('pick',tapStart.target);tapStart=null}touchPoints.delete(e.pointerId);if(touchPoints.size<2)pinch=null;if(drag?.pointerId===e.pointerId){if(drag.kind==='weight'&&drag.goal){const w=getWeight(drag.id);if(w?.body){if(e.type==='pointercancel'||paused)delete w.moveTarget;else queueWeightMove(w,drag.goal)}}const b=drag.kind==='balloon'?balloons.find(item=>item.id===drag.id):null;drag=null;if(b)b.body.wakeUp();requestDraftSave()}if(orbitDrag?.id===e.pointerId)orbitDrag=null};
  canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);
  canvas.addEventListener('wheel',e=>{e.preventDefault();orbit.distance=THREE.MathUtils.clamp(orbit.distance+e.deltaY*.002,2.0,9.5);updateCamera()},{passive:false});
 }
