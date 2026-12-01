@@ -83,6 +83,12 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
  {const top=s[0].balloons[0].id;await p.evaluate(()=>{window.__events=[]});q=await pt(p,{balloonId:top});await p.mouse.move(q.x,q.y-16);await p.mouse.down();await p.mouse.move(q.x+70,q.y-16,{steps:10});await p.waitForTimeout(1500);await p.mouse.up();await p.waitForTimeout(800);
   ok((await level(p)).endsWith('Верхушка'),'драг по выделенному шару: выбор остался');
   await p.click('.cs-undo');ok(await p.waitForFunction(()=>window.__events.some(e=>/Отменено: перемещение шара/.test(e)),null,{timeout:15000}).then(()=>true,()=>false),'выделенный шар сдвинут пальцем, «Отменить» вернул его');}
+ // v65.4: шар под потолком — камера почти на его высоте; ведётся по потолку, а не стоит на месте
+ {const cid=await p.evaluate(async()=>{const api=window.__candyApi,f=await api.addLoose('ceiling',{kind:'latex',sizeCm:30,finish:'fashion'},0xf3bdbb);return api.scene().find(g=>g.id===f.id).balloons[0].id});await p.waitForTimeout(5000);
+  let c0=await pt(p,{balloonId:cid});await p.mouse.click(c0.x,c0.y);await p.waitForTimeout(1500);c0=await pt(p,{balloonId:cid});
+  await p.mouse.move(c0.x,c0.y);await p.mouse.down();await p.mouse.move(c0.x+80,c0.y-30,{steps:10});await p.waitForTimeout(2500);await p.mouse.up();await p.waitForTimeout(1500);
+  const c1=await pt(p,{balloonId:cid});ok(Math.hypot(c1.x-c0.x,c1.y-c0.y)>30,'шар под потолком тянется пальцем ('+Math.round(Math.hypot(c1.x-c0.x,c1.y-c0.y))+' px)');
+  await p.evaluate(id=>{const api=window.__candyApi,g=api.scene().find(x=>x.balloons.some(b=>b.id===id));if(g)api.removeFountain(g.id)},cid);await p.waitForTimeout(1500);await p.keyboard.press('Escape');await p.waitForTimeout(500)}
  // тап в пустоту — на уровень выше
  await p.mouse.click(30,140);await p.waitForTimeout(600);
  ok((await level(p))==='Композиция › Фонтан №'+f.id,'тап в пустоту → уровень фонтана');
