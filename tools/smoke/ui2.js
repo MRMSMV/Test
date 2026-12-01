@@ -95,6 +95,7 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
  // верхушка → цифра 7
   s=await scene(p);q=await pt(p,{balloonId:s[0].balloons[0].id});await p.mouse.click(q.x,q.y-18);await p.waitForTimeout(500);
  ok((await level(p)).endsWith('Верхушка'),'тап по видимой части верхушки');
+ await p.waitForSelector('.cs-seg button:has-text("Цифра"):not([disabled])',{timeout:120000}); /* пока идёт фоновый пересчёт фонтана, панель неактивна */
  await p.click('.cs-seg button:has-text("Цифра")');
  // замена может идти через фоновый расчёт раскладки — ждём, пока панель снова станет активной
  await p.waitForSelector('.cs-key:not([disabled])',{timeout:120000}).catch(async e=>{throw Error('цифра не встала; сообщение: '+await p.evaluate(()=>document.querySelector('.cs-toast')?.innerText))});await p.evaluate(()=>document.querySelector('.cs-keys').scrollIntoView({block:'center'}));await p.click('.cs-key:has-text("7")');
