@@ -28,12 +28,18 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
  // шторка: тап по пустой сцене на верхнем уровне сворачивает, касание шторки разворачивает, свайп за шапку вниз сворачивает
  const sheetH=()=>p.evaluate(()=>document.querySelector('.cs-sheet').getBoundingClientRect().height);
  const sheetWait=(lt,gt)=>p.waitForFunction(([lt,gt])=>{const h=document.querySelector('.cs-sheet').getBoundingClientRect().height;return (lt==null||h<lt)&&(gt==null||h>gt)},[lt,gt],{timeout:15000}).then(()=>true,()=>false);
- await p.mouse.click(30,140);ok(await sheetWait(100,null),'тап по пустой сцене свернул шторку');
- await p.screenshot({path:shots+'/phone-1b-peek.png',timeout:120000});
- await p.mouse.click(195,844-30);ok(await sheetWait(null,200),'касание свёрнутой шторки развернуло её');
- {const r=await p.evaluate(()=>{const b=document.querySelector('.cs-handle').getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2}});
-  await p.mouse.move(r.x,r.y);await p.mouse.down();await p.mouse.move(r.x,r.y+220,{steps:12});await p.mouse.up();
-  ok(await sheetWait(100,null),'свайп за шапку вниз свернул шторку');await p.mouse.click(195,844-30);await sheetWait(null,200)}
+ // шторка: высоту меняет только пользователь
+ const h0=await sheetH();await p.mouse.click(30,140);await p.waitForTimeout(900);ok(Math.abs((await sheetH())-h0)<4,'тап по пустой сцене не трогает шторку');
+ const handleAt=()=>p.evaluate(()=>{const b=document.querySelector('.cs-handle').getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2}});
+ {let r=await handleAt();await p.mouse.move(r.x,r.y);await p.mouse.down();await p.mouse.move(r.x,r.y+220,{steps:12});await p.mouse.up();
+  ok(await sheetWait(100,null),'свайп за шапку вниз свернул шторку');await p.screenshot({path:shots+'/phone-1b-peek.png',timeout:120000});
+  await p.mouse.click(195,844-30);ok(await sheetWait(null,200),'касание свёрнутой шторки развернуло её');
+  r=await handleAt();await p.mouse.move(r.x,r.y);await p.mouse.down();await p.mouse.move(r.x,r.y-190,{steps:12});await p.mouse.up();
+  ok(await sheetWait(null,420),'свайп вверх поднял шторку');const hm=await sheetH();
+  const top0=(await scene(p))[0].balloons[0];const qq=await pt(p,{balloonId:top0.id});await p.mouse.click(qq.x,qq.y-12);await p.waitForTimeout(900);
+  ok(Math.abs((await sheetH())-hm)<6,'выбор шара не меняет высоту шторки');
+  await p.keyboard.press('Escape');await p.keyboard.press('Escape');await p.waitForTimeout(300);
+  r=await handleAt();await p.mouse.move(r.x,r.y);await p.mouse.down();await p.mouse.move(r.x,r.y+150,{steps:10});await p.mouse.up();await sheetWait(360,200)}
  let s=await scene(p);const f=s[0],top=f.balloons[0];
  let q=await pt(p,{balloonId:top.id});await p.mouse.click(q.x,q.y);await p.waitForTimeout(600);
  ok((await level(p)).endsWith('Верхушка'),'тап по верхнему шару → уровень шара');

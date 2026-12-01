@@ -6,7 +6,7 @@ function hitTest(e){
  if(e.pointerType==='touch'){
   const distanceToRay=p=>{const offset=p.clone().sub(raycaster.ray.origin),t=offset.dot(raycaster.ray.direction);return t>0?raycaster.ray.at(t,new THREE.Vector3()).distanceTo(p):Infinity};
   let best=null,dist=.24;for(const b of balloons){const d=distanceToRay(b.visual.position);if(d<dist){dist=d;best={kind:'balloon',balloon:b}}}if(best)return best;
-  for(const w of weights)if(distanceToRay(w.visual.position)<.19)return {kind:'weight',weight:w};
+  for(const w of weights)if(distanceToRay(w.visual.position)<.08)return {kind:'weight',weight:w};
  }
  return null;
 }
@@ -27,7 +27,7 @@ function setupPointer(){const canvas=el('view');
    if(hit?.kind==='weight')bus.emit('pick',{weightId:hit.weight.id});}
   if(hit&&(LAB||hit.kind==='weight')){
    const b=hit.balloon,w=hit.weight;if(b)selectBalloon(b.id);if(w)selectWeight(w.id);
-   const p=hit.kind==='balloon'?vec(b.body.translation()):vec(w.body.translation());drag={kind:hit.kind,id:b?.id??w?.id??null,pointerId:e.pointerId,goal:p.clone(),from:{x:p.x,z:p.z}};pointerNdc(e);
+   const p=hit.kind==='balloon'?vec(b.body.translation()):vec(w.body.translation());drag={kind:hit.kind,id:b?.id??w?.id??null,pointerId:e.pointerId,goal:p.clone(),from:{x:p.x,z:p.z},sx:e.clientX,sy:e.clientY,live:hit.kind!=='weight'};pointerNdc(e);
    if(hit.kind==='weight')dragPlane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0,1,0),new THREE.Vector3(0,WEIGHT_BODY_Y,0));
    else if(b?.placementMode==='ceiling')dragPlane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0,1,0),p);else{const normal=new THREE.Vector3();camera.getWorldDirection(normal);dragPlane.setFromNormalAndCoplanarPoint(normal,p)}
    const point=new THREE.Vector3();raycaster.ray.intersectPlane(dragPlane,point);dragOffset.copy(p).sub(point);
@@ -38,6 +38,7 @@ function setupPointer(){const canvas=el('view');
   if(touchPoints.has(e.pointerId))touchPoints.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pinch&&touchPoints.size>=2){const pts=[...touchPoints.values()],gap=Math.max(5,Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y));orbit.distance=THREE.MathUtils.clamp(pinch.distance*pinch.gap/gap,2.0,9.5);updateCamera();return}
   if(drag?.kind==='rotate'&&drag.pointerId===e.pointerId){const w=getWeight(focus.weightId),fp=floorPointAt(e.clientX,e.clientY);if(w?.body&&fp){const c=w.body.translation(),phi=Math.atan2(fp.z-c.z,fp.x-c.x);let d=phi-drag.lastPhi;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;drag.lastPhi=phi;if(Math.abs(d)>1e-4&&rotateGroupBy(getFountain(drag.fountainId),-d)){drag.total+=d;if(ringRotate)ringRotate.phi+=d}}return}
+  if(drag?.kind==='weight'&&drag.pointerId===e.pointerId&&!drag.live){if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<10)return;drag.live=true} // случайное касание грузика не сдвигает композицию
   if(drag?.pointerId===e.pointerId){pointerNdc(e);const point=new THREE.Vector3();if(raycaster.ray.intersectPlane(dragPlane,point)){point.add(dragOffset);if(drag.kind==='weight'){point.y=WEIGHT_BODY_Y;point.x=THREE.MathUtils.clamp(point.x,-2.3,2.3);point.z=THREE.MathUtils.clamp(point.z,-2.3,2.3)}else if(balloons.find(b=>b.id===drag.id)?.placementMode==='ceiling'){point.x=THREE.MathUtils.clamp(point.x,-2.3,2.3);point.z=THREE.MathUtils.clamp(point.z,-2.3,2.3);point.y=drag.goal.y}else clampTarget(point);drag.goal=point}}
   else if(orbitDrag?.id===e.pointerId){orbit.yaw=orbitDrag.yaw-(e.clientX-orbitDrag.x)*.007;orbit.pitch=THREE.MathUtils.clamp(orbitDrag.pitch+(e.clientY-orbitDrag.y)*.005,-.36,1.22);updateCamera()}
  });

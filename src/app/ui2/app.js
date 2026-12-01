@@ -58,7 +58,7 @@ const UI2=(()=>{if(LAB)return null;
  function layout(){
   const collapsed=!PHONE()&&state.desktopHidden;document.body.classList.toggle('cs-panel-hidden',collapsed);
   if(PHONE()){const h=dragH??snapHeight(state.snap);sheet.style.height=h+'px';sheet.dataset.snap=dragH!=null?'drag':state.snap;sheet.classList.toggle('dragging',dragH!=null);
-   applyInset({bottom:Math.min(h,snapHeight('mid')),right:0});hintEl.style.bottom=(h+12)+'px';toastEl.style.bottom=(h+12)+'px'}
+   applyInset({bottom:snapHeight('low'),right:0}); // постоянный сдвиг: шторка накрывает сцену, но кадр не скачетhintEl.style.bottom=(h+12)+'px';toastEl.style.bottom=(h+12)+'px'}
   else{sheet.style.height='';sheet.dataset.snap='side';applyInset({bottom:0,right:collapsed?0:400});hintEl.style.bottom='';toastEl.style.bottom=''}
  }
  // жест: шапка (ручка + крошки) — всегда; содержимое — только вниз и только если прокручено до верха
@@ -114,8 +114,12 @@ const UI2=(()=>{if(LAB)return null;
  const dots=cols=>`<span class="cs-sw" aria-hidden="true">${cols.slice(0,6).map(c=>`<i style="background:${hex(c)}"></i>`).join('')}</span>`;
 
  // ---------- навигация ----------
- function go(level,ids={}){Object.assign(state,{level,catalog:null,confirm:null},ids);
-  state.snap=level==='catalog'?'full':'low'; // низкая шторка: сцена и грузик видны
+ function go(level,ids={}){const prevLevel=state.level;Object.assign(state,{level,catalog:null,confirm:null},ids);
+  // Высоту шторки выбирает пользователь. Исключения: каталог открывается во весь экран и при закрытии
+  // возвращает прежнюю высоту; из свёрнутой шторка поднимается до низкой, чтобы было видно выбранное. Сама не опускается.
+  if(level==='catalog'&&prevLevel!=='catalog'){state.snapBeforeCatalog=state.snap;state.snap='full'}
+  else if(prevLevel==='catalog'&&level!=='catalog')state.snap=state.snapBeforeCatalog||'low';
+  else if(state.snap==='peek'&&level!=='composition')state.snap='low';
   if(state.desktopHidden&&level!=='composition'){state.desktopHidden=false;syncPanelToggle()}
   syncEngine();render();layout()}
  function syncEngine(){
@@ -133,8 +137,7 @@ const UI2=(()=>{if(LAB)return null;
   if(state.level==='balloon'){const g=group(state.fountainId);return g&&g.kind==='fountain'?go('fountain',{balloonId:null}):go('composition',{fountainId:null,balloonId:null})}
   if(state.level==='weight'){const g=group(state.fountainId);return g&&g.kind==='fountain'?go('fountain'):go('composition',{fountainId:null})}
   if(state.level==='fountain')return go('composition',{fountainId:null});
-  // уже на верхнем уровне: тап по пустой сцене убирает панель (телефон — сворачивает шторку)
-  if(state.level==='composition'){if(PHONE())setSnap('peek');else{state.desktopHidden=true;layout();syncPanelToggle()}}
+  // на верхнем уровне тап по пустой сцене ничего не делает: свернуть шторку — свайпом, скрыть панель — кнопкой
  }
  bus.on('pick',t=>{
   if(!t)return up();
@@ -389,7 +392,7 @@ const color=v==='latex'?api.palette('latex')[0].color:0xffbf40;if(v!=='latex')pr
   L.scrimOff();                                                                  // отъезд: тень уходит, комната высветляется
   await tween(1400,(e,k)=>{api.setOrbit({distance:d2+(P.distance-d2)*e});const b=k<.45?k/.45*5:k<.8?5-(k-.45)/.35*4.5:.5*(1-(k-.8)/.2);view.style.filter=b>.05?`blur(${b.toFixed(2)}px)`:''});
   view.style.filter='';L.remove();document.body.classList.remove('cs-intro');
-  const h=PHONE()?Math.min(snapHeight(state.snap),snapHeight('mid')):0;applyInset(PHONE()?{bottom:h,right:0}:{bottom:0,right:state.desktopHidden?0:400},550);
+  applyInset(PHONE()?{bottom:snapHeight('low'),right:0}:{bottom:0,right:state.desktopHidden?0:400},550);
  }
  bus.on('ready',()=>{go('composition',{fountainId:null,balloonId:null});intro()});
  return {state,render,go};
