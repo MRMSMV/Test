@@ -31,6 +31,7 @@ const UI2=(()=>{if(LAB)return null;
  document.body.classList.add('cs-new');
  const root=document.createElement('div');root.id='cs';
  root.innerHTML=`<div class="cs-top"><a class="cs-icon" href="#" aria-label="Назад в магазин">${ICON.back}</a><span class="cs-title">Конструктор</span></div>
+  <button type="button" class="cs-icon cs-undo" data-act="undo" aria-label="Отменить" title="Нечего отменять" disabled><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4 2.5 7.5 6 11"/><path d="M3 7.5h7.5a4.5 4.5 0 0 1 0 9H8"/></svg></button>
   <div class="cs-hint" aria-live="polite" hidden></div>
   <div class="cs-toast" role="status" hidden></div>
   <section class="cs-sheet" aria-label="Панель конструктора"><div class="cs-handle" role="button" tabindex="0" aria-label="Изменить высоту панели"><span></span></div><div class="cs-body"></div><div class="cs-foot"></div></section>`;
@@ -144,6 +145,22 @@ const UI2=(()=>{if(LAB)return null;
    +`<button type="button" class="cs-cta" data-act="add-digit">Добавить цифру ${state.digit}</button>`;
   return head;
  }
+ // Схема фонтана: верхушка и ярусы кружками. Так выбирается любой шар, даже закрытый другими в 3D.
+ const KIND_MARK={foilStar:'★',foilHeart:'♥'};
+ function schema(g,selectedId){
+  if(g.kind!=='fountain')return '';
+  const tiers=Math.max(0,...g.balloons.map(b=>b.top?0:b.tierIndex)),rows=[g.balloons.filter(b=>b.top)];
+  for(let t=1;t<=tiers;t++)rows.push(g.balloons.filter(b=>!b.top&&b.tierIndex===t));
+  const W=260,R=13,STEP=31,ROW=34,H=rows.length*ROW+6;
+  let out=`<svg class="cs-schema" viewBox="0 0 ${W} ${H}" role="group" aria-label="Схема шаров фонтана">`;
+  rows.forEach((row,ri)=>{const y=ri*ROW+R+5,span=(row.length-1)*STEP;
+   out+=`<text x="2" y="${y+4}" class="cs-schema-lbl">${ri===0?'Верх':'Ярус '+ri}</text>`;
+   row.forEach((b,i)=>{const x=W/2+10-span/2+i*STEP,on=b.id===selectedId,name=(b.top?'Верхушка':'Ярус '+b.tierIndex)+' · '+colorName(b.product.kind,b.color);
+    out+=`<g data-act="open-balloon" data-id="${b.id}" role="button" tabindex="0" aria-label="${esc(name)}" aria-pressed="${on}"><title>${esc(name)}</title><circle cx="${x}" cy="${y}" r="${R}" fill="${hex(b.color)}" stroke="${on?'#fff':'rgba(255,255,255,.3)'}" stroke-width="${on?3:1}"/>`
+     +(b.product.kind==='foilDigit'?`<text x="${x}" y="${y+4.5}" class="cs-schema-mark">${b.product.digit}</text>`:KIND_MARK[b.product.kind]?`<text x="${x}" y="${y+4.5}" class="cs-schema-mark">${KIND_MARK[b.product.kind]}</text>`:'')+'</g>'});
+  });
+  return out+'</svg>';
+ }
  function ribbonSection(g){
   const styles=api.ribbonStyles();
   return sec('Цвет лент',`<div class="cs-dots">${styles.map(s=>`<button type="button" class="cs-dot sm${g.ribbonStyle===s.key?' on':''}" data-act="ribbon" data-v="${s.key}" aria-label="${esc(s.label)}" style="background:${hex(s.color)}"></button>`).join('')}</div>`);
@@ -162,6 +179,7 @@ const UI2=(()=>{if(LAB)return null;
   const cards=PALETTES.map(([n,idx],i)=>`<button type="button" class="cs-pal" data-act="palette" data-v="${i}"><span aria-hidden="true">${idx.slice(0,3).map(k=>`<i style="background:${hex(pal[k].color)}"></i>`).join('')}</span>${n}</button>`).join('');
   return `<div class="cs-head">${crumbs([['Композиция','to-composition'],[groupTitle(g)]])}</div>
    <div class="cs-title2"><b>${esc(groupTitle(g))}</b><small>${esc(groupSub(g))}</small></div>
+   ${sec('Шары · нажмите, чтобы выбрать',schema(g,null))}
    ${sec('Палитра студии',`<div class="cs-pals">${cards}</div>`)}
    <p class="cs-note">Свои цвета — нажмите на шар в сцене. После смены цвета можно применить его ко всему ярусу или фонтану.</p>
    ${heightSection(g,'Нижняя лента')}
@@ -184,6 +202,7 @@ const UI2=(()=>{if(LAB)return null;
    ${g.busy?'<div class="cs-row"><span class="cs-note">Рассчитываю посадку шаров…</span><button type="button" class="cs-opt" data-act="cancel-layout" data-keep="1">Отменить расчёт</button></div>':''}
    ${sec(`Цвет · <em>${esc(colorName(p.kind,b.color))}</em>`,colors)}
    ${typeRow}${digitRow}${sizeRow}
+   ${loose?'':sec('Другой шар фонтана',schema(g,b.id))}
    ${loose?heightSection(g,g.kind==='ceiling'?'Длина ленты':'Лента до грузика')+ribbonSection(g)+`<div class="cs-row">${deleteButton(g)}</div>`:''}`;
  }
  function renderWeight(){
@@ -201,10 +220,21 @@ const UI2=(()=>{if(LAB)return null;
   return {kind,sizeCm:pick(kind==='foilStar'?42:37)};
  }
 
+ // ---------- отмена ----------
+ const history=[];let undoing=false;
+ function remember(label,undo){if(undoing)return;history.push({label,undo});if(history.length>30)history.shift();syncUndo()}
+ function syncUndo(){const b=root.querySelector('.cs-undo');b.disabled=!history.length||state.busy;b.title=history.length?'Отменить: '+history.at(-1).label:'Нечего отменять'}
+ async function undo(){const h=history.pop();syncUndo();if(!h)return;undoing=true;try{await run(h.undo)}finally{undoing=false;syncUndo()}toast('Отменено: '+h.label)}
+ const snapBalloons=ids=>ids.map(id=>{const f=findBalloon(id);return f&&{id,product:{...f.b.product},color:f.b.color}}).filter(Boolean);
+ const restoreBalloons=snap=>async()=>{for(const x of snap)await api.replaceProduct(x.id,x.product,x.color)};
+ bus.on('weightMoved',({weightId,from})=>remember('перемещение',()=>api.moveWeight(weightId,from.x,from.z)));
+ addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!e.target.closest?.('input,textarea')){e.preventDefault();undo()}});
+ root.addEventListener('keydown',e=>{const t=e.target.closest?.('g[data-act]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+
  // ---------- действия ----------
- async function run(fn){if(state.busy)return;state.busy=true;render();try{return await fn()}catch(e){toast(String(e?.message||e))}finally{state.busy=false;render()}}
+ async function run(fn){if(state.busy)return;state.busy=true;render();syncUndo();try{return await fn()}catch(e){toast(String(e?.message||e))}finally{state.busy=false;render();syncUndo()}}
  async function recolor(ids,color,offer){
-  const done=await run(()=>api.recolor(ids,color));
+  const before=snapBalloons(ids),done=await run(()=>api.recolor(ids,color));if(done)remember('цвет',restoreBalloons(before));
   if(offer&&done){const {g,b}=offer;const tier=g.balloons.filter(x=>x.tierKey===b.tierKey&&x.id!==b.id&&x.product.kind===b.product.kind).map(x=>x.id),all=g.balloons.filter(x=>x.id!==b.id&&x.product.kind==='latex'&&b.product.kind==='latex').map(x=>x.id);
    const acts=[];if(tier.length)acts.push(['Весь ярус',()=>recolor(tier,color)]);if(all.length)acts.push(['Весь фонтан',()=>recolor(all,color)]);
    if(acts.length)toast('Цвет изменён. Так же:',acts)}
@@ -212,10 +242,10 @@ const UI2=(()=>{if(LAB)return null;
  async function applyPalette(i){
   const g=group(state.fountainId);if(!g)return;const pal=api.palette('latex'),idx=PALETTES[i][1],by=new Map();
   g.balloons.forEach((b,k)=>{if(b.product.kind!=='latex')return;const c=pal[idx[k%idx.length]].color;if(!by.has(c))by.set(c,[]);by.get(c).push(b.id)});
-  await run(async()=>{for(const [c,ids] of by)await api.recolor(ids,c)});
+  const before=snapBalloons([...by.values()].flat());await run(async()=>{for(const [c,ids] of by)await api.recolor(ids,c)});remember('палитра',restoreBalloons(before));
   toast('Палитра «'+PALETTES[i][0]+'» применена.');
  }
- async function addAndSelect(fn,level){const g=await run(fn);if(!g)return;const v=group(g.id);if(!v)return;
+ async function addAndSelect(fn,level){const g=await run(fn);if(!g)return;const v=group(g.id);if(!v)return;remember('добавление',()=>api.removeFountain(v.id));
   if(level==='balloon')go('balloon',{fountainId:v.id,balloonId:v.balloons[0].id});else go('fountain',{fountainId:v.id,balloonId:null});
   hint(v.kind==='ceiling'?'Шар поднимется к потолку':'Тяните грузик, чтобы передвинуть')}
  root.addEventListener('click',e=>{
@@ -233,26 +263,27 @@ const UI2=(()=>{if(LAB)return null;
   if(a==='add-fountain')return addAndSelect(()=>api.addFountain(state.fountainType,{baseSize:state.fountainBase}),'fountain');
   if(a==='add-figure')return addAndSelect(()=>api.addLoose('single',{kind:state.figure,sizeCm:state.figure==='foilStar'?42:37,foilFinish:'chrome'},0xffbf40),'balloon');
   if(a==='add-digit')return addAndSelect(()=>api.addLoose('single',{kind:'foilDigit',sizeCm:102,digit:state.digit,foilFinish:'chrome'},0xffbf40),'balloon');
-  if(a==='add-ceiling'){const color=Number(t.dataset.color);return run(async()=>{let n=0;for(let i=0;i<state.ceilingCount;i++){await api.addLoose('ceiling',{kind:'latex',sizeCm:30,finish:'fashion'},color);n++}return n}).then(n=>{if(n){go('composition',{fountainId:null,balloonId:null});hint('Добавлено под потолок: '+n)}})}
+  if(a==='add-ceiling'){const color=Number(t.dataset.color);return run(async()=>{let n=0;const ids=[];for(let i=0;i<state.ceilingCount;i++){const f=await api.addLoose('ceiling',{kind:'latex',sizeCm:30,finish:'fashion'},color);if(f)ids.push(f.id);n++}if(ids.length)remember('под потолок',()=>ids.forEach(id=>api.removeFountain(id)));return n}).then(n=>{if(n){go('composition',{fountainId:null,balloonId:null});hint('Добавлено под потолок: '+n)}})}
   const f=state.balloonId!=null?findBalloon(state.balloonId):null;
   if(a==='color'&&f){const g=f.g;return recolor([f.b.id],Number(v),g.kind==='fountain'?f:null)}
-  if(a==='size'&&f){const t0=performance.now();return run(()=>api.replaceProduct(f.b.id,{...f.b.product,sizeCm:Number(v)},f.b.color)).then(ok=>refused(ok,'Этот размер здесь недоступен.',t0))}
+  if(a==='size'&&f){const t0=performance.now(),before=snapBalloons([f.b.id]);return run(()=>api.replaceProduct(f.b.id,{...f.b.product,sizeCm:Number(v)},f.b.color)).then(ok=>{refused(ok,'Этот размер здесь недоступен.',t0);if(ok)remember('размер',restoreBalloons(before))})}
   if(a==='kind'&&f){const prod=defaultProduct(v,f.b.id);if(!prod)return;const color=v==='latex'?api.palette('latex')[0].color:0xffbf40;if(v!=='latex')prod.foilFinish='chrome';
-   const t0=performance.now();return run(()=>api.replaceProduct(f.b.id,prod,f.b.product.kind===v?f.b.color:color)).then(ok=>refused(ok,'Здесь такой вид недоступен.',t0))}
-  if(a==='digit'&&f)return run(()=>api.replaceProduct(f.b.id,{...f.b.product,digit:Number(v)},f.b.color));
+   const t0=performance.now(),before=snapBalloons([f.b.id]);return run(()=>api.replaceProduct(f.b.id,prod,f.b.product.kind===v?f.b.color:color)).then(ok=>{refused(ok,'Здесь такой вид недоступен.',t0);if(ok)remember('вид шара',restoreBalloons(before))})}
+  if(a==='digit'&&f){const before=snapBalloons([f.b.id]);return run(()=>api.replaceProduct(f.b.id,{...f.b.product,digit:Number(v)},f.b.color)).then(ok=>{if(ok)remember('цифра',restoreBalloons(before))})}
   if(a==='cancel-layout'){api.cancelLayout(state.fountainId);return}
   if(a==='palette')return applyPalette(Number(v));
-  if(a==='ribbon')return run(()=>api.setRibbonStyle(state.fountainId,v));
+  if(a==='ribbon'){const id=state.fountainId,prev=group(id)?.ribbonStyle;return run(()=>api.setRibbonStyle(id,v)).then(()=>{if(prev&&prev!==v)remember('цвет лент',()=>api.setRibbonStyle(id,prev))})}
   if(a==='reset'){api.resetFountain(state.fountainId);return}
   if(a==='confirm-delete'){state.confirm=state.fountainId;return render()}
   if(a==='confirm-cancel'){state.confirm=null;return render()}
-  if(a==='delete'){const id=state.fountainId;api.removeFountain(id);toast('Удалено.');return go('composition',{fountainId:null,balloonId:null})}
+  if(a==='delete'){const id=state.fountainId,snap=api.snapshot();api.removeFountain(id);remember('удаление',()=>api.restoreSnapshot(snap));toast('Удалено.',[['Отменить',undo]]);return go('composition',{fountainId:null,balloonId:null})}
+  if(a==='undo')return undo();
  });
  // добавление шара на грузике — из плитки сразу, без подшага
  root.addEventListener('click',e=>{const t=e.target.closest('[data-act="cat"][data-k="single"]');if(!t)return;e.stopImmediatePropagation();
   addAndSelect(()=>api.addLoose('single',{kind:'latex',sizeCm:30,finish:'fashion'},api.palette('latex')[0].color),'balloon')},true);
  root.addEventListener('input',e=>{const t=e.target.closest('[data-act="height"]');if(t){const o=body.querySelector('[data-out="h"]');if(o)o.textContent=t.value+' см'}});
- root.addEventListener('change',e=>{const t=e.target.closest('[data-act="height"]');if(t)api.setHeight(state.fountainId,Number(t.value)/100)});
+ root.addEventListener('change',e=>{const t=e.target.closest('[data-act="height"]');if(!t)return;const id=state.fountainId,prev=group(id)?.height;api.setHeight(id,Number(t.value)/100);if(prev!=null)remember('длина ленты',()=>api.setHeight(id,prev))});
 
  // ---------- компьютер: выноска при наведении (вариант 4) ----------
  const view=document.getElementById('view');

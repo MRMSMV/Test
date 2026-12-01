@@ -61,6 +61,10 @@ const api=Object.freeze({
  setRibbonStyle:(fountainId,key)=>setCompositionRibbonStyle(getFountain(fountainId),key),
  setHeight:(fountainId,meters)=>{selectedFountainId=fountainId;changeFountainHeight(meters)},
  moveWeight:(weightId,x,z)=>{const w=getWeight(weightId);if(w)queueWeightMove(w,{x,z})},
+ // снимок сцены — для отмены удаления (полная пересборка, поэтому только для редких действий)
+ snapshot:()=>snapshotScene(),
+ restoreSnapshot:snap=>restoreDraft(snap),
+ weightPosition:id=>{const w=getWeight(id),p=w?.body?.translation();return p?{x:p.x,z:p.z}:null},
  // черновик
  saveDraft:()=>saveDraftNow(true),
  restoreDraft:()=>restoreDraft(),

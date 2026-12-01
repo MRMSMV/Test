@@ -94,12 +94,20 @@ body.cs-new .topbar,body.cs-new .panel,body.cs-new .panel-toggle,body.cs-new .pa
 .cs-hover-card{position:absolute;left:0;top:0;width:190px;box-sizing:border-box;padding:10px 12px;border-radius:10px;background:rgba(18,17,20,.92);border:1px solid rgba(255,255,255,.14);display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--cs-muted)}
 .cs-hover-card b{font-size:13px;font-weight:600;color:var(--cs-text)}
 .cs-hover-card em{font-style:normal;font-size:11.5px;color:rgba(243,239,236,.45);margin-top:3px}
+.cs-undo{position:fixed;right:16px;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:5;cursor:pointer}
+.cs-undo:disabled{opacity:.35;cursor:default}
+.cs-schema{width:100%;max-width:320px;height:auto;align-self:center;overflow:visible}
+.cs-schema g{cursor:pointer;outline:none}
+.cs-schema g:focus-visible circle{stroke:var(--cs-accent);stroke-width:3}
+.cs-schema-lbl{font:600 10px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;fill:rgba(243,239,236,.45)}
+.cs-schema-mark{font:700 12px Inter,sans-serif;text-anchor:middle;fill:#2a1a1c;pointer-events:none}
 @media (min-width:900px){
  .cs-sheet{left:auto;top:0;width:400px;height:auto!important;border-radius:0;border-top:0;border-left:1px solid var(--cs-line);background:#141316;box-shadow:none;transition:none}
  .cs-handle{display:none}
  .cs-body{padding:22px 24px 16px;gap:20px}
  .cs-foot{padding:14px 24px 18px}
  .cs-top{left:28px;top:22px}
+ .cs-undo{right:424px;top:22px}
  .cs-toast{left:auto;right:424px;width:min(460px,calc(100vw - 460px));bottom:24px}
  .cs-hint{left:calc((100vw - 400px)/2);bottom:28px}
 }

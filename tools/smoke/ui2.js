@@ -41,6 +41,16 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
  ok((await level(p))==='Композиция › Фонтан №'+f.id,'тап в пустоту → уровень фонтана');
  await p.click('.cs-pal:has-text("Небо")');await p.waitForTimeout(5000);
  s=await scene(p);ok(new Set(s[0].balloons.map(b=>b.color)).size>1,'палитра «Небо» применена');
+ // схема: выбрать шар второго яруса (в 3D он может быть закрыт)
+ await p.click('.cs-schema g[aria-label^="Ярус 2"] >> nth=0');await p.waitForTimeout(500);
+ ok((await level(p)).endsWith('Ярус 2'),'схема: выбран шар второго яруса');
+ const sel=await p.evaluate(()=>window.__candyApi.selection().balloonId),c0=(await scene(p))[0].balloons.find(b=>b.id===sel).color;
+ await p.click('.cs-dot[aria-label="Розовый"]');await p.waitForTimeout(1200);
+ ok((await scene(p))[0].balloons.find(b=>b.id===sel).color!==c0,'цвет сменился');
+ await p.click('.cs-undo');await p.waitForFunction(([id,c])=>window.__candyApi.scene()[0].balloons.find(b=>b.id===id).color===c,[sel,c0],{timeout:30000});
+ ok(true,'отмена вернула цвет');
+ await p.screenshot({path:shots+'/phone-4b-schema.png',timeout:120000});
+ await p.keyboard.press('Escape');await p.waitForTimeout(400);
  await p.screenshot({path:shots+'/phone-4-fountain.png',timeout:120000});
  // верхушка → цифра 7
   s=await scene(p);q=await pt(p,{balloonId:s[0].balloons[0].id});await p.mouse.click(q.x,q.y-18);await p.waitForTimeout(500);
@@ -58,6 +68,8 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
  const w1=await p.evaluate(()=>window.__candyMultiDiagnostics().fountains[0].weight);
  ok(Math.hypot(w1.x-w0.x,w1.z-w0.z)>.1,'драг за грузик передвинул фонтан');
  ok((await level(p)).endsWith('Грузик'),'выбран грузик');
+ await p.click('.cs-undo');await p.waitForTimeout(3000);
+ const w2=await p.evaluate(()=>window.__candyMultiDiagnostics().fountains[0].weight);ok(Math.hypot(w2.x-w0.x,w2.z-w0.z)<.05,'отмена вернула грузик на место');
  await p.screenshot({path:shots+'/phone-5-weight.png',timeout:120000});
  // каталог: звезда на грузике
  await p.keyboard.press('Escape');await p.keyboard.press('Escape');await p.waitForTimeout(300);
@@ -66,6 +78,11 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
  s=await scene(p);ok(s.some(g=>g.kind==='single'&&g.balloons[0].product.kind==='foilStar'),'добавлена звезда на грузике');
  ok((await level(p)).endsWith('Шар на грузике'),'новый объект сразу выбран');
  await p.screenshot({path:shots+'/phone-7-new-star.png',timeout:120000});
+ // удаление и отмена удаления
+ await p.click('.cs-crumbs button:has-text("Композиция")');await p.click('.cs-line >> nth=0');await p.waitForTimeout(400);
+ const n0=(await scene(p)).length;await p.click('[data-act="confirm-delete"]');await p.click('[data-act="delete"]');await p.waitForTimeout(800);
+ ok((await scene(p)).length===n0-1,'фонтан удалён');
+ await p.click('.cs-undo');await p.waitForFunction(n=>window.__candyApi.scene().length===n,n0,{timeout:90000});ok(true,'отмена удаления вернула фонтан');
  ok(!p.errors.length,'ошибок JS на телефоне нет '+JSON.stringify(p.errors));
  // ---------- компьютер ----------
  const d=await open(browser,{width:1440,height:900},1);
