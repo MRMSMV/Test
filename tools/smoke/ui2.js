@@ -27,12 +27,13 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
  await p.screenshot({path:shots+'/phone-1-composition.png',timeout:120000});
  // шторка: тап по пустой сцене на верхнем уровне сворачивает, касание шторки разворачивает, свайп за шапку вниз сворачивает
  const sheetH=()=>p.evaluate(()=>document.querySelector('.cs-sheet').getBoundingClientRect().height);
- await p.mouse.click(30,140);await p.waitForTimeout(600);ok((await sheetH())<100,'тап по пустой сцене свернул шторку');
+ const sheetWait=(lt,gt)=>p.waitForFunction(([lt,gt])=>{const h=document.querySelector('.cs-sheet').getBoundingClientRect().height;return (lt==null||h<lt)&&(gt==null||h>gt)},[lt,gt],{timeout:15000}).then(()=>true,()=>false);
+ await p.mouse.click(30,140);ok(await sheetWait(100,null),'тап по пустой сцене свернул шторку');
  await p.screenshot({path:shots+'/phone-1b-peek.png',timeout:120000});
- await p.mouse.click(195,844-30);await p.waitForTimeout(600);ok((await sheetH())>200,'касание свёрнутой шторки развернуло её');
+ await p.mouse.click(195,844-30);ok(await sheetWait(null,200),'касание свёрнутой шторки развернуло её');
  {const r=await p.evaluate(()=>{const b=document.querySelector('.cs-handle').getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2}});
-  await p.mouse.move(r.x,r.y);await p.mouse.down();await p.mouse.move(r.x,r.y+220,{steps:12});await p.mouse.up();await p.waitForTimeout(600);
-  ok((await sheetH())<100,'свайп за шапку вниз свернул шторку');await p.mouse.click(195,844-30);await p.waitForTimeout(500)}
+  await p.mouse.move(r.x,r.y);await p.mouse.down();await p.mouse.move(r.x,r.y+220,{steps:12});await p.mouse.up();
+  ok(await sheetWait(100,null),'свайп за шапку вниз свернул шторку');await p.mouse.click(195,844-30);await sheetWait(null,200)}
  let s=await scene(p);const f=s[0],top=f.balloons[0];
  let q=await pt(p,{balloonId:top.id});await p.mouse.click(q.x,q.y);await p.waitForTimeout(600);
  ok((await level(p)).endsWith('Верхушка'),'тап по верхнему шару → уровень шара');
