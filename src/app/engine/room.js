@@ -1,5 +1,5 @@
 
-const ROOM_WALL_PANORAMA='data:image/webp;base64,@@ASSET_B64 room-walls.webp@@';
+const ROOM_WALL_PANORAMA='@@ASSET_URL room-walls.webp@@'; /* v65.1: отдельный файл с хэшем — кэшируется между версиями */
 let roomWallMeshes=[],roomWallTextures=[];
 function addRoomWallSurfaces(){
  const placements=[{side:'left',position:[-ROOM_HALF+.001,ROOM_HEIGHT/2,0],angle:Math.PI/2},{side:'center',position:[0,ROOM_HEIGHT/2,-ROOM_HALF+.001],angle:0},{side:'right',position:[ROOM_HALF-.001,ROOM_HEIGHT/2,0],angle:-Math.PI/2}];
@@ -12,7 +12,7 @@ async function setupRoomWallTextures(){
  for(let i=0;i<3;i++){const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d');ctx.drawImage(image,i*2000,0,2000,1200,0,0,width,height);const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());roomWallTextures.push(map);const material=roomWallMeshes[i].material;material.color.setHex(0xffffff);material.map=map;material.needsUpdate=true}
 }
 
-const ROOM_FLOOR_IMAGE='data:image/webp;base64,@@ASSET_B64 room-floor.webp@@';
+const ROOM_FLOOR_IMAGE='@@ASSET_URL room-floor.webp@@';
 let roomFloorMesh=null,roomFloorTexture=null;
 async function setupRoomFloorTexture(){
  const image=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Не удалось загрузить оформление пола'));img.src=ROOM_FLOOR_IMAGE});
