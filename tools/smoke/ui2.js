@@ -41,6 +41,7 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
  const sheetUp=()=>p.evaluate(()=>{const s=document.querySelector('.cs-sheet'),r=s.getBoundingClientRect();return !s.classList.contains('is-cap')&&r.top<innerHeight-100});
  const capWait=on=>p.waitForFunction(on=>document.body.classList.contains('cs-capsule-on')===on,on,{timeout:15000}).then(()=>true,()=>false);
  ok(await capOn()&&!(await sheetUp()),'по умолчанию шторка свёрнута в капсулу');
+ ok(await p.evaluate(()=>!!document.querySelector('.cs-body [data-act="ar"]')&&typeof window.__candyApi.exportAR==='function'),'в композиции есть «Посмотреть у себя в комнате» (AR)');
  await p.waitForTimeout(800);ok(await p.evaluate(()=>{const s=document.querySelector('.cs-sheet'),c=document.querySelector('.cs-capsule').getBoundingClientRect(),cs=getComputedStyle(s),t=document.querySelector('.cs-shell .s-top').getBoundingClientRect(),b=document.querySelector('.cs-shell .s-bot').getBoundingClientRect();
   return Math.abs(t.top-c.top)<2&&Math.abs(b.bottom-c.bottom)<2&&Math.abs(t.left-c.left)<2&&cs.opacity==='0'&&cs.pointerEvents==='none'}),'подложка свёрнута ровно по капсуле, шторка скрыта и не ловит касания');
  ok((await p.textContent('.cs-captitle')).startsWith('Композиция'),'капсула показывает композицию');

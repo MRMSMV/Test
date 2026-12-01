@@ -81,6 +81,8 @@ const api=Object.freeze({
  balloons:()=>balloons,
  diagnostics:()=>window.__candyMultiDiagnostics(),
  // Стенд физики: опыты в том же мире и эталон «как в жизни». Меняет сцену — только для проверки.
- bench:(names,opts)=>runPhysicsBench(names,opts),benchExperiments:()=>Object.keys(BENCH_EXPERIMENTS),
+ bench:(names,opts)=>runPhysicsBench(names,opts),
+ // AR-пробник: USDZ текущей композиции (масштаб 1:1) для Quick Look на iPhone
+ exportAR:()=>exportARBlob(),benchExperiments:()=>Object.keys(BENCH_EXPERIMENTS),
 });
 window.__candyApi=api; // для автотестов, как __candyMultiDiagnostics

@@ -1,0 +1,54 @@
+// AR-пробник (v65.5): снимок композиции в USDZ для просмотра в комнате на iPhone (Quick Look), масштаб 1:1 закреплён.
+// Берём то, что сейчас стоит в сцене (шары, грузики, ленты), в текущей позе — без комнаты, подсветки и выделения.
+// Экспорт — штатный USDZExporter из Three.js 0.164.1; он импортирует 'three' по имени, поэтому подключаем его
+// через подмену адресов на ту же копию Three.js, что у конструктора (иначе была бы вторая библиотека).
+let usdzExporterModule=null;
+async function loadUSDZExporter(){
+ if(usdzExporterModule)return usdzExporterModule;
+ const threeUrl=THREE_SOURCES[0][1],base=threeUrl.replace(/build\/three\.module\.js$/,'examples/jsm/');
+ const get=async p=>{const r=await fetch(base+p);if(!r.ok)throw Error('Не удалось загрузить модуль AR ('+p+')');return r.text()};
+ const fix=s=>s.replace(/from\s+'three'/g,`from '${threeUrl}'`);
+ const asUrl=s=>URL.createObjectURL(new Blob([s],{type:'text/javascript'}));
+ const textureUtils=asUrl(fix(await get('utils/TextureUtils.js')));
+ const src=fix(await get('exporters/USDZExporter.js')).replace(`'../libs/fflate.module.js'`,`'${base}libs/fflate.module.js'`).replace(`'./../utils/TextureUtils.js'`,`'${textureUtils}'`);
+ usdzExporterModule=await import(asUrl(src));return usdzExporterModule;
+}
+// USDZ не знает двусторонних материалов: замкнутую поверхность, смотрящую наружу, оставляем; смотрящую внутрь — переворачиваем;
+// открытую (ленты, швы, клапаны) — дублируем обратной стороной. Работаем на копиях, сцену не трогаем.
+function arOneSided(g,cache){
+ if(cache.has(g.uuid))return cache.get(g.uuid);
+ let geo=g.index?g:g.clone().setIndex([...Array(g.attributes.position.count).keys()]);if(!geo.attributes.normal){geo=geo.clone();geo.computeVertexNormals()}
+ const pos=geo.attributes.position,nor=geo.attributes.normal,n=pos.count;if(!geo.boundingBox)geo.computeBoundingBox();const c=geo.boundingBox.getCenter(new THREE.Vector3());
+ let out=0,cnt=0;const step=Math.max(1,Math.floor(n/2000));for(let i=0;i<n;i+=step){const d=(pos.getX(i)-c.x)*nor.getX(i)+(pos.getY(i)-c.y)*nor.getY(i)+(pos.getZ(i)-c.z)*nor.getZ(i);out+=Math.sign(d);cnt++}
+ const score=out/Math.max(1,cnt),idx=Array.from(geo.index.array),flip=a=>{const r=[];for(let i=0;i<a.length;i+=3)r.push(a[i],a[i+2],a[i+1]);return r};
+ let res;
+ if(score>.85)res=geo;
+ else{const flipped=score<-.85,res2=new THREE.BufferGeometry();
+  for(const name of ['position','normal','uv']){const at=geo.attributes[name];if(!at)continue;const src=Array.from(at.array),k=at.itemSize;
+   const arr=name==='normal'?(flipped?src.map(v=>-v):src.concat(src.map(v=>-v))):(flipped?src:src.concat(src));res2.setAttribute(name,new THREE.Float32BufferAttribute(arr,k))}
+  res2.setIndex(flipped?flip(idx):idx.concat(flip(idx).map(v=>v+n)));res=res2}
+ cache.set(g.uuid,res);return res;
+}
+// Сцена для AR: копии видимых объектов, центр композиции — в начале координат на полу (там Quick Look её и поставит).
+function arSnapshot(){
+ const root=new THREE.Group(),objects=[],geoCache=new Map(),matCache=new Map();
+ for(const w of weights)if(w.visual)objects.push(w.visual);
+ for(const b of balloons){if(b.visual)objects.push(b.visual);if(b.ribbon?.mesh)objects.push(b.ribbon.mesh)}
+ for(const s of segments)if(s.ribbon?.mesh)objects.push(s.ribbon.mesh);
+ if(!objects.length)throw Error('Сцена пустая — добавьте композицию');
+ const box=new THREE.Box3();for(const o of objects){o.updateMatrixWorld(true);box.expandByObject(o)}
+ const cx=(box.min.x+box.max.x)/2,cz=(box.min.z+box.max.z)/2;
+ for(const o of objects){const c=o.clone(true);
+  // без служебного: контур выделения, тень-подложка грузика, всё не PBR (подсветка, линии)
+  const drop=[];c.traverse(x=>{if(x.userData?.focusHull||x.userData?.contactShadow||(x.isMesh&&!(x.material?.isMeshStandardMaterial)))drop.push(x)});drop.forEach(x=>x.parent?.remove(x));
+  c.traverse(x=>{if(!x.isMesh||x.material?.side!==THREE.DoubleSide)return;x.geometry=arOneSided(x.geometry,geoCache);
+   if(!matCache.has(x.material.uuid)){const m=x.material.clone();m.side=THREE.FrontSide;matCache.set(x.material.uuid,m)}x.material=matCache.get(x.material.uuid)});
+  c.matrixAutoUpdate=false;c.matrix.copy(o.matrixWorld);root.add(c)}
+ root.position.set(-cx,0,-cz);root.updateMatrixWorld(true);
+ return {root,size:{x:box.max.x-box.min.x,y:box.max.y,z:box.max.z-box.min.z}};
+}
+async function exportARBlob(){
+ const {USDZExporter}=await loadUSDZExporter(),{root,size}=arSnapshot();
+ const data=await new USDZExporter().parseAsync(root,{quickLookCompatible:true,maxTextureSize:1024,ar:{anchoring:{type:'plane'},planeAnchoring:{alignment:'horizontal'}}});
+ return {blob:new Blob([data],{type:'model/vnd.usdz+zip'}),bytes:data.byteLength,size};
+}
