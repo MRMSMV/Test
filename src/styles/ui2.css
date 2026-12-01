@@ -29,9 +29,11 @@ body.cs-new .topbar,body.cs-new .panel,body.cs-new .panel-toggle,body.cs-new .pa
 .cs-sheet.is-cap{opacity:0;pointer-events:none;transition:height .27s cubic-bezier(.32,.72,0,1),opacity .05s ease}
 .cs-shell{position:fixed;left:0;right:0;bottom:0;height:0;z-index:5;pointer-events:none;transform-origin:50% 100%;transform:translateY(calc(-1px * var(--sb,14))) scaleX(var(--sx,1));transition:transform .3s cubic-bezier(.32,.72,0,1)}
 .cs-shell i{position:absolute;left:0;right:0;background:#161518;transition:transform .3s cubic-bezier(.32,.72,0,1)}
-.cs-shell .s-bot{bottom:0;height:20px;border-radius:0 0 20px 20px}
-.cs-shell .s-mid{bottom:19.5px;height:100px;transform-origin:50% 100%;transform:scaleY(calc((var(--sh,90) - 39) / 100))}
-.cs-shell .s-top{bottom:0;height:20px;border-radius:20px 20px 0 0;transform:translateY(calc(-1px * (var(--sh,90) - 20)));box-shadow:0 -8px 24px rgba(0,0,0,.28)}
+.cs-shell .s-bot{bottom:0;height:40px;border-radius:0 0 20px 20px}
+/* v65.2: верх и низ по 40 px (скругление 20 + прямой участок), середина заходит под них на 4 px — без щели на стыке
+   (Safari сглаживает край масштабированного куска, и в долю пикселя просвечивала сцена) */
+.cs-shell .s-mid{bottom:36px;height:100px;transform-origin:50% 100%;transform:scaleY(calc((var(--sh,90) - 72) / 100))}
+.cs-shell .s-top{bottom:0;height:40px;border-radius:20px 20px 0 0;transform:translateY(calc(-1px * (var(--sh,90) - 40)));box-shadow:0 -8px 24px rgba(0,0,0,.28)}
 body.cs-sheet-drag .cs-shell,body.cs-sheet-drag .cs-shell i{transition:none}
 body.cs-intro #cs .cs-shell{display:none}
 .cs-handle{display:flex;justify-content:center;padding:10px 0 8px;touch-action:none;cursor:grab;flex:none}
@@ -43,6 +45,7 @@ body.cs-intro #cs .cs-shell{display:none}
 .cs-mini{width:34px;height:34px}
 .cs-panel-toggle{display:none}
 .cs-handle span{width:36px;height:4px;border-radius:4px;background:rgba(255,255,255,.24)}
+.cs-body>*{flex-shrink:0} /* v65.2: шторка обрезает по своей высоте — элементы не сжимаются, список прокручивается */
 .cs-body{flex:1;min-height:0;overflow:auto;padding:0 16px 12px;display:flex;flex-direction:column;gap:16px;overscroll-behavior:contain}
 .cs-foot{flex:none;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 12px);border-top:1px solid var(--cs-line);font-size:12.5px;color:var(--cs-muted)}
 .cs-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:28px}

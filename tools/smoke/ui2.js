@@ -53,6 +53,9 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
   await p.screenshot({path:shots+'/phone-1c-capsule-balloon.png',timeout:120000});
   await p.keyboard.press('Escape');await p.keyboard.press('Escape');await p.waitForTimeout(300)}
  await p.click('.cs-capx');ok(await capWait(false)&&await sheetWait(null,200),'капсула разворачивается в шторку');
+ await p.waitForFunction(()=>!document.querySelector('.cs-sheet').classList.contains('is-cap'),null,{timeout:15000});await p.waitForTimeout(1200);ok(await p.evaluate(()=>{const q=s=>document.querySelector('.cs-shell '+s).getBoundingClientRect(),b=q('.s-bot'),m=q('.s-mid'),t=q('.s-top'),sh=document.querySelector('.cs-sheet').getBoundingClientRect();
+  return b.bottom>innerHeight+10&&m.bottom>b.top+2&&m.top<t.bottom-2&&Math.abs(t.top-sh.top)<2}),'открытая шторка: низ подложки за краем экрана, куски внахлёст, верх по краю шторки');
+ ok(await p.evaluate(()=>[...document.querySelectorAll('.cs-body>*')].every(e=>e.getBoundingClientRect().height>=Math.min(e.scrollHeight,30)-1)),'элементы в шторке не сжаты (кнопки целые)');
  const settled=()=>p.waitForFunction(()=>{const s=document.querySelector('.cs-sheet'),r=s.getBoundingClientRect();return Math.abs(r.bottom-innerHeight)<2&&!s.classList.contains('is-cap')&&getComputedStyle(s).transform==='none'},null,{timeout:15000}).then(()=>p.waitForTimeout(200)); /* v65: ждём, пока шторка доедет (сдвиг закончился) */
  const handleAt=async()=>{await settled();return p.evaluate(()=>{const b=document.querySelector('.cs-handle').getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2}})};
  {let r=await handleAt();await p.mouse.move(r.x,r.y);await p.mouse.down();await p.mouse.move(r.x,r.y+220,{steps:12});await p.mouse.up();

@@ -70,7 +70,7 @@ const UI2=(()=>{if(LAB)return null;
    const h=dragH??(capOn?(lastOpenH||snapHeight('low')):snapHeight(state.snap==='peek'?'low':state.snap));if(!capOn)lastOpenH=h;
    // подложка: свёрнута — по размеру капсулы, открыта — по высоте шторки
    const capBot=parseFloat(getComputedStyle(capsule).bottom)||14,W=innerWidth;document.body.classList.toggle('cs-sheet-drag',dragH!=null);
-   shell.style.setProperty('--sh',capOn?capsule.offsetHeight:h);shell.style.setProperty('--sb',capOn?capBot:0);shell.style.setProperty('--sx',capOn?(W-24)/W:1);
+   shell.style.setProperty('--sh',capOn?capsule.offsetHeight:h+24);shell.style.setProperty('--sb',capOn?capBot:-24); /* открытая шторка: низ подложки на 24 px за краем экрана — без скруглённых нижних углов */shell.style.setProperty('--sx',capOn?(W-24)/W:1);
    const opening=wasCap&&!capOn&&dragH==null;
    if(opening){sheet.classList.add('dragging');sheet.style.height=h+'px';void sheet.offsetHeight;sheet.classList.remove('dragging')} /* раскрытие: высота встаёт сразу, пока содержимое скрыто, — растёт только форма */
    sheet.style.height=h+'px';sheet.dataset.snap=dragH!=null?'drag':state.snap;sheet.classList.toggle('dragging',dragH!=null);
