@@ -113,7 +113,23 @@ body.cs-new .topbar,body.cs-new .panel,body.cs-new .panel-toggle,body.cs-new .pa
 .cs-schema g:focus-visible circle{stroke:var(--cs-accent);stroke-width:3}
 .cs-schema-lbl{font:600 10px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;fill:rgba(243,239,236,.45)}
 .cs-schema-mark{font:700 12px Inter,sans-serif;text-anchor:middle;fill:#2a1a1c;pointer-events:none}
+.cs-capsule{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:6;display:none;flex-direction:column;gap:9px;padding:11px 8px 10px 14px;border-radius:20px;background:rgba(24,23,27,.94);border:1px solid rgba(255,255,255,.1);box-shadow:0 12px 32px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);touch-action:none}
+body.cs-capsule-on .cs-capsule{display:flex;animation:csCapIn .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes csCapIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.cs-capgrab{position:absolute;left:50%;top:5px;width:28px;height:3px;margin-left:-14px;border-radius:3px;background:rgba(255,255,255,.22)}
+.cs-caprow1{display:flex;align-items:center;gap:6px;padding-top:2px}
+.cs-captitle{flex:1;min-width:0;text-align:left;font-weight:600!important;font-size:14px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 0!important}
+.cs-capx{width:36px;height:32px;border-radius:10px!important;display:grid;place-items:center;flex:none;color:rgba(243,239,236,.85)!important}
+.cs-caprow2{display:flex;align-items:center;gap:10px;overflow-x:auto;scrollbar-width:none;padding:3px 2px 3px 3px}
+.cs-caprow2::-webkit-scrollbar{display:none}
+.cs-caprow2 .cs-dot{flex:none}
+.cs-caprow2 .cs-opt{flex:none}
+.cs-caphint{font-size:12px;color:rgba(243,239,236,.5);white-space:nowrap}
+.cs-sheet[data-snap="peek"]{transform:translateY(calc(100% + 40px))}
+body.cs-intro #cs .cs-capsule{display:none}
 @media (min-width:900px){
+ .cs-capsule{left:50%;right:auto;width:540px;margin-left:-270px;bottom:24px}
+ .cs-sheet[data-snap="peek"]{transform:none}
  .cs-sheet{left:auto;top:0;width:400px;height:auto!important;border-radius:0;border-top:0;border-left:1px solid var(--cs-line);background:#141316;box-shadow:none;transition:none}
  .cs-handle{display:none}
  .cs-body{padding:22px 24px 16px;gap:20px}

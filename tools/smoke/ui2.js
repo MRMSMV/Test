@@ -25,15 +25,28 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
  ok(!(await p.evaluate(()=>!!document.querySelector('.panel')?.offsetParent)),'старая панель скрыта');
  ok((await level(p))==='Композиция','старт: уровень «Композиция»');
  await p.screenshot({path:shots+'/phone-1-composition.png',timeout:120000});
- // шторка: тап по пустой сцене на верхнем уровне сворачивает, касание шторки разворачивает, свайп за шапку вниз сворачивает
+ // капсула: по умолчанию шторка свёрнута; выбор её не разворачивает; инструменты прямо в капсуле
  const sheetH=()=>p.evaluate(()=>document.querySelector('.cs-sheet').getBoundingClientRect().height);
  const sheetWait=(lt,gt)=>p.waitForFunction(([lt,gt])=>{const h=document.querySelector('.cs-sheet').getBoundingClientRect().height;return (lt==null||h<lt)&&(gt==null||h>gt)},[lt,gt],{timeout:15000}).then(()=>true,()=>false);
- // шторка: высоту меняет только пользователь
- const h0=await sheetH();await p.mouse.click(30,140);await p.waitForTimeout(900);ok(Math.abs((await sheetH())-h0)<4,'тап по пустой сцене не трогает шторку');
+ const capOn=()=>p.evaluate(()=>document.body.classList.contains('cs-capsule-on')&&!!document.querySelector('.cs-capsule').offsetParent);
+ const sheetUp=()=>p.evaluate(()=>{const r=document.querySelector('.cs-sheet').getBoundingClientRect();return r.top<innerHeight-100});
+ const capWait=on=>p.waitForFunction(on=>document.body.classList.contains('cs-capsule-on')===on,on,{timeout:15000}).then(()=>true,()=>false);
+ ok(await capOn()&&!(await sheetUp()),'по умолчанию шторка свёрнута в капсулу');
+ ok((await p.textContent('.cs-captitle')).startsWith('Композиция'),'капсула показывает композицию');
+ await p.screenshot({path:shots+'/phone-1b-capsule.png',timeout:120000});
+ {const s0=await scene(p),id0=s0[0].balloons[0].id,q0=await pt(p,{balloonId:id0});await p.mouse.click(q0.x,q0.y-16);await p.waitForTimeout(800);
+  ok(await capOn()&&!(await sheetUp()),'выбор шара не разворачивает капсулу');
+  ok((await p.textContent('.cs-captitle')).startsWith('Верхушка'),'капсула называет выбранный шар');
+  await p.click('.cs-capsule .cs-dot[aria-label="Голубой"]');
+  ok(await p.waitForFunction(id=>window.__candyApi.scene()[0].balloons.find(b=>b.id===id).color===0xa8d1ed,id0,{timeout:20000}).then(()=>true,()=>false),'цвет меняется прямо из капсулы');
+  await p.screenshot({path:shots+'/phone-1c-capsule-balloon.png',timeout:120000});
+  await p.keyboard.press('Escape');await p.keyboard.press('Escape');await p.waitForTimeout(300)}
+ await p.click('.cs-capx');ok(await capWait(false)&&await sheetWait(null,200),'капсула разворачивается в шторку');
  const handleAt=()=>p.evaluate(()=>{const b=document.querySelector('.cs-handle').getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2}});
  {let r=await handleAt();await p.mouse.move(r.x,r.y);await p.mouse.down();await p.mouse.move(r.x,r.y+220,{steps:12});await p.mouse.up();
-  ok(await sheetWait(100,null),'свайп за шапку вниз свернул шторку');await p.screenshot({path:shots+'/phone-1b-peek.png',timeout:120000});
-  await p.mouse.click(195,844-30);ok(await sheetWait(null,200),'касание свёрнутой шторки развернуло её');
+  ok(await capWait(true),'свайп за шапку вниз свернул шторку в капсулу');
+  await p.click('.cs-captitle');ok(await capWait(false)&&await sheetWait(null,200),'тап по капсуле развернул шторку');
+  const h0=await sheetH();await p.mouse.click(30,140);await p.waitForTimeout(900);ok(Math.abs((await sheetH())-h0)<4&&!(await capOn()),'тап по пустой сцене не трогает шторку');
   r=await handleAt();await p.mouse.move(r.x,r.y);await p.mouse.down();await p.mouse.move(r.x,r.y-190,{steps:12});await p.mouse.up();
   ok(await sheetWait(null,420),'свайп вверх поднял шторку');const hm=await sheetH();
   const top0=(await scene(p))[0].balloons[0];const qq=await pt(p,{balloonId:top0.id});await p.mouse.click(qq.x,qq.y-12);await p.waitForTimeout(900);
@@ -138,6 +151,8 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
  const fx0=(await pt(d,{balloonId:(await scene(d))[0].balloons[0].id})).x;
  await d.click('.cs-panel-toggle');await d.waitForTimeout(700);
  ok(await d.evaluate(()=>document.body.classList.contains('cs-panel-hidden')),'компьютер: панель скрыта');
+ ok(await d.evaluate(()=>document.body.classList.contains('cs-capsule-on')&&!!document.querySelector('.cs-capsule').offsetParent),'компьютер: при скрытой панели внизу капсула');
+ await d.screenshot({path:shots+'/desktop-capsule.png',timeout:120000});
  const fx1=(await pt(d,{balloonId:(await scene(d))[0].balloons[0].id})).x;ok(fx1>fx0+100,'кадр расширился на весь экран');
  await d.screenshot({path:shots+'/desktop-panel-hidden.png',timeout:120000});
  await d.click('.cs-panel-toggle');await d.waitForTimeout(500);ok(!(await d.evaluate(()=>document.body.classList.contains('cs-panel-hidden'))),'панель вернулась');

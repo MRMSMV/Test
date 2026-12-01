@@ -6,7 +6,7 @@ const UI2=(()=>{if(LAB)return null;
  const NAMES_KIND={latex:'Латекс',foilStar:'Звезда',foilHeart:'Сердце',foilDigit:'Цифра'};
  // Палитры студии: цвета по кругу сверху вниз (верхушка, затем ярусы). Индексы — EDITOR_COLORS.
  const PALETTES=[['Классика',[0,1,2,3,4,5]],['Нежная',[0,5]],['Мята',[1,5,2]],['Небо',[4,5,1]]];
- const state={level:'composition',fountainId:null,balloonId:null,catalog:null,snap:'low',confirm:null,busy:false,
+ const state={level:'composition',fountainId:null,balloonId:null,catalog:null,snap:'peek',confirm:null,busy:false,
   fountainType:7,fountainBase:30,ceilingCount:3,figure:'foilStar',digit:5};
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const hex=c=>'#'+c.toString(16).padStart(6,'0');
@@ -38,16 +38,17 @@ const UI2=(()=>{if(LAB)return null;
   <div class="cs-hint" aria-live="polite" hidden></div>
   <div class="cs-toast" role="status" hidden></div>
   <button type="button" class="cs-icon cs-panel-toggle" aria-expanded="true" aria-label="Скрыть панель" title="Скрыть панель"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M10 2.5v11"/></svg></button>
+  <div class="cs-capsule" role="region" aria-label="Свёрнутая панель"></div>
   <section class="cs-sheet" aria-label="Панель конструктора"><div class="cs-handle" role="button" tabindex="0" aria-label="Изменить высоту панели"><span></span></div><div class="cs-body"></div><div class="cs-foot"></div></section>`;
  document.getElementById('app').append(root);
- const $=s=>root.querySelector(s),sheet=$('.cs-sheet'),body=$('.cs-body'),foot=$('.cs-foot'),toastEl=$('.cs-toast'),hintEl=$('.cs-hint');
+ const $=s=>root.querySelector(s),sheet=$('.cs-sheet'),body=$('.cs-body'),foot=$('.cs-foot'),toastEl=$('.cs-toast'),hintEl=$('.cs-hint'),capsule=$('.cs-capsule');
 
  // ---------- шторка (телефон) / правая панель (компьютер) ----------
  // Телефон: 4 высоты — свёрнута (только шапка), низкая, средняя, полная. Тянуть можно за шапку целиком и за список,
  // когда он прокручен до верха; быстрый флик переключает на одну высоту. Компьютер: панель убирается вправо.
  const SNAPS=['peek','low','mid','full'];
  const snapHeight=snap=>{const h=innerHeight;return snap==='peek'?72:snap==='low'?Math.min(300,h*.42):snap==='full'?Math.round(h*.88):Math.round(Math.min(h*.58,560))};
- let dragH=null;
+ let dragH=null;const CAP_INSET=124; /* высота капсулы с отступами: кадр поднят над ней */
  function setSnap(snap){state.snap=snap;layout()}
  let insetNow={bottom:0,right:0},insetTween=0;
  function applyInset(target,ms=0){
@@ -56,10 +57,13 @@ const UI2=(()=>{if(LAB)return null;
   const from={...insetNow},t0=performance.now();const step=now=>{const k=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-k,3);insetNow={bottom:from.bottom+(target.bottom-from.bottom)*e,right:from.right+(target.right-from.right)*e};api.setViewInset(insetNow);if(k<1)insetTween=requestAnimationFrame(step)};insetTween=requestAnimationFrame(step);
  }
  function layout(){
-  const collapsed=!PHONE()&&!!state.desktopHidden; // !! обязательно: toggle(класс, undefined) переключает, а не выключаетdocument.body.classList.toggle('cs-panel-hidden',collapsed);
-  if(PHONE()){const h=dragH??snapHeight(state.snap);sheet.style.height=h+'px';sheet.dataset.snap=dragH!=null?'drag':state.snap;sheet.classList.toggle('dragging',dragH!=null);
-   applyInset({bottom:snapHeight('low'),right:0}); /* постоянный сдвиг: шторка накрывает сцену, но кадр не скачет */hintEl.style.bottom=(h+12)+'px';toastEl.style.bottom=(h+12)+'px'}
-  else{sheet.style.height='';sheet.dataset.snap='side';applyInset({bottom:0,right:collapsed?0:400});hintEl.style.bottom='';toastEl.style.bottom=''}
+  const collapsed=!PHONE()&&!!state.desktopHidden; /* !! обязательно: toggle(класс, undefined) переключает, а не выключает */ document.body.classList.toggle('cs-panel-hidden',collapsed);
+  const capOn=PHONE()?(state.snap==='peek'&&dragH==null&&state.level!=='catalog'):collapsed;document.body.classList.toggle('cs-capsule-on',capOn);
+  const capH=capOn?capsule.getBoundingClientRect().height+28:0;
+  if(PHONE()){const h=dragH??snapHeight(state.snap==='peek'?'low':state.snap);sheet.style.height=h+'px';sheet.dataset.snap=dragH!=null?'drag':state.snap;sheet.classList.toggle('dragging',dragH!=null);
+   applyInset({bottom:CAP_INSET,right:0}); /* постоянный сдвиг под капсулу: развёрнутая шторка накрывает сцену, кадр не скачет */
+   const above=capOn?capH:h;hintEl.style.bottom=(above+12)+'px';toastEl.style.bottom=(above+12)+'px'}
+  else{sheet.style.height='';sheet.dataset.snap='side';applyInset({bottom:collapsed?CAP_INSET:0,right:collapsed?0:400});hintEl.style.bottom=collapsed?(capH+12)+'px':'';toastEl.style.bottom=collapsed?(capH+12)+'px':''}
  }
  // жест: шапка (ручка + крошки) — всегда; содержимое — только вниз и только если прокручено до верха
  let gesture=null;
@@ -72,7 +76,7 @@ const UI2=(()=>{if(LAB)return null;
  }
  function gestureEnd(){
   if(!gesture)return;const g=gesture;gesture=null;
-  if(!g.active){if(!g.moved&&state.snap==='peek'&&!g.target.closest('button'))setSnap('low');return}
+  if(!g.active)return;
   const h=dragH;dragH=null;const [t0,y0]=g.track[0],[t1,y1]=g.track.at(-1),v=(y1-y0)/Math.max(1,t1-t0); // px/мс, плюс — вниз
   const from=SNAPS.indexOf(state.snap);let next;
   if(Math.abs(v)>.45)next=SNAPS[Math.max(0,Math.min(SNAPS.length-1,from+(v>0?-1:1)))];
@@ -116,11 +120,11 @@ const UI2=(()=>{if(LAB)return null;
  // ---------- навигация ----------
  function go(level,ids={}){const prevLevel=state.level;Object.assign(state,{level,catalog:null,confirm:null},ids);
   // Высоту шторки выбирает пользователь. Исключения: каталог открывается во весь экран и при закрытии
-  // возвращает прежнюю высоту; из свёрнутой шторка поднимается до низкой, чтобы было видно выбранное. Сама не опускается.
+  // возвращает прежнюю высоту. Свёрнутая шторка (капсула) при выборе сама не разворачивается.
   if(level==='catalog'&&prevLevel!=='catalog'){state.snapBeforeCatalog=state.snap;state.snap='full'}
   else if(prevLevel==='catalog'&&level!=='catalog')state.snap=state.snapBeforeCatalog||'low';
-  else if(state.snap==='peek'&&level!=='composition')state.snap='low';
-  if(state.desktopHidden&&level!=='composition'){state.desktopHidden=false;syncPanelToggle()}
+  if(level==='catalog'&&state.desktopHidden){state.desktopHiddenBeforeCatalog=true;state.desktopHidden=false;syncPanelToggle()}
+  else if(prevLevel==='catalog'&&level!=='catalog'&&state.desktopHiddenBeforeCatalog){state.desktopHiddenBeforeCatalog=false;state.desktopHidden=true;syncPanelToggle()}
   syncEngine();render();layout()}
  function syncEngine(){
   if(state.level==='balloon')api.select({balloonId:state.balloonId});
@@ -162,7 +166,31 @@ const UI2=(()=>{if(LAB)return null;
   // DOM заменяем только при реальном изменении: иначе кнопки пересоздаются во время фонового расчёта и нажатия теряются
   const key=html+'|'+state.busy;if(key!==lastHtml){lastHtml=key;body.innerHTML=html;body.querySelectorAll('button').forEach(b=>{if(state.busy&&!b.dataset.keep)b.disabled=true})}
   const s=scene(),f=`<span>${s.length} ${s.length===1?'объект':'объекта'} · ${s.reduce((n,g)=>n+g.balloons.length,0)} шаров</span>`;if(foot.innerHTML!==f)foot.innerHTML=f;
+  renderCapsule();
  }
+ // ---------- капсула с инструментами ----------
+ let lastCap='';
+ function renderCapsule(){
+  const s=scene(),cnt=n=>n+' '+(n===1?'объект':n>1&&n<5?'объекта':'объектов');
+  const EXP=`<button type="button" class="cs-capx" data-act="cap-open" aria-label="${PHONE()?'Развернуть панель':'Показать панель'}">${PHONE()?ICON.up:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M10 2.5v11"/></svg>'}</button>`;
+  let title='',row='';
+  const g=state.fountainId!=null?group(state.fountainId):null;
+  if(state.level==='balloon'){const f=findBalloon(state.balloonId);if(f){const {g:gg,b}=f,name=gg.kind!=='fountain'?groupTitle(gg):b.top?'Верхушка':'Ярус '+b.tierIndex;
+    title=`${name} · ${colorName(b.product.kind,b.color)}${gg.kind==='fountain'?' · '+groupTitle(gg):''}`;
+    row=api.palette(b.product.kind==='latex'?'latex':'foil').slice(0,9).map(c=>`<button type="button" class="cs-dot sm${c.color===b.color?' on':''}" data-act="color" data-v="${c.color}" aria-label="${esc(c.name)}" aria-pressed="${c.color===b.color}" style="background:${hex(c.color)}"></button>`).join('')}}
+  else if(state.level==='weight'&&g){title=`Грузик · ${groupTitle(g)}`;row=`<button type="button" class="cs-opt" data-act="face-camera">${ICON.face}Лицом к камере</button><span class="cs-caphint">${PHONE()?'кольцо — повернуть':'Q / E — повернуть'}</span>`}
+  else if(state.level==='fountain'&&g){title=`${groupTitle(g)} · ${groupSub(g)}`;const pal=api.palette('latex');
+    row=PALETTES.map(([n,idx],i)=>`<button type="button" class="cs-opt" data-act="palette" data-v="${i}"><span class="cs-sw" aria-hidden="true">${idx.slice(0,3).map(k=>`<i style="background:${hex(pal[k].color)}"></i>`).join('')}</span>${n}</button>`).join('')}
+  else {title=`Композиция · ${cnt(s.length)} · ${s.reduce((n,x)=>n+x.balloons.length,0)} шаров`;row=`<button type="button" class="cs-opt" data-act="catalog">${ICON.plus}Добавить</button>`}
+  const html=`<span class="cs-capgrab" aria-hidden="true"></span><div class="cs-caprow1"><button type="button" class="cs-captitle" data-act="cap-open">${esc(title)}</button>${EXP}</div><div class="cs-caprow2">${row}</div>`;
+  const key=html+'|'+state.busy;if(key!==lastCap){lastCap=key;capsule.innerHTML=html;capsule.querySelectorAll('button').forEach(b=>{if(state.busy&&b.dataset.act!=='cap-open')b.disabled=true})}
+ }
+ // развернуть: телефон — до низкой шторки, компьютер — показать панель
+ function capOpen(){if(PHONE())setSnap('low');else{state.desktopHidden=false;layout();syncPanelToggle()}}
+ let capTouch=null;
+ capsule.addEventListener('touchstart',e=>{capTouch={y:e.touches[0].clientY}},{passive:true});
+ capsule.addEventListener('touchmove',e=>{if(capTouch&&capTouch.y-e.touches[0].clientY>24){capTouch=null;e.cancelable&&e.preventDefault();capOpen()}},{passive:false});
+ capsule.addEventListener('touchend',()=>{capTouch=null});
  function renderComposition(){
   const s=scene();
   const rows=s.map(g=>`<button type="button" class="cs-line" data-act="open-group" data-id="${g.id}">${dots(g.balloons.map(b=>b.color))}<span><b>${esc(groupTitle(g))}</b><small>${esc(groupSub(g))}</small></span>${ICON.chev}</button>`).join('');
@@ -334,6 +362,7 @@ const color=v==='latex'?api.palette('latex')[0].color:0xffbf40;if(v!=='latex')pr
   if(a==='confirm-cancel'){state.confirm=null;return render()}
   if(a==='delete'){const id=state.fountainId,snap=api.snapshot();api.removeFountain(id);remember('удаление',()=>api.restoreSnapshot(snap));toast('Удалено.',[['Отменить',undo]]);return go('composition',{fountainId:null,balloonId:null})}
   if(a==='undo')return undo();
+  if(a==='cap-open')return capOpen();
   if(a==='face-camera'){const id=state.fountainId,th=api.faceCameraTheta(id);if(Math.abs(th)<.02){hint('Уже смотрит в камеру',2500);return}return rotateSmooth(id,th).then(()=>remember('поворот',()=>rotateSmooth(id,-th)))}
  });
  // добавление шара на грузике — из плитки сразу, без подшага
@@ -392,7 +421,7 @@ const color=v==='latex'?api.palette('latex')[0].color:0xffbf40;if(v!=='latex')pr
   L.scrimOff();                                                                  // отъезд: тень уходит, комната высветляется
   await tween(1400,(e,k)=>{api.setOrbit({distance:d2+(P.distance-d2)*e});const b=k<.45?k/.45*5:k<.8?5-(k-.45)/.35*4.5:.5*(1-(k-.8)/.2);view.style.filter=b>.05?`blur(${b.toFixed(2)}px)`:''});
   view.style.filter='';L.remove();document.body.classList.remove('cs-intro');
-  applyInset(PHONE()?{bottom:snapHeight('low'),right:0}:{bottom:0,right:state.desktopHidden?0:400},550);
+  applyInset(PHONE()?{bottom:CAP_INSET,right:0}:{bottom:state.desktopHidden?CAP_INSET:0,right:state.desktopHidden?0:400},550);layout();
  }
  bus.on('ready',()=>{go('composition',{fountainId:null,balloonId:null});intro()});
  return {state,render,go};
