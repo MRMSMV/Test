@@ -72,6 +72,7 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
  await p.screenshot({path:shots+'/phone-8-digit.png',timeout:120000});
  await p.keyboard.press('Escape');await p.waitForTimeout(300);
  // грузик: тап выбирает, драг двигает
+ await p.waitForFunction(()=>document.querySelector('.cs-sheet').getBoundingClientRect().height<330,null,{timeout:15000});await p.waitForTimeout(300);
  const w0=await p.evaluate(()=>window.__candyMultiDiagnostics().fountains[0].weight);
  q=await pt(p,{weightId:f.weightId});await p.mouse.move(q.x,q.y);await p.mouse.down();await p.mouse.move(q.x+70,q.y+20,{steps:10});await p.mouse.up();await p.waitForTimeout(2500);
  const w1=await p.evaluate(()=>window.__candyMultiDiagnostics().fountains[0].weight);

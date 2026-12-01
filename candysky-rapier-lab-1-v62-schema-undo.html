@@ -161,6 +161,9 @@ button:hover{background:#faf4f3}button.primary{background:#f4d4d2;border-color:#
 </style>
 <style>
 /* Новый интерфейс v56: тёмная панель в стиле утверждённых макетов. Старая панель скрыта (кроме ?lab). */
+/* в конструкторе текст не выделяется протяжкой и долгим нажатием (iOS) — кроме полей ввода */
+body.cs-new{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.cs-new input,body.cs-new textarea{-webkit-user-select:text;user-select:text}
 body.cs-new .topbar,body.cs-new .panel,body.cs-new .panel-toggle,body.cs-new .panel-backdrop,body.cs-new .tip{display:none!important}
 #cs{--cs-bg:rgba(20,19,22,.96);--cs-line:rgba(255,255,255,.08);--cs-line2:rgba(255,255,255,.14);--cs-text:#f3efec;--cs-muted:rgba(243,239,236,.62);--cs-accent:#f3bdbb;--cs-ink:#2a1a1c;--cs-danger:#e99a9a;
  font:400 14px/1.4 Inter,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--cs-text);-webkit-font-smoothing:antialiased}
