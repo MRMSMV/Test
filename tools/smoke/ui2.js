@@ -13,7 +13,7 @@ async function open(browser,viewport,dsf){const ctx=await browser.newContext({vi
  await page.addInitScript(()=>{const R=window.__loaderCheck={};const t=setInterval(()=>{const root=document.getElementById('csl');if(!root||root.hidden)return;
   const w=root.querySelector('.csl-word'),s=root.querySelector('.csl-sub');if(!w||!s)return;
   if(root.classList.contains('tex')&&!R.center){const a=w.getBoundingClientRect(),b=s.getBoundingClientRect();R.center={dx:(Math.min(a.left,b.left)+Math.max(a.right,b.right))/2-innerWidth/2,dy:(Math.min(a.top,b.top)+Math.max(a.bottom,b.bottom))/2-innerHeight/2}}
-  if(root.classList.contains('nologo')&&!R.gone){R.gone=true;setTimeout(()=>{R.word=+getComputedStyle(w).opacity;R.sub=+getComputedStyle(root.querySelector('.csl-subw')).opacity;clearInterval(t)},700)}},40)});
+  if(root.classList.contains('nologo')&&!R.gone){R.gone=true;const sw=root.querySelector('.csl-subw');w.style.transition=sw.style.transition='none';R.word=+getComputedStyle(w).opacity;R.sub=+getComputedStyle(sw).opacity;w.style.transition=sw.style.transition='';clearInterval(t) /* конечное состояние без перехода: в программном рендере время анимаций идёт рывками */}},40)});
  await page.goto(base+name,{timeout:180000,waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__candyApi&&window.__candyApi.isReady()&&window.__candyApi.scene().length>0&&!document.body.classList.contains('cs-intro'),null,{timeout:240000});
  await page.evaluate(()=>{window.__events=[];for(const ev of['message','editorStatus'])window.__candyApi.on(ev,d=>window.__events.push(ev+': '+JSON.stringify(d)));
@@ -34,12 +34,15 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
  ok((await level(p))==='Композиция','старт: уровень «Композиция»');
  await p.screenshot({path:shots+'/phone-1-composition.png',timeout:120000});
  // капсула: по умолчанию шторка свёрнута; выбор её не разворачивает; инструменты прямо в капсуле
- const sheetH=()=>p.evaluate(()=>document.querySelector('.cs-sheet').getBoundingClientRect().height);
- const sheetWait=(lt,gt)=>p.waitForFunction(([lt,gt])=>{const h=document.querySelector('.cs-sheet').getBoundingClientRect().height;return (lt==null||h<lt)&&(gt==null||h>gt)},[lt,gt],{timeout:15000}).then(()=>true,()=>false);
+ // v65: свёрнутая шторка стоит на месте под маской по форме капсулы — её «видимая» высота 0
+ const sheetH=()=>p.evaluate(()=>{const s=document.querySelector('.cs-sheet');return s.classList.contains('is-cap')?0:s.getBoundingClientRect().height});
+ const sheetWait=(lt,gt)=>p.waitForFunction(([lt,gt])=>{const s=document.querySelector('.cs-sheet'),h=s.classList.contains('is-cap')?0:s.getBoundingClientRect().height;return (lt==null||h<lt)&&(gt==null||h>gt)},[lt,gt],{timeout:15000}).then(()=>true,()=>false);
  const capOn=()=>p.evaluate(()=>document.body.classList.contains('cs-capsule-on')&&document.querySelector('.cs-capsule').getBoundingClientRect().height>0);
- const sheetUp=()=>p.evaluate(()=>{const r=document.querySelector('.cs-sheet').getBoundingClientRect();return r.top<innerHeight-100});
+ const sheetUp=()=>p.evaluate(()=>{const s=document.querySelector('.cs-sheet'),r=s.getBoundingClientRect();return !s.classList.contains('is-cap')&&r.top<innerHeight-100});
  const capWait=on=>p.waitForFunction(on=>document.body.classList.contains('cs-capsule-on')===on,on,{timeout:15000}).then(()=>true,()=>false);
  ok(await capOn()&&!(await sheetUp()),'по умолчанию шторка свёрнута в капсулу');
+ await p.waitForTimeout(600);ok(await p.evaluate(()=>{const s=document.querySelector('.cs-sheet'),c=document.querySelector('.cs-capsule').getBoundingClientRect(),cs=getComputedStyle(s);
+  return Math.abs(parseFloat(cs.getPropertyValue('--cap-top'))-(innerHeight-c.top))<2&&Math.abs(parseFloat(cs.getPropertyValue('--cap-bot'))-(innerHeight-c.bottom))<2&&cs.opacity==='0'&&cs.pointerEvents==='none'}),'свёрнутая шторка обрезана точно по капсуле и не ловит касания');
  ok((await p.textContent('.cs-captitle')).startsWith('Композиция'),'капсула показывает композицию');
  await p.screenshot({path:shots+'/phone-1b-capsule.png',timeout:120000});
  {const s0=await scene(p),id0=s0[0].balloons[0].id,q0=await pt(p,{balloonId:id0});await p.mouse.click(q0.x,q0.y-16);await p.waitForTimeout(800);

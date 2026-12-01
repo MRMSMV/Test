@@ -48,22 +48,33 @@ const UI2=(()=>{if(LAB)return null;
  // когда он прокручен до верха; быстрый флик переключает на одну высоту. Компьютер: панель убирается вправо.
  const SNAPS=['peek','low','mid','full'];
  const snapHeight=snap=>{const h=innerHeight;return snap==='peek'?72:snap==='low'?Math.min(300,h*.42):snap==='full'?Math.round(h*.88):Math.round(Math.min(h*.58,560))};
- let dragH=null;const CAP_INSET=124; /* высота капсулы с отступами: кадр поднят над ней */
+ let dragH=null,lastOpenH=0,wasCap=null,morphTok=0;const CAP_INSET=124; /* высота капсулы с отступами: кадр поднят над ней */
+ const MORPH=380; /* капсула ↔ шторка и кадр — одна длительность и одна кривая */
+ const bezier=(x1,y1,x2,y2)=>t=>{let u=t;for(let i=0;i<6;i++){const x=3*(1-u)**2*u*x1+3*(1-u)*u*u*x2+u**3-t,dx=3*(1-u)**2*x1+6*(1-u)*u*(x2-x1)+3*u*u*(1-x2);if(Math.abs(dx)<1e-6)break;u=Math.max(0,Math.min(1,u-x/dx))}return 3*(1-u)**2*u*y1+3*(1-u)*u*u*y2+u**3};
+ const easeSheet=bezier(.32,.72,0,1);
  function setSnap(snap){state.snap=snap;layout()}
  let insetNow={bottom:0,right:0},insetTween=0;
  function applyInset(target,ms=0){
   if(document.body.classList.contains('cs-intro')){insetNow={bottom:0,right:0};api.setViewInset(insetNow);return}
   cancelAnimationFrame(insetTween);if(!ms){insetNow={...target};api.setViewInset(insetNow);return}
-  const from={...insetNow},t0=performance.now();const step=now=>{const k=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-k,3);insetNow={bottom:from.bottom+(target.bottom-from.bottom)*e,right:from.right+(target.right-from.right)*e};api.setViewInset(insetNow);if(k<1)insetTween=requestAnimationFrame(step)};insetTween=requestAnimationFrame(step);
+  const from={...insetNow},t0=performance.now();const step=now=>{const k=Math.min(1,(now-t0)/ms),e=easeSheet(k);insetNow={bottom:from.bottom+(target.bottom-from.bottom)*e,right:from.right+(target.right-from.right)*e};api.setViewInset(insetNow);if(k<1)insetTween=requestAnimationFrame(step)};insetTween=requestAnimationFrame(step);
  }
  function layout(){
   const collapsed=!PHONE()&&!!state.desktopHidden; /* !! обязательно: toggle(класс, undefined) переключает, а не выключает */ document.body.classList.toggle('cs-panel-hidden',collapsed);
   const capOn=PHONE()?(state.snap==='peek'&&dragH==null&&state.level!=='catalog'):collapsed;document.body.classList.toggle('cs-capsule-on',capOn);
   const capH=capOn?capsule.getBoundingClientRect().height+28:0;
-  if(PHONE()){const h=dragH??snapHeight(state.snap==='peek'?'low':state.snap);sheet.style.height=h+'px';sheet.dataset.snap=dragH!=null?'drag':state.snap;sheet.classList.toggle('dragging',dragH!=null);
-   if(dragH==null)applyInset({bottom:capOn?CAP_INSET:Math.min(snapHeight(state.snap),snapHeight('mid')),right:0},300); /* кадр следует только за высотой, которую выбрал пользователь; выбор объекта высоту не меняет, поэтому скачков нет */
+  if(PHONE()){
+   // свёрнутая шторка держит свою последнюю высоту (маска сжимается с того места, где её отпустили)
+   const h=dragH??(capOn?(lastOpenH||snapHeight('low')):snapHeight(state.snap==='peek'?'low':state.snap));if(!capOn)lastOpenH=h;
+   const cs=getComputedStyle(capsule),capBot=parseFloat(cs.bottom)||14;sheet.style.setProperty('--cap-bot',capBot+'px');sheet.style.setProperty('--cap-top',(capBot+capsule.offsetHeight)+'px');
+   const opening=wasCap&&!capOn&&dragH==null;
+   if(opening){sheet.classList.add('dragging');sheet.style.height=h+'px';void sheet.offsetHeight;sheet.classList.remove('dragging')} /* раскрытие: высота встаёт сразу, под маской, — растёт только форма */
+   sheet.style.height=h+'px';sheet.dataset.snap=dragH!=null?'drag':state.snap;sheet.classList.toggle('dragging',dragH!=null);
+   // маску снимаем через кадр: сначала отрисуется новое содержимое, иначе тяжёлый кадр «съедает» начало перехода и форма прыгает
+   const tok=++morphTok;if(opening)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(tok===morphTok)sheet.classList.remove('is-cap')}));else sheet.classList.toggle('is-cap',capOn);wasCap=capOn;
+   if(dragH==null)applyInset({bottom:capOn?CAP_INSET:Math.min(snapHeight(state.snap),snapHeight('mid')),right:0},MORPH); /* кадр следует только за высотой, которую выбрал пользователь; выбор объекта высоту не меняет, поэтому скачков нет */
    const above=capOn?capH:h;hintEl.style.bottom=(above+12)+'px';toastEl.style.bottom=(above+12)+'px'}
-  else{sheet.style.height='';sheet.dataset.snap='side';applyInset({bottom:collapsed?CAP_INSET:0,right:collapsed?0:400});hintEl.style.bottom=collapsed?(capH+12)+'px':'';toastEl.style.bottom=collapsed?(capH+12)+'px':''}
+  else{morphTok++;sheet.classList.remove('is-cap');wasCap=null;sheet.style.height='';sheet.dataset.snap='side';applyInset({bottom:collapsed?CAP_INSET:0,right:collapsed?0:400});hintEl.style.bottom=collapsed?(capH+12)+'px':'';toastEl.style.bottom=collapsed?(capH+12)+'px':''}
  }
  // жест: шапка (ручка + крошки) — всегда; содержимое — только вниз и только если прокручено до верха
  let gesture=null;
@@ -81,6 +92,7 @@ const UI2=(()=>{if(LAB)return null;
   const from=SNAPS.indexOf(state.snap);let next;
   if(Math.abs(v)>.45)next=SNAPS[Math.max(0,Math.min(SNAPS.length-1,from+(v>0?-1:1)))];
   else next=SNAPS.reduce((a,b)=>Math.abs(snapHeight(b)-h)<Math.abs(snapHeight(a)-h)?b:a);
+  if(next==='peek')lastOpenH=h; /* сжимаемся в капсулу с той высоты, где отпустили палец */
   setSnap(next);
  }
  sheet.addEventListener('touchstart',e=>gestureStart(e.touches[0].clientY,e.target),{passive:true});
