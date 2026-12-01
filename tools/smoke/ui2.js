@@ -42,7 +42,7 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
  const capWait=on=>p.waitForFunction(on=>document.body.classList.contains('cs-capsule-on')===on,on,{timeout:15000}).then(()=>true,()=>false);
  ok(await capOn()&&!(await sheetUp()),'по умолчанию шторка свёрнута в капсулу');
  await p.waitForTimeout(600);ok(await p.evaluate(()=>{const s=document.querySelector('.cs-sheet'),c=document.querySelector('.cs-capsule').getBoundingClientRect(),cs=getComputedStyle(s);
-  return Math.abs(parseFloat(cs.getPropertyValue('--cap-top'))-(innerHeight-c.top))<2&&Math.abs(parseFloat(cs.getPropertyValue('--cap-bot'))-(innerHeight-c.bottom))<2&&cs.opacity==='0'&&cs.pointerEvents==='none'}),'свёрнутая шторка обрезана точно по капсуле и не ловит касания');
+  const r=s.getBoundingClientRect();return Math.abs(parseFloat(cs.getPropertyValue('--cap-top'))-(innerHeight-c.top))<2&&Math.abs(r.top-c.top)<3&&cs.opacity==='0'&&cs.pointerEvents==='none'}),'свёрнутая шторка спрятана ровно у верха капсулы и не ловит касания');
  ok((await p.textContent('.cs-captitle')).startsWith('Композиция'),'капсула показывает композицию');
  await p.screenshot({path:shots+'/phone-1b-capsule.png',timeout:120000});
  {const s0=await scene(p),id0=s0[0].balloons[0].id,q0=await pt(p,{balloonId:id0});await p.mouse.click(q0.x,q0.y-16);await p.waitForTimeout(800);
@@ -53,7 +53,7 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
   await p.screenshot({path:shots+'/phone-1c-capsule-balloon.png',timeout:120000});
   await p.keyboard.press('Escape');await p.keyboard.press('Escape');await p.waitForTimeout(300)}
  await p.click('.cs-capx');ok(await capWait(false)&&await sheetWait(null,200),'капсула разворачивается в шторку');
- const settled=()=>p.waitForFunction(()=>{const r=document.querySelector('.cs-sheet').getBoundingClientRect();return Math.abs(r.bottom-innerHeight)<2},null,{timeout:15000}).then(()=>p.waitForTimeout(200));
+ const settled=()=>p.waitForFunction(()=>{const s=document.querySelector('.cs-sheet'),r=s.getBoundingClientRect();return Math.abs(r.bottom-innerHeight)<2&&!s.classList.contains('is-cap')&&getComputedStyle(s).transform==='none'},null,{timeout:15000}).then(()=>p.waitForTimeout(200)); /* v65: ждём, пока шторка доедет (сдвиг закончился) */
  const handleAt=async()=>{await settled();return p.evaluate(()=>{const b=document.querySelector('.cs-handle').getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2}})};
  {let r=await handleAt();await p.mouse.move(r.x,r.y);await p.mouse.down();await p.mouse.move(r.x,r.y+220,{steps:12});await p.mouse.up();
   ok(await capWait(true),'свайп за шапку вниз свернул шторку в капсулу');

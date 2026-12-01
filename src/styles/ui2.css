@@ -18,18 +18,14 @@ body.cs-new .topbar,body.cs-new .panel,body.cs-new .panel-toggle,body.cs-new .pa
 .cs-icon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(18,17,20,.55);border:1px solid rgba(255,255,255,.12);color:var(--cs-text);text-decoration:none;flex:none}
 .cs-icon.ghost{background:none;border-color:transparent}
 .cs-sheet{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--cs-bg);border-top:1px solid rgba(255,255,255,.1);border-radius:20px 20px 0 0;display:flex;flex-direction:column;box-shadow:0 -10px 40px rgba(0,0,0,.35);
- /* v65: шторка и капсула — одна форма. Свёрнутая шторка обрезана маской ровно по капсуле; маска растёт/сжимается по кривой системных шторок iOS */
- -webkit-clip-path:inset(-48px 0 0 0 round 20px 20px 0 0);clip-path:inset(-48px 0 0 0 round 20px 20px 0 0);
- transition:height .38s cubic-bezier(.32,.72,0,1),clip-path .38s cubic-bezier(.32,.72,0,1),-webkit-clip-path .38s cubic-bezier(.32,.72,0,1),opacity 0s}
-.cs-sheet>*{transition:opacity .2s ease .1s}
-.cs-sheet.is-cap{-webkit-clip-path:inset(calc(100% - var(--cap-top,90px)) 12px var(--cap-bot,14px) 12px round 20px);clip-path:inset(calc(100% - var(--cap-top,90px)) 12px var(--cap-bot,14px) 12px round 20px);pointer-events:none;opacity:0;
- transition:height .38s cubic-bezier(.32,.72,0,1),clip-path .38s cubic-bezier(.32,.72,0,1),-webkit-clip-path .38s cubic-bezier(.32,.72,0,1),opacity 0s linear .44s}
-.cs-sheet.is-cap>*{opacity:0;transition:opacity .12s ease}
+ /* v65: капсула ↔ шторка — только сдвиг и прозрачность (считает видеокарта, без масок): верх шторки идёт от верха капсулы, капсула едет вместе с ним и растворяется */
+ transform:none;opacity:1;transition:height .38s cubic-bezier(.32,.72,0,1),transform .42s cubic-bezier(.32,.72,0,1),opacity .12s ease .04s}
+.cs-sheet.is-cap{transform:translateY(calc(100% - var(--cap-top,90px)));opacity:0;pointer-events:none;transition:height .38s cubic-bezier(.32,.72,0,1),transform .42s cubic-bezier(.32,.72,0,1),opacity .14s ease .22s}
 .cs-handle{display:flex;justify-content:center;padding:10px 0 8px;touch-action:none;cursor:grab;flex:none}
 .cs-sheet .cs-head{touch-action:none}
 .cs-sheet.dragging{transition:none}
 .cs-sheet[data-snap="peek"]:not(.is-cap) .cs-body{overflow:hidden}
-.cs-sheet[data-snap="peek"]:not(.is-cap) .cs-foot{display:none} /* под маской ничего не перестраивается, пока шторка сжимается */
+.cs-sheet[data-snap="peek"]:not(.is-cap) .cs-foot{display:none} /* пока шторка уходит в капсулу, внутри ничего не перестраивается */
 .cs-headtools{display:flex;align-items:center;gap:6px;color:var(--cs-muted);font-size:12.5px}
 .cs-mini{width:34px;height:34px}
 .cs-panel-toggle{display:none}
@@ -120,9 +116,9 @@ body.cs-new .topbar,body.cs-new .panel,body.cs-new .panel-toggle,body.cs-new .pa
 .cs-schema g:focus-visible circle{stroke:var(--cs-accent);stroke-width:3}
 .cs-schema-lbl{font:600 10px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;fill:rgba(243,239,236,.45)}
 .cs-schema-mark{font:700 12px Inter,sans-serif;text-anchor:middle;fill:#2a1a1c;pointer-events:none}
-.cs-capsule{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:7;display:flex;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(4px);transition:opacity .12s ease,transform .2s cubic-bezier(.32,.72,0,1),visibility 0s linear .12s;flex-direction:column;gap:9px;padding:11px 8px 10px 14px;border-radius:20px;background:rgba(24,23,27,.94);border:1px solid rgba(255,255,255,.1);box-shadow:0 12px 32px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);touch-action:none}
-/* капсула проявляется, когда маска шторки почти села на её место, и гаснет первой при раскрытии */
-body.cs-capsule-on .cs-capsule{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .16s ease .2s,transform .3s cubic-bezier(.32,.72,0,1) .14s,visibility 0s}
+.cs-capsule{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:7;display:flex;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(calc(-1 * var(--rise,12px)));transition:opacity .09s ease,transform .42s cubic-bezier(.32,.72,0,1),visibility 0s linear .09s;flex-direction:column;gap:9px;padding:11px 8px 10px 14px;border-radius:20px;background:rgba(24,23,27,.94);border:1px solid rgba(255,255,255,.1);box-shadow:0 12px 32px rgba(0,0,0,.45);touch-action:none} /* без размытия под капсулой: при 94 % непрозрачности его не видно, а на анимации оно дорогое */
+/* капсула едет вместе с верхним краем шторки; проявляется под конец закрытия, гаснет в начале раскрытия */
+body.cs-capsule-on .cs-capsule{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .14s ease .24s,transform .42s cubic-bezier(.32,.72,0,1),visibility 0s}
 .cs-capgrab{position:absolute;left:50%;top:5px;width:28px;height:3px;margin-left:-14px;border-radius:3px;background:rgba(255,255,255,.22)}
 .cs-caprow1{display:flex;align-items:center;gap:6px;padding-top:2px}
 .cs-captitle{flex:1;min-width:0;text-align:left;font-weight:600!important;font-size:14px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 0!important}
@@ -135,8 +131,6 @@ body.cs-capsule-on .cs-capsule{opacity:1;visibility:visible;pointer-events:auto;
 body.cs-intro #cs .cs-capsule{display:none}
 @media (min-width:900px){
  .cs-capsule{left:50%;right:auto;width:540px;margin-left:-270px;bottom:24px}
- .cs-sheet,.cs-sheet.is-cap{-webkit-clip-path:none;clip-path:none;opacity:1;pointer-events:auto}
- .cs-sheet>*,.cs-sheet.is-cap>*{opacity:1}
  .cs-sheet{left:auto;top:0;width:400px;height:auto!important;border-radius:0;border-top:0;border-left:1px solid var(--cs-line);background:#141316;box-shadow:none;transition:none}
  .cs-handle{display:none}
  .cs-body{padding:22px 24px 16px;gap:20px}
