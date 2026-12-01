@@ -28,7 +28,7 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
  // капсула: по умолчанию шторка свёрнута; выбор её не разворачивает; инструменты прямо в капсуле
  const sheetH=()=>p.evaluate(()=>document.querySelector('.cs-sheet').getBoundingClientRect().height);
  const sheetWait=(lt,gt)=>p.waitForFunction(([lt,gt])=>{const h=document.querySelector('.cs-sheet').getBoundingClientRect().height;return (lt==null||h<lt)&&(gt==null||h>gt)},[lt,gt],{timeout:15000}).then(()=>true,()=>false);
- const capOn=()=>p.evaluate(()=>document.body.classList.contains('cs-capsule-on')&&!!document.querySelector('.cs-capsule').offsetParent);
+ const capOn=()=>p.evaluate(()=>document.body.classList.contains('cs-capsule-on')&&document.querySelector('.cs-capsule').getBoundingClientRect().height>0);
  const sheetUp=()=>p.evaluate(()=>{const r=document.querySelector('.cs-sheet').getBoundingClientRect();return r.top<innerHeight-100});
  const capWait=on=>p.waitForFunction(on=>document.body.classList.contains('cs-capsule-on')===on,on,{timeout:15000}).then(()=>true,()=>false);
  ok(await capOn()&&!(await sheetUp()),'по умолчанию шторка свёрнута в капсулу');
@@ -151,7 +151,7 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
  const fx0=(await pt(d,{balloonId:(await scene(d))[0].balloons[0].id})).x;
  await d.click('.cs-panel-toggle');await d.waitForTimeout(700);
  ok(await d.evaluate(()=>document.body.classList.contains('cs-panel-hidden')),'компьютер: панель скрыта');
- ok(await d.evaluate(()=>document.body.classList.contains('cs-capsule-on')&&!!document.querySelector('.cs-capsule').offsetParent),'компьютер: при скрытой панели внизу капсула');
+ ok(await d.evaluate(()=>document.body.classList.contains('cs-capsule-on')&&document.querySelector('.cs-capsule').getBoundingClientRect().height>0),'компьютер: при скрытой панели внизу капсула');
  await d.screenshot({path:shots+'/desktop-capsule.png',timeout:120000});
  const fx1=(await pt(d,{balloonId:(await scene(d))[0].balloons[0].id})).x;ok(fx1>fx0+100,'кадр расширился на весь экран');
  await d.screenshot({path:shots+'/desktop-panel-hidden.png',timeout:120000});
