@@ -14,7 +14,7 @@ function screenPointOf(position){const p=position.clone().project(camera),s=rend
 
 // ---- Выделение (v61): остальное затемняется, выбранное рисуется поверх с белым контуром; кольцо грузика ----
 // Три прохода только когда что-то выбрано: сцена → полупрозрачный тёмный слой → выбранное (слой 1) поверх.
-const FOCUS_LAYER=1;
+const FOCUS_LAYER=1,RING_LAYER=2; /* кольцо грузика — свой проход: с проверкой глубины, чтобы шары его закрывали */
 let focus={ids:new Set(),outline:false,weightId:null},focusApplied=new Map(),focusWeightVisual=null;
 let dimScene=null,dimCamera=null,outlineMaterial=null,weightRing=null,ringArc=null,ringKnob=null;
 let ringRotate=null; // {phi0, phi} во время поворота: угол на полу atan2(z,x)
@@ -27,17 +27,17 @@ function ensureFocusKit(){
  outlineMaterial=new THREE.ShaderMaterial({uniforms:{resolution:{value:new THREE.Vector2(1,1)},thickness:{value:2.5}},side:THREE.BackSide,
   vertexShader:'uniform vec2 resolution;uniform float thickness;void main(){vec4 clip=projectionMatrix*modelViewMatrix*vec4(position,1.0);vec2 dir=(projectionMatrix*vec4(normalize(normalMatrix*normal),0.0)).xy;float len=length(dir);dir=len>1e-5?dir/len:vec2(0.0);clip.xy+=dir*thickness*2.0*clip.w/resolution;gl_Position=clip;}',
   fragmentShader:'void main(){gl_FragColor=vec4(1.0);}'});
- const flat=(geo,opacity)=>{const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity,depthTest:false,depthWrite:false,toneMapped:false,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.renderOrder=10;return m};
+ const flat=(geo,opacity)=>{const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity,depthTest:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,toneMapped:false,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.renderOrder=10;return m};
  // Кольцо грузика (v63): центр — двигать, кольцо — поворачивать, ручка спереди (к камере).
  weightRing=new THREE.Group();
  weightRing.add(flat(new THREE.RingGeometry(.118,.126,56),.55),flat(new THREE.RingGeometry(.272,.281,72),.5),flat(new THREE.RingGeometry(.352,.366,96),.95));
  ringArc=flat(new THREE.RingGeometry(.35,.372,8,1,0,.01),1);ringArc.material=ringArc.material.clone();ringArc.material.color.set(0xf3bdbb);ringArc.visible=false;weightRing.add(ringArc);
  ringKnob=new THREE.Group();const disc=flat(new THREE.CircleGeometry(.09,40),1);disc.renderOrder=11;ringKnob.add(disc);
- const arrowMat=new THREE.MeshBasicMaterial({color:0x2a1a1c,transparent:true,depthTest:false,depthWrite:false,toneMapped:false,side:THREE.DoubleSide});
+ const arrowMat=new THREE.MeshBasicMaterial({color:0x2a1a1c,transparent:true,depthTest:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-8,toneMapped:false,side:THREE.DoubleSide});
  const arrow=new THREE.Mesh(new THREE.RingGeometry(.034,.05,28,1,.5,4.4),arrowMat);arrow.rotation.x=-Math.PI/2;arrow.renderOrder=12;ringKnob.add(arrow);
  const tip=new THREE.Shape();tip.moveTo(0,0);tip.lineTo(.026,.004);tip.lineTo(.008,.024);tip.closePath();const tipMesh=new THREE.Mesh(new THREE.ShapeGeometry(tip),arrowMat);tipMesh.rotation.x=-Math.PI/2;tipMesh.position.set(.04,.002,-.022);tipMesh.renderOrder=12;ringKnob.add(tipMesh);
  weightRing.add(ringKnob);
- weightRing.traverse(o=>o.layers.set(FOCUS_LAYER));weightRing.visible=false;scene.add(weightRing);
+ weightRing.traverse(o=>o.layers.set(RING_LAYER));weightRing.visible=false;scene.add(weightRing);
  scene.traverse(o=>{if(o.isLight)o.layers.enable(FOCUS_LAYER)});
 }
 function markFocus(visual,outline){
@@ -65,7 +65,10 @@ function renderFrame(){
  renderer.getDrawingBufferSize(outlineMaterial.uniforms.resolution.value);outlineMaterial.uniforms.thickness.value=2.5*renderer.getPixelRatio();
  renderer.render(scene,camera);
  const autoClear=renderer.autoClear,background=scene.background;renderer.autoClear=false;
- renderer.render(dimScene,dimCamera);renderer.clearDepth();
+ renderer.render(dimScene,dimCamera);
+ // кольцо — поверх затемнения, но по глубине сцены: шар, стоящий над грузиком, его закрывает
+ if(weightRing.visible){scene.background=null;camera.layers.set(RING_LAYER);renderer.render(scene,camera);scene.background=background}
+ renderer.clearDepth();
  scene.background=null;camera.layers.set(FOCUS_LAYER);renderer.render(scene,camera);
  camera.layers.set(0);scene.background=background;renderer.autoClear=autoClear;
 }
