@@ -1979,7 +1979,7 @@ const UI2=(()=>{if(LAB)return null;
   const capOn=PHONE()?(state.snap==='peek'&&dragH==null&&state.level!=='catalog'):collapsed;document.body.classList.toggle('cs-capsule-on',capOn);
   const capH=capOn?capsule.getBoundingClientRect().height+28:0;
   if(PHONE()){const h=dragH??snapHeight(state.snap==='peek'?'low':state.snap);sheet.style.height=h+'px';sheet.dataset.snap=dragH!=null?'drag':state.snap;sheet.classList.toggle('dragging',dragH!=null);
-   applyInset({bottom:CAP_INSET,right:0}); /* постоянный сдвиг под капсулу: развёрнутая шторка накрывает сцену, кадр не скачет */
+   if(dragH==null)applyInset({bottom:capOn?CAP_INSET:Math.min(snapHeight(state.snap),snapHeight('mid')),right:0},300); /* кадр следует только за высотой, которую выбрал пользователь; выбор объекта высоту не меняет, поэтому скачков нет */
    const above=capOn?capH:h;hintEl.style.bottom=(above+12)+'px';toastEl.style.bottom=(above+12)+'px'}
   else{sheet.style.height='';sheet.dataset.snap='side';applyInset({bottom:collapsed?CAP_INSET:0,right:collapsed?0:400});hintEl.style.bottom=collapsed?(capH+12)+'px':'';toastEl.style.bottom=collapsed?(capH+12)+'px':''}
  }
