@@ -73,7 +73,7 @@ function addFountain(type,coords=null,{height=null,colors=null,positions=null,id
    const pose=fitReplacement(top,productSpec(top.product),top.length);top.body.setTranslation(pose,true);top.body.setRotation(pose.rotation,true);if(pose.placementLength>top.length){top.placementTarget=top.length;top.length=pose.placementLength;setBalloonRopeLimit(top,top.length)}initializeRibbon(top);syncBalloon(top);
   }
  }catch(error){removeFountain(f,false);throw error}
- applyCompositionRibbonStyle(f);selectedFountainId=fid;selectedId=f.balloons[0]?.id||null;renderControls();metrics();requestDraftSave();return f;
+ applyCompositionRibbonStyle(f);selectedFountainId=fid;selectedId=f.balloons[0]?.id||null;bus.emit('change');requestDraftSave();return f;
 }
 function removeFountain(f,announce=true){if(!f||!fountains.includes(f))return;releaseFountainFoilReflections(f.id);
  for(const seg of f.segments){if(seg.joint){world.removeImpulseJoint(seg.joint,true);seg.joint=null}
@@ -84,13 +84,13 @@ function removeFountain(f,announce=true){if(!f||!fountains.includes(f))return;re
  for(const j of Object.values(f.junctions)){if(j.body)world.removeRigidBody(j.body);if(j.mesh){scene.remove(j.mesh);j.mesh.geometry.dispose();j.mesh.material.dispose()}}
  disposeWeight(f.weight);weights=weights.filter(w=>w.fountainId!==f.id);fountains=fountains.filter(item=>item!==f);
  if(selectedFountainId===f.id){selectedFountainId=fountains[0]?.id||null;selectedId=selectedFountain()?.balloons[0]?.id||null}
- if(announce){renderControls();metrics();requestDraftSave();msg('Фонтан №'+f.id+' удалён. Остальные продолжают движение.')}
+ if(announce){bus.emit('change');requestDraftSave();notify('Фонтан №'+f.id+' удалён. Остальные продолжают движение.')}
 }
 function resetSelectedFountain(){if(!ready||testing)return;const f=selectedFountain();if(!f)return;
  const {x,z}=f.weight,kind=f.presetKey,id=f.id,colors=f.balloons.map(b=>b.color),products=f.balloons.map(b=>b.product||null),height=f.targetHeight,baseSize=f.baseSize,legacyRules=f.legacyRules;
- removeFountain(f,false);addFountain(kind,{x,z},{id,height,colors,products,baseSize,legacyRules,mode:f.mode,ribbonStyle:f.ribbonStyle,restorePlacement:true});renderControls();requestDraftSave();msg('Сброшен только фонтан №'+id+'. Остальные не пересоздавались.');
+ removeFountain(f,false);addFountain(kind,{x,z},{id,height,colors,products,baseSize,legacyRules,mode:f.mode,ribbonStyle:f.ribbonStyle,restorePlacement:true});bus.emit('controls');requestDraftSave();notify('Сброшен только фонтан №'+id+'. Остальные не пересоздавались.');
 }
 function changeFountainHeight(target){const f=selectedFountain();if(!ready||testing||!f)return;
  f.targetHeight=THREE.MathUtils.clamp(target,f.preset.lowerMin,f.mode?looseMaxLength(f.balloons[0].product,f.mode):fountainLowerMax(f));
- el('fountainHeightOut').textContent=Math.round(f.targetHeight*100)+' см';renderControls();requestDraftSave();
+ bus.emit('controls');requestDraftSave();
 }

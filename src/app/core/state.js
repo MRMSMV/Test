@@ -1,5 +1,4 @@
 
-const el=id=>document.getElementById(id),fmtCm=m=>(m*100).toFixed(1)+' см';
 let THREE,RAPIER,world,balloonGeometry,weightGeometry,weightMaterial,ringGeometry,ringMaterial,scene,camera,renderer,raycaster,ndc,dragPlane,dragOffset;
 let orbit={yaw:.65,pitch:.28,distance:6.0},volume=0,tieY=-.19,topY=.19,buoyantForceN=0;
 let fountains=[],weights=[],balloons=[],segments=[],selectedFountainId=null,selectedId=null,nextFountainId=1,nextWeightId=1,nextBalloonId=1;
@@ -11,7 +10,7 @@ const selectedFountain=()=>getFountain(selectedFountainId)||fountains[0]||null;
 const chosen=()=>balloons.find(b=>b.id===selectedId)||selectedFountain()?.balloons[0]||null;
 const getWeight=id=>weights.find(w=>w.id===id)||null;
 const activeWeight=()=>selectedFountain()?.weight||null;
-function msg(s,problem=false){el('log').textContent=s;el('quickline').textContent=s.replace(/\s*\n\s*/g,' · ');el('quickline').classList.toggle('error',problem);el('statusText').textContent=problem?'Ошибка':ready?(paused?'Пауза':'Rapier активен'):'Загрузка';el('status').className='state'+(problem?' bad':ready?' ok':'')}
+
 const junctionPoint=(f,key)=>f?.junctions[key]?.body?vec(f.junctions[key].body.translation()):null;
 function getRing(b){const f=getFountain(b.fountainId);if(!f)return null;
  if(b.role==='connector'){if(b.fromKey!=='weight')return junctionPoint(f,b.fromKey);const p=f.weight.body.translation();return new THREE.Vector3(p.x,p.y+WEIGHT_TIE_Y,p.z)}

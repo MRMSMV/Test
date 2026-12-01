@@ -1,6 +1,6 @@
-function createScene(){
+function createScene(canvas){
  scene=new THREE.Scene();scene.background=new THREE.Color(0x686e75);camera=new THREE.PerspectiveCamera(44,1,.03,35);
- renderer=new THREE.WebGLRenderer({canvas:el('view'),antialias:true,alpha:false,powerPreference:'high-performance'});
+ renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
  scene.add(new THREE.HemisphereLight(0xffffff,0xc5b4b1,2));const key=new THREE.DirectionalLight(0xffffff,2.25);key.position.set(-2,4,3);scene.add(key);
  const fill=new THREE.DirectionalLight(0xbde8e0,.7);fill.position.set(2,2,-3);scene.add(fill);

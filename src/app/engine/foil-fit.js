@@ -65,7 +65,7 @@ function reelFoilPlacements(){for(const b of balloons){
  if(typeof b.joint?.setLimits==='function')b.joint.setLimits(0,b.length);
  else{if(b.joint)world.removeImpulseJoint(b.joint,true);const j=getFountain(b.fountainId)?.junctions[b.junctionKey];b.joint=world.createImpulseJoint(RAPIER.JointData.rope(b.length,{x:b.tieX||0,y:b.tieY,z:0},{x:0,y:0,z:0}),b.body,j.body,true)}
  b.ribbon.segmentLength=b.length/(b.ribbon.nodes.length-1);b.body.wakeUp();
- if(Math.abs(b.length-b.placementTarget)<.000001){delete b.placementTarget;b.body.setAdditionalSolverIterations(isLargeTopProduct(b.product)?32:0);if(selectedId===b.id){renderBalloonEditor();el('editorStatus').textContent='Шар размещён.'}requestDraftSave()}
+ if(Math.abs(b.length-b.placementTarget)<.000001){delete b.placementTarget;b.body.setAdditionalSolverIterations(isLargeTopProduct(b.product)?32:0);if(selectedId===b.id){bus.emit('editor');bus.emit('editorStatus','Шар размещён.')}requestDraftSave()}
 }}
 
 function fitReplacement(b,spec,length=b.length){return fitFoilReplacement(b,spec,length)}

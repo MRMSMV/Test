@@ -22,5 +22,5 @@ async function replaceLooseProduct(b,product,color){
  await ensureProductAssets(product);if(!balloons.includes(b))return false;const f=getFountain(b.fountainId),length=Math.min(b.length,looseMaxLength(product,mode)),p=b.body.translation(),preferred=mode==='single'?f.weight:p;
  const spawn=loosePosition(product,mode,length,preferred,b);if(mode==='single'&&(Math.hypot(spawn.x-f.weight.x,spawn.z-f.weight.z)>.001))throw Error('Новый шар не помещается над грузиком. Сначала перемести грузик.');
  const old={product:b.product,color:b.color,length:b.length,spawn:{...p,rotation:{...b.body.rotation()}}};disposeBalloon(b);b.product={...product};b.color=color;b.length=length;b.spawn=spawn;
- try{createBalloonPhysics(b)}catch(e){disposeBalloon(b);Object.assign(b,old);createBalloonPhysics(b);throw e}f.height=f.targetHeight=length;renderControls();requestDraftSave();el('editorStatus').textContent='Шар обновлён.';return true;
+ try{createBalloonPhysics(b)}catch(e){disposeBalloon(b);Object.assign(b,old);createBalloonPhysics(b);throw e}f.height=f.targetHeight=length;bus.emit('controls');requestDraftSave();bus.emit('editorStatus','Шар обновлён.');return true;
 }

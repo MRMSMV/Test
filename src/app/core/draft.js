@@ -1,5 +1,5 @@
 async function readPreviousDraft(name='candysky-3d-multifountain-v23-drafts'){return new Promise((resolve,reject)=>{const req=indexedDB.open(name,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('scenes'))req.result.createObjectStore('scenes')};req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result,tx=db.transaction('scenes','readonly'),read=tx.objectStore('scenes').get('current');let result;read.onsuccess=()=>{result=read.result};tx.oncomplete=()=>{db.close();resolve(result)};tx.onabort=()=>{db.close();reject(tx.error)}}})}
-const DRAFT_DB='candysky-3d-multifountain-v53-drafts',DRAFT_STORE='scenes',DRAFT_SCHEMA=4;
+const DRAFT_DB='candysky-3d-multifountain-v55-drafts',DRAFT_STORE='scenes',DRAFT_SCHEMA=4;
 let draftSaveTimer=null,dbPromise=null,restoringDraft=false,draftWritesBlocked=false;
 function openDraftDb(){if(!('indexedDB' in window))return Promise.reject(Error('IndexedDB недоступен'));
  if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{const req=indexedDB.open(DRAFT_DB,1);
@@ -19,8 +19,8 @@ async function draftRecord(mode,value){const db=await openDraftDb();return new P
 function snapshotScene(){return {schema:DRAFT_SCHEMA,roomHeight:ROOM_HEIGHT,weightAnchorHeight:WEIGHT_ANCHOR_Y,createdAt:new Date().toISOString(),nextFountainId,selectedFountainId,orbit:{...orbit},
  fountains:fountains.map(f=>({id:f.id,type:f.presetKey,height:f.targetHeight,...(Math.abs(f.height-f.targetHeight)>.000001?{lowerPlacementLength:f.height}:{}),...(f.ribbonStyle?{ribbonStyle:f.ribbonStyle}:{}),...(f.mode?{mode:f.mode}:{baseSize:f.baseSize,legacyLayout:!!f.legacyLayout,legacyRules:!!f.legacyRules,ribbonLengths:f.balloons.map(b=>b.placementTarget??b.length),tierLengths:Object.fromEntries(f.segments.filter(s=>s.fromKey!=='weight').map(s=>[s.toKey,s.targetLength??s.length])),tierPlacementLengths:Object.fromEntries(f.segments.filter(s=>s.targetLength!==undefined).map(s=>[s.toKey,s.length])),junctionPositions:Object.fromEntries(Object.entries(f.junctions).map(([key,j])=>[key,{...j.body.translation()}]))}),weight:{x:f.weight.body?.translation().x??f.weight.x,z:f.weight.body?.translation().z??f.weight.z},products:f.balloons.map(b=>b.product||null),colors:f.balloons.map(b=>b.color),positions:f.balloons.map(b=>{const p=b.body.translation(),q=b.body.rotation();return {x:p.x,y:p.y,z:p.z,rotation:{x:q.x,y:q.y,z:q.z,w:q.w},...(Number.isFinite(b.placementTarget)?{placementLength:b.length}:{})}})}))}}
 async function saveDraftNow(explicit=false){if(!ready||testing||restoringDraft||(draftWritesBlocked&&!explicit))return;if(draftSaveTimer){clearTimeout(draftSaveTimer);draftSaveTimer=null}
- try{await draftRecord('put',snapshotScene());draftWritesBlocked=false;el('draftStatus').textContent='Сцена сохранена на устройстве · '+new Date().toLocaleTimeString('ru-RU')}
- catch(err){el('draftStatus').textContent='Не удалось сохранить: '+String(err.message||err);console.warn(err)}
+ try{await draftRecord('put',snapshotScene());draftWritesBlocked=false;bus.emit('draftStatus','Сцена сохранена на устройстве · '+new Date().toLocaleTimeString('ru-RU'))}
+ catch(err){bus.emit('draftStatus','Не удалось сохранить: '+String(err.message||err));console.warn(err)}
 }
 function requestDraftSave(){if(!ready||testing||restoringDraft||draftWritesBlocked)return;clearTimeout(draftSaveTimer);draftSaveTimer=setTimeout(saveDraftNow,1300)}
 function migrateLegacySnapshot(raw){
@@ -60,7 +60,7 @@ function adaptSnapshotWeightAnchor(s){
  for(const f of copy.fountains){if(f.mode==='ceiling'||f.rebuildPositions)continue;for(let i=0;i<f.positions.length;i++){const pos=f.positions[i],spec=productSpec(f.products?.[i]||null),q=pos.rotation?new THREE.Quaternion(pos.rotation.x,pos.rotation.y,pos.rotation.z,pos.rotation.w):new THREE.Quaternion(),box=spec.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(q));pos.y=Math.max(pos.y+delta,.005-box.min.y)}}
  return copy;
 }
-async function restoreDraft(preloaded=null){if(!ready||testing||restoringDraft)return false;clearTimeout(draftSaveTimer);draftSaveTimer=null;restoringDraft=true;try{const raw=preloaded??await draftRecord('get');if(!raw){el('draftStatus').textContent='Нет сохранённой сцены';return false}const s=adaptSnapshotWeightAnchor(adaptSnapshotToRoom(validateSnapshot(migrateSnapshot(raw))));if(!s){el('draftStatus').textContent='Нет сохранённой сцены';return false}
+async function restoreDraft(preloaded=null){if(!ready||testing||restoringDraft)return false;clearTimeout(draftSaveTimer);draftSaveTimer=null;restoringDraft=true;try{const raw=preloaded??await draftRecord('get');if(!raw){bus.emit('draftStatus','Нет сохранённой сцены');return false}const s=adaptSnapshotWeightAnchor(adaptSnapshotToRoom(validateSnapshot(migrateSnapshot(raw))));if(!s){bus.emit('draftStatus','Нет сохранённой сцены');return false}
  await Promise.all(s.fountains.flatMap(f=>(f.products||[]).map(ensureProductAssets)));
  const backup=snapshotScene();try{
   for(const f of fountains.slice())removeFountain(f,false);
@@ -70,6 +70,6 @@ async function restoreDraft(preloaded=null){if(!ready||testing||restoringDraft)r
   selectedId=selectedFountain()?.balloons[0]?.id||null;
   if(s.orbit&&[s.orbit.yaw,s.orbit.pitch,s.orbit.distance].every(Number.isFinite)){orbit={yaw:s.orbit.yaw,pitch:THREE.MathUtils.clamp(s.orbit.pitch,-.36,1.22),distance:THREE.MathUtils.clamp(s.orbit.distance,2,9.5)};updateCamera()}
  }catch(error){for(const f of fountains.slice())removeFountain(f,false);for(const old of backup.fountains)addFountain(old.type,old.weight,{height:old.height,colors:old.colors,products:old.products,positions:old.positions,id:old.id,mode:old.mode,ribbonStyle:old.ribbonStyle||null,baseSize:old.baseSize??30,ribbonLengths:old.ribbonLengths,tierLengths:old.tierLengths,tierPlacementLengths:old.tierPlacementLengths,junctionPositions:old.rebuildPositions?null:old.junctionPositions,legacyLayout:!!old.legacyLayout,legacyRules:!!old.legacyRules,lowerPlacementLength:old.lowerPlacementLength??null,restorePlacement:true});throw error}
- draftWritesBlocked=false;renderControls();metrics();el('draftStatus').textContent='Сцена восстановлена · '+s.createdAt+(s.roomAdjustedFountains?.length?' · высокие фонтаны пересобраны под потолок 3 м':'');msg('Восстановлено '+fountains.length+' фонтана из локального черновика.');return true;
- }catch(err){draftWritesBlocked=true;el('draftStatus').textContent='Ошибка восстановления: '+String(err.message||err)+'. Исходный черновик сохранён. Автосохранение выключено до нажатия «Сохранить сцену». ';console.warn(err);return false}finally{restoringDraft=false}
+ draftWritesBlocked=false;bus.emit('change');bus.emit('draftStatus','Сцена восстановлена · '+s.createdAt+(s.roomAdjustedFountains?.length?' · высокие фонтаны пересобраны под потолок 3 м':''));notify('Восстановлено '+fountains.length+' фонтана из локального черновика.');return true;
+ }catch(err){draftWritesBlocked=true;bus.emit('draftStatus','Ошибка восстановления: '+String(err.message||err)+'. Исходный черновик сохранён. Автосохранение выключено до нажатия «Сохранить сцену». ');console.warn(err);return false}finally{restoringDraft=false}
 }

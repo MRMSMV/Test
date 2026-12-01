@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fffaf8">
-<title>CandySky — Rapier Lab 1.9 · несколько фонтанов · v53</title>
+<title>CandySky — Rapier Lab 1.9 · несколько фонтанов · v55</title>
 <style>
 @@INCLUDE styles/main.css@@
 </style>
@@ -16,6 +16,7 @@
 @@INCLUDE ui/markup.html@@
 <script type="module">
 @@INCLUDE app/core/boot.js@@
+@@INCLUDE app/core/bus.js@@
 @@INCLUDE app/core/constants.js@@
 @@INCLUDE app/engine/foil-shapes.js@@
 @@INCLUDE app/ui/editor-colors.js@@
@@ -31,6 +32,7 @@
 @@INCLUDE app/engine/ribbon-style.js@@
 @@INCLUDE app/engine/fountain-layout.js@@
 @@INCLUDE app/core/state.js@@
+@@INCLUDE app/ui/dom.js@@
 @@INCLUDE app/engine/latex-geometry.js@@
 @@INCLUDE app/engine/room.js@@
 @@INCLUDE app/engine/scene.js@@
@@ -41,9 +43,12 @@
 @@INCLUDE app/engine/sync-select.js@@
 @@INCLUDE app/engine/step.js@@
 @@INCLUDE app/ui/metrics-camera-panel.js@@
+@@INCLUDE app/ui/controls.js@@
 @@INCLUDE app/ui/input.js@@
-@@INCLUDE app/core/loop-buttons.js@@
+@@INCLUDE app/core/loop.js@@
+@@INCLUDE app/ui/buttons.js@@
 @@INCLUDE app/core/draft.js@@
+@@INCLUDE app/core/api.js@@
 @@INCLUDE app/core/init.js@@
 </script>
 </body>

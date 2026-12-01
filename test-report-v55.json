@@ -1,0 +1,41 @@
+{
+  "version": "v55",
+  "buildSha256": "da886d20d7e12be11c06268b31828376058a3e1bf41df480333eb9fc8e281754",
+  "browser": "Chromium / Rapier WASM (Three.js и Rapier подменены локальными копиями тех же версий)",
+  "realIPhoneSafariTested": false,
+  "scope": "рефакторинг без изменения поведения: движок без DOM, шина событий, api.js; встроены потолок и 4-я стена",
+  "layerCheck": "tools/check_layers.py — 0 нарушений",
+  "sameScenarioAsV53": {
+    "boot": true,
+    "addFountain11": true,
+    "addSingle": true,
+    "addCeiling3": true,
+    "replaceTopDigit5": true,
+    "editorStatus": true,
+    "draftStatus": true,
+    "afterReload": true,
+    "errors": true
+  },
+  "scenario": "старт → фонтан 11 → шар с грузиком → 3 под потолок → верхушка: цифра 5 → сохранение → перезагрузка",
+  "v53DraftImported": true,
+  "v53DraftUntouched": "v55 пишет в собственную БД candysky-3d-multifountain-v55-drafts",
+  "apiChecks": {
+    "addFountain": true,
+    "replaceProduct": true,
+    "moveWeight": true,
+    "setRibbonStyle": true,
+    "removeFountain": true,
+    "changeEvents": true
+  },
+  "externalAssetRequests": 0,
+  "embeddedDataIdenticalToV53": {
+    "digits": true,
+    "walls": true,
+    "floor": true
+  },
+  "ceilingAndFourthWallSha256": {
+    "room-ceiling.webp": "b152d0405a45e2d680ba0650b78a0dab8e233e90405f8c914c082216058c1a22",
+    "room-fourth-wall.webp": "e293a47d6d58126c25675b529e133275559059c24e3ea15d1f0db0527a48d14e"
+  },
+  "jsErrors": []
+}

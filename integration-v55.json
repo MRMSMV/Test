@@ -1,0 +1,11 @@
+{
+  "version": "v55",
+  "rollback": "v53",
+  "privateDocumentationIncluded": false,
+  "realIPhoneTested": false,
+  "sha256": {
+    "candysky-rapier-lab-1-v55-engine-api.html": "da886d20d7e12be11c06268b31828376058a3e1bf41df480333eb9fc8e281754",
+    "test-report-v55.json": "9431c3325c6f49f7aa67631bdbfb78be9002360197715b55cd55d9127bc106ab",
+    "version-retention.json": "55976114e2fed868b390a09cae550bc736a63cfbab199e0e5a0b40ca0131e815"
+  }
+}
