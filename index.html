@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fffaf8">
-<title>CandySky — Rapier Lab 1.9 · несколько фонтанов · v60</title>
+<title>CandySky — Rapier Lab 1.9 · несколько фонтанов · v61</title>
 <style>
 :root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#26313a;background:#fffaf8;color-scheme:light}
 *{box-sizing:border-box}
@@ -188,7 +188,8 @@ body.cs-new .topbar,body.cs-new .panel,body.cs-new .panel-toggle,body.cs-new .pa
 .cs-crumbs i{font-style:normal;color:rgba(243,239,236,.32)}
 .cs-headrow{display:flex;align-items:center;gap:10px}
 .cs-up{height:40px;padding:0 12px 0 9px;border-radius:10px;border:1px solid var(--cs-line2);background:rgba(255,255,255,.05);display:inline-flex;align-items:center;gap:6px;font-weight:600!important;font-size:13px!important;white-space:nowrap;align-self:flex-start}
-.cs-title2{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.cs-title2{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cs-headrow .cs-title2{flex:1}
 .cs-title2.r{text-align:right;align-items:flex-end}
 .cs-title2 b{font-size:16px;font-weight:600}
 .cs-title2 small{font-size:12.5px;color:var(--cs-muted)}
@@ -247,6 +248,14 @@ body.cs-new .topbar,body.cs-new .panel,body.cs-new .panel-toggle,body.cs-new .pa
 .cs-toast button{height:32px;padding:0 10px;border-radius:8px;border:0;background:rgba(255,255,255,.1);font-weight:600!important;font-size:12.5px!important;white-space:nowrap}
 .cs-hint{position:fixed;left:50%;transform:translateX(-50%);z-index:5;padding:7px 12px;border-radius:999px;background:rgba(18,17,20,.75);border:1px solid rgba(255,255,255,.12);font-size:12.5px;white-space:nowrap;pointer-events:none}
 .cs-toast[hidden],.cs-hint[hidden]{display:none}
+.cs-hover{position:fixed;inset:0;z-index:4;pointer-events:none}
+.cs-hover[hidden]{display:none}
+.cs-hover-line{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cs-hover-line path{fill:none;stroke:rgba(255,255,255,.75);stroke-width:1}
+.cs-hover-dot{position:absolute;left:0;top:0;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.22)}
+.cs-hover-card{position:absolute;left:0;top:0;width:190px;box-sizing:border-box;padding:10px 12px;border-radius:10px;background:rgba(18,17,20,.92);border:1px solid rgba(255,255,255,.14);display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--cs-muted)}
+.cs-hover-card b{font-size:13px;font-weight:600;color:var(--cs-text)}
+.cs-hover-card em{font-style:normal;font-size:11.5px;color:rgba(243,239,236,.45);margin-top:3px}
 @media (min-width:900px){
  .cs-sheet{left:auto;top:0;width:400px;height:auto!important;border-radius:0;border-top:0;border-left:1px solid var(--cs-line);background:#141316;box-shadow:none;transition:none}
  .cs-handle{display:none}
@@ -262,7 +271,7 @@ body.cs-new .topbar,body.cs-new .panel,body.cs-new .panel-toggle,body.cs-new .pa
 <body>
 <div class="app" id="app">
  <canvas id="view" aria-label="Единая 3D-сцена нескольких фонтанов CandySky"></canvas>
- <header class="topbar"><div class="brand"><strong>CandySky · Фонтаны · v60</strong><small>Несколько композиций · высота сцены 3 м</small></div><div class="state" id="status"><i></i><span id="statusText">Загрузка движка</span></div></header>
+ <header class="topbar"><div class="brand"><strong>CandySky · Фонтаны · v61</strong><small>Несколько композиций · высота сцены 3 м</small></div><div class="state" id="status"><i></i><span id="statusText">Загрузка движка</span></div></header>
  <div class="panel-backdrop" id="panelBackdrop" aria-hidden="true"></div>
  <button type="button" class="panel-toggle" id="panelToggle" aria-controls="labPanel" aria-expanded="false" aria-label="Открыть управление фонтанами"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16M9 4v6M15 14v6"/></svg><span>Управление</span><span class="panel-toggle-count" id="panelToggleCount">0</span></button>
  <section class="panel" id="labPanel" aria-label="Управление фонтанами" aria-hidden="true" inert>
@@ -307,7 +316,7 @@ body.cs-new .topbar,body.cs-new .panel,body.cs-new .panel-toggle,body.cs-new .pa
  <div class="load" id="loading"><h2>Загрузка CandySky 3D</h2><p id="loadText">Подключаю Three.js и Rapier…</p><button id="retry" hidden>Повторить</button><button id="copyError" hidden>Скопировать ошибку</button></div>
 </div>
 <script type="module">
-// CandySky v60: единый экспериментальный мир для нескольких независимых фонтанов.
+// CandySky v61: единый экспериментальный мир для нескольких независимых фонтанов.
 // Оригинальные v16 / v17 / v18 / v19 остаются неизменными файлами.
 // Реальная физика Rapier + XPBD локально, библиотеки тестово загружаются с CDN (не production/offline).
 const THREE_SOURCES=[['jsDelivr · Three.js 0.164.1','https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js']];
@@ -1330,6 +1339,52 @@ function highlightBalloons(ids){const set=new Set(ids);
 // Точка объекта на экране (в пикселях холста) — для выносок и автотестов.
 function screenPointOf(position){const p=position.clone().project(camera),s=renderer.getSize(new THREE.Vector2());return {x:(p.x+1)/2*s.x,y:(1-p.y)/2*s.y,visible:p.z<1}}
 
+// ---- Выделение (v61): остальное затемняется, выбранное рисуется поверх с белым контуром; кольцо грузика ----
+// Три прохода только когда что-то выбрано: сцена → полупрозрачный тёмный слой → выбранное (слой 1) поверх.
+const FOCUS_LAYER=1;
+let focus={ids:new Set(),outline:false,weightId:null},focusApplied=new Map(),focusWeightVisual=null;
+let dimScene=null,dimCamera=null,outlineMaterial=null,weightRing=null;
+function ensureFocusKit(){
+ if(dimScene)return;
+ dimScene=new THREE.Scene();dimCamera=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+ dimScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({color:0x0a090c,transparent:true,opacity:.5,depthTest:false,depthWrite:false,toneMapped:false})));
+ // Контур постоянной толщины в пикселях: задние грани, сдвинутые по нормали в экранных координатах.
+ outlineMaterial=new THREE.ShaderMaterial({uniforms:{resolution:{value:new THREE.Vector2(1,1)},thickness:{value:2.5}},side:THREE.BackSide,
+  vertexShader:'uniform vec2 resolution;uniform float thickness;void main(){vec4 clip=projectionMatrix*modelViewMatrix*vec4(position,1.0);vec2 dir=(projectionMatrix*vec4(normalize(normalMatrix*normal),0.0)).xy;float len=length(dir);dir=len>1e-5?dir/len:vec2(0.0);clip.xy+=dir*thickness*2.0*clip.w/resolution;gl_Position=clip;}',
+  fragmentShader:'void main(){gl_FragColor=vec4(1.0);}'});
+ const flat=(geo,opacity)=>{const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity,depthTest:false,depthWrite:false,toneMapped:false,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.renderOrder=10;return m};
+ weightRing=new THREE.Group();weightRing.add(flat(new THREE.RingGeometry(.15,.163,72),.95),flat(new THREE.RingGeometry(.2,.206,72),.35));
+ const tri=new THREE.Shape();tri.moveTo(0,.034);tri.lineTo(-.028,0);tri.lineTo(.028,0);tri.closePath();const triGeo=new THREE.ShapeGeometry(tri);
+ for(let i=0;i<4;i++){const holder=new THREE.Group();holder.rotation.y=i*Math.PI/2;const t=flat(triGeo,.95);t.position.z=-.228;holder.add(t);weightRing.add(holder)}
+ weightRing.traverse(o=>o.layers.set(FOCUS_LAYER));weightRing.visible=false;scene.add(weightRing);
+ scene.traverse(o=>{if(o.isLight)o.layers.enable(FOCUS_LAYER)});
+}
+function markFocus(visual,outline){
+ const meshes=[];visual.traverse(o=>{if(o.isMesh&&!o.userData.focusHull)meshes.push(o)});
+ for(const o of meshes){o.layers.enable(FOCUS_LAYER);if(outline&&o.geometry?.attributes?.normal){const hull=new THREE.Mesh(o.geometry,outlineMaterial);hull.userData.focusHull=true;hull.layers.set(FOCUS_LAYER);hull.renderOrder=-1;o.add(hull)}}
+}
+function unmarkFocus(visual){
+ const hulls=[];visual.traverse(o=>{if(o.userData.focusHull)hulls.push(o);else if(o.isMesh)o.layers.disable(FOCUS_LAYER)});for(const h of hulls)h.parent?.remove(h);
+}
+function setFocus({balloonIds=[],outline=false,weightId=null}={}){
+ for(const v of focusApplied.values())unmarkFocus(v);focusApplied.clear();if(focusWeightVisual){unmarkFocus(focusWeightVisual);focusWeightVisual=null}
+ focus={ids:new Set(balloonIds),outline,weightId};highlightBalloons([]);
+}
+function renderFrame(){
+ if(!focus.ids.size&&focus.weightId==null){if(weightRing)weightRing.visible=false;renderer.render(scene,camera);return}
+ ensureFocusKit();
+ for(const id of focus.ids){const b=balloons.find(x=>x.id===id);if(b?.visual&&focusApplied.get(id)!==b.visual){const old=focusApplied.get(id);if(old)unmarkFocus(old);markFocus(b.visual,focus.outline);focusApplied.set(id,b.visual)}}
+ const w=focus.weightId!=null?getWeight(focus.weightId):null;
+ if(w?.visual&&focusWeightVisual!==w.visual){if(focusWeightVisual)unmarkFocus(focusWeightVisual);markFocus(w.visual,false);focusWeightVisual=w.visual}
+ weightRing.visible=!!w?.visual;if(w?.visual)weightRing.position.set(w.visual.position.x,.004,w.visual.position.z);
+ renderer.getDrawingBufferSize(outlineMaterial.uniforms.resolution.value);outlineMaterial.uniforms.thickness.value=2.5*renderer.getPixelRatio();
+ renderer.render(scene,camera);
+ const autoClear=renderer.autoClear,background=scene.background;renderer.autoClear=false;
+ renderer.render(dimScene,dimCamera);renderer.clearDepth();
+ scene.background=null;camera.layers.set(FOCUS_LAYER);renderer.render(scene,camera);
+ camera.layers.set(0);scene.background=background;renderer.autoClear=autoClear;
+}
+
 function applyForces(){for(const b of balloons){
  b.body.resetForces(false);if(b.placementMode==='ceiling'&&b.body.isSleeping()&&drag?.id!==b.id)continue;const buoyancy=b.buoyancy??buoyantForceN;let f={x:0,y:buoyancy,z:0};
  if(drag?.kind==='balloon'&&drag.id===b.id&&drag.goal){const p=b.body.translation(),v=b.body.linvel(),goal=drag.goal,mass=b.body.mass(),kp=38,kd=13;
@@ -1474,7 +1529,7 @@ function setupPointer(){const canvas=el('view');
 function animate(now){frameReq=requestAnimationFrame(animate);if(!ready)return;
  const delta=lastFrame?Math.min((now-lastFrame)/1000,.07):DT;lastFrame=now;
  if(!paused&&!testing){accumulator+=delta;let count=0;while(accumulator>=DT&&count<5){step();accumulator-=DT;count++}if(count===5)accumulator=0}
- syncBody();for(const b of balloons)drawRibbon(b);for(const seg of segments)drawRibbon(seg);if(now-lastMetrics>180){lastMetrics=now;bus.emit('metricsTick')}updateFoilReflections(now);renderer.render(scene,camera);
+ syncBody();for(const b of balloons)drawRibbon(b);for(const seg of segments)drawRibbon(seg);if(now-lastMetrics>180){lastMetrics=now;bus.emit('metricsTick')}updateFoilReflections(now);renderFrame();
 }
 function setupButtons(){setupBalloonEditor();setupLooseButtons();setupRibbonStyleControls();el('presetSelect').addEventListener('change',renderControls);
  el('addFountain').addEventListener('click',async()=>{if(!ready||testing)return;try{const kind=Number(el('presetSelect').value),f=await createFountainPlanned(kind,null,{baseSize:Number(el('baseSelect').value)});msg('Добавлен фонтан №'+f.id+': '+kind+' шаров. Общая сцена: '+fountains.length+' фонтана, '+balloons.length+' шаров.')}catch(e){msg(String(e.message||e),true)}});
@@ -1489,7 +1544,7 @@ function setupButtons(){setupBalloonEditor();setupLooseButtons();setupRibbonStyl
 
 
 async function readPreviousDraft(name='candysky-3d-multifountain-v23-drafts'){return new Promise((resolve,reject)=>{const req=indexedDB.open(name,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('scenes'))req.result.createObjectStore('scenes')};req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result,tx=db.transaction('scenes','readonly'),read=tx.objectStore('scenes').get('current');let result;read.onsuccess=()=>{result=read.result};tx.oncomplete=()=>{db.close();resolve(result)};tx.onabort=()=>{db.close();reject(tx.error)}}})}
-const DRAFT_DB='candysky-3d-multifountain-v60-drafts',DRAFT_STORE='scenes',DRAFT_SCHEMA=4;
+const DRAFT_DB='candysky-3d-multifountain-v61-drafts',DRAFT_STORE='scenes',DRAFT_SCHEMA=4;
 let draftSaveTimer=null,dbPromise=null,restoringDraft=false,draftWritesBlocked=false;
 function openDraftDb(){if(!('indexedDB' in window))return Promise.reject(Error('IndexedDB недоступен'));
  if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{const req=indexedDB.open(DRAFT_DB,1);
@@ -1609,7 +1664,9 @@ const api=Object.freeze({
  },
  selectBalloon:id=>selectBalloon(id),
  selectWeight:id=>selectWeight(id),
- highlight:ids=>highlightBalloons(ids),
+ highlight:ids=>setFocus({balloonIds:ids}),
+ focus:opts=>setFocus(opts),
+ hit:(clientX,clientY)=>{const h=hitTest({clientX,clientY,pointerType:'mouse'});return h?.kind==='balloon'?{balloonId:h.balloon.id}:h?.kind==='weight'?{weightId:h.weight.id}:null},
  setViewInset:inset=>setViewInset(inset),
  screenPoint:target=>{const b=target.balloonId!=null?balloons.find(x=>x.id===target.balloonId):null,w=target.weightId!=null?getWeight(target.weightId):null,o=b?.visual||w?.visual;return o?screenPointOf(o.position):null},
  // добавление и удаление
@@ -1719,7 +1776,10 @@ const UI2=(()=>{if(LAB)return null;
   else if(state.level==='fountain'||state.level==='weight')api.select({fountainId:state.fountainId});
   else api.select(null);
   const g=state.fountainId!=null?group(state.fountainId):null;
-  api.highlight(state.level==='balloon'?[state.balloonId]:state.level==='fountain'&&g?g.balloons.map(b=>b.id):[]);
+  // шар — контур и затемнение остального; фонтан — фонтан поверх затемнения; грузик — кольцо и своя композиция
+  const ids=g?g.balloons.map(b=>b.id):[];
+  api.focus(state.level==='balloon'?{balloonIds:[state.balloonId],outline:true}:state.level==='fountain'?{balloonIds:ids}:state.level==='weight'&&g?{balloonIds:ids,weightId:g.weightId}:{});
+  hideHover();
  }
  function up(){
   if(state.level==='catalog')return go('composition');
@@ -1887,20 +1947,55 @@ const UI2=(()=>{if(LAB)return null;
  root.addEventListener('input',e=>{const t=e.target.closest('[data-act="height"]');if(t){const o=body.querySelector('[data-out="h"]');if(o)o.textContent=t.value+' см'}});
  root.addEventListener('change',e=>{const t=e.target.closest('[data-act="height"]');if(t)api.setHeight(state.fountainId,Number(t.value)/100)});
 
+ // ---------- компьютер: выноска при наведении (вариант 4) ----------
+ const view=document.getElementById('view');
+ const hover=document.createElement('div');hover.className='cs-hover';hover.hidden=true;hover.innerHTML='<svg class="cs-hover-line" aria-hidden="true"><path/></svg><span class="cs-hover-dot" aria-hidden="true"></span><div class="cs-hover-card" role="tooltip"><b></b><small></small><em>Клик — выбрать</em></div>';root.append(hover);
+ let hoverTarget=null,hoverFrame=0,lastMove=null;
+ function hideHover(){hoverTarget=null;hover.hidden=true;view.style.cursor=''}
+ function hoverText(t){
+  if(t.weightId!=null){const g=scene().find(x=>x.weightId===t.weightId);return g?['Грузик · '+groupTitle(g),'Тяните, чтобы передвинуть','']:null}
+  const f=findBalloon(t.balloonId);if(!f)return null;const {g,b}=f;
+  const name=g.kind!=='fountain'?groupTitle(g):b.top?'Верхушка':'Ярус '+b.tierIndex;
+  return [name+' · '+colorName(b.product.kind,b.color),b.productLabel,'Клик — выбрать'];
+ }
+ function placeHover(){
+  if(!hoverTarget)return;const p=api.screenPoint(hoverTarget);if(!p||!p.visible){hover.hidden=true;return}
+  const r=view.getBoundingClientRect(),x=r.left+p.x,y=r.top+p.y,left=x>(innerWidth-400)/2;
+  const cx=left?x-250:x+60,cy=Math.max(70,y-86);
+  hover.querySelector('.cs-hover-dot').style.transform=`translate(${x-6}px,${y-6}px)`;
+  const card=hover.querySelector('.cs-hover-card');card.style.transform=`translate(${cx}px,${cy}px)`;
+  const ex=left?cx+190:cx,ey=cy+22;hover.querySelector('.cs-hover-line path').setAttribute('d',`M${x} ${y}L${left?ex+18:ex-18} ${ey}H${ex}`);
+  hover.hidden=false;
+ }
+ function hoverLoop(){hoverFrame=0;if(!hoverTarget)return;placeHover();hoverFrame=requestAnimationFrame(hoverLoop)}
+ view.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'||PHONE()||e.buttons){if(!e.buttons)hideHover();return}
+  lastMove=e;if(lastMove.queued)return;lastMove.queued=true;
+  requestAnimationFrame(()=>{const m=lastMove;if(!m||!api.isReady())return;const t=api.hit(m.clientX,m.clientY);
+   const selected=t&&((t.balloonId!=null&&state.level==='balloon'&&t.balloonId===state.balloonId)||(t.weightId!=null&&state.level==='weight'));
+   if(!t||selected){hideHover();if(t?.weightId!=null)view.style.cursor='grab';return}
+   view.style.cursor=t.weightId!=null?'grab':'pointer';
+   if(hoverTarget&&hoverTarget.balloonId===t.balloonId&&hoverTarget.weightId===t.weightId)return;
+   const txt=hoverText(t);if(!txt){hideHover();return}hoverTarget=t;
+   const card=hover.querySelector('.cs-hover-card');card.querySelector('b').textContent=txt[0];card.querySelector('small').textContent=txt[1];card.querySelector('em').textContent=txt[2];card.querySelector('em').hidden=!txt[2];
+   placeHover();if(!hoverFrame)hoverFrame=requestAnimationFrame(hoverLoop)});
+ });
+ view.addEventListener('pointerleave',hideHover);view.addEventListener('pointerdown',hideHover);
+
  bus.on('ready',()=>{go('composition',{fountainId:null,balloonId:null})});
  return {state,render,go};
 })();
 
-async function initialize(){if(booting||ready)return;booting=true;lastLoadReport='CandySky v60 / '+new Date().toISOString()+'\n'+location.href+'\n';
+async function initialize(){if(booting||ready)return;booting=true;lastLoadReport='CandySky v61 / '+new Date().toISOString()+'\n'+location.href+'\n';
  el('loading').hidden=false;el('retry').hidden=true;el('copyError').hidden=true;
  try{el('loadText').textContent='Подготавливаю утверждённые модели…';await loadDigitModels();el('loadText').textContent='Загружаю Three.js…';THREE=await loadThree();el('loadText').textContent='Загружаю Rapier WASM…';RAPIER=await loadRapier();
   createScene(el('view'));el('loadText').textContent='Подготавливаю оформление комнаты…';await setupRoomWallTextures();await setupRoomFloorTexture();await setupRoomCeilingTexture();await setupFourthWallTexture();if(!pointersBound){setupPointer();pointersBound=true}if(!controlsBound){setupButtons();controlsBound=true}
   ready=true;try{
-   let saved=await draftRecord('get');if(!saved){try{saved=await readPreviousDraft('candysky-3d-multifountain-v56-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v55-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v54-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v53-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v52-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v51-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v50-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v49-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v48-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v45-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v44-drafts')||await readPreviousDraft('candysky-3d-multifountain-v43-drafts')||await readPreviousDraft('candysky-3d-multifountain-v42-drafts')||await readPreviousDraft('candysky-3d-multifountain-v41-drafts')||await readPreviousDraft('candysky-3d-multifountain-v40-drafts')||await readPreviousDraft('candysky-3d-multifountain-v39-drafts')||await readPreviousDraft('candysky-3d-multifountain-v38-drafts')||await readPreviousDraft('candysky-3d-multifountain-v37-drafts')||await readPreviousDraft('candysky-3d-multifountain-v36-drafts')||await readPreviousDraft('candysky-3d-multifountain-v35-drafts')||await readPreviousDraft('candysky-3d-multifountain-v34-drafts')||await readPreviousDraft('candysky-3d-multifountain-v33-drafts')||await readPreviousDraft('candysky-3d-multifountain-v32-drafts')||await readPreviousDraft('candysky-3d-multifountain-v31-drafts')||await readPreviousDraft('candysky-3d-multifountain-v30-drafts')||await readPreviousDraft('candysky-3d-multifountain-v29-drafts')||await readPreviousDraft('candysky-3d-multifountain-v28-drafts')||await readPreviousDraft('candysky-3d-multifountain-v27-drafts')||await readPreviousDraft('candysky-3d-multifountain-v26-drafts')||await readPreviousDraft('candysky-3d-multifountain-v25-drafts')||await readPreviousDraft()||await readPreviousDraft('candysky-3d-multifountain-v21-drafts')}catch(err){console.warn('Предыдущий черновик недоступен',err)}}
+   let saved=await draftRecord('get');if(!saved){try{saved=await readPreviousDraft('candysky-3d-multifountain-v60-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v56-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v55-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v54-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v53-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v52-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v51-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v50-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v49-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v48-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v45-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v44-drafts')||await readPreviousDraft('candysky-3d-multifountain-v43-drafts')||await readPreviousDraft('candysky-3d-multifountain-v42-drafts')||await readPreviousDraft('candysky-3d-multifountain-v41-drafts')||await readPreviousDraft('candysky-3d-multifountain-v40-drafts')||await readPreviousDraft('candysky-3d-multifountain-v39-drafts')||await readPreviousDraft('candysky-3d-multifountain-v38-drafts')||await readPreviousDraft('candysky-3d-multifountain-v37-drafts')||await readPreviousDraft('candysky-3d-multifountain-v36-drafts')||await readPreviousDraft('candysky-3d-multifountain-v35-drafts')||await readPreviousDraft('candysky-3d-multifountain-v34-drafts')||await readPreviousDraft('candysky-3d-multifountain-v33-drafts')||await readPreviousDraft('candysky-3d-multifountain-v32-drafts')||await readPreviousDraft('candysky-3d-multifountain-v31-drafts')||await readPreviousDraft('candysky-3d-multifountain-v30-drafts')||await readPreviousDraft('candysky-3d-multifountain-v29-drafts')||await readPreviousDraft('candysky-3d-multifountain-v28-drafts')||await readPreviousDraft('candysky-3d-multifountain-v27-drafts')||await readPreviousDraft('candysky-3d-multifountain-v26-drafts')||await readPreviousDraft('candysky-3d-multifountain-v25-drafts')||await readPreviousDraft()||await readPreviousDraft('candysky-3d-multifountain-v21-drafts')}catch(err){console.warn('Предыдущий черновик недоступен',err)}}
    if(saved){const restored=await restoreDraft(saved);if(!restored&&!fountains.length)addFountain(7,{x:0,z:0})}
    else addFountain(7,{x:0,z:0});
   }catch(err){draftWritesBlocked=true;el('draftStatus').textContent='Черновик недоступен: '+String(err.message||err)+'. Автосохранение выключено до нажатия «Сохранить сцену». ';if(!fountains.length)addFountain(7,{x:0,z:0})}
-  renderControls();bus.emit('ready');el('offlineStatus').textContent='Тестовый v60: Three.js/Rapier с jsDelivr. Офлайн не готов.';
+  renderControls();bus.emit('ready');el('offlineStatus').textContent='Тестовый v61: Three.js/Rapier с jsDelivr. Офлайн не готов.';
   el('loading').hidden=true;cancelAnimationFrame(frameReq);lastFrame=0;animate(0);msg('Общая сцена готова: '+fountains.length+' фонтан(ов).');
  }catch(err){ready=false;lastLoadReport+='\nОшибка: '+String(err.message||err);el('loadText').textContent='Запуск не удался: '+String(err.message||err)+'; нужен интернет для CDN.';el('retry').hidden=false;el('copyError').hidden=false;msg('Не удалось запустить Rapier',true);console.error(err)}finally{booting=false}
 }
