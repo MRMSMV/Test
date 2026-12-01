@@ -37,6 +37,18 @@ def main():
     pathlib.Path(args[0]).write_bytes(data)
     digest = hashlib.sha256(data).hexdigest()
     print(f'{args[0]}: {len(data)} байт, sha256 {digest}')
+    # проверка синтаксиса модуля (нужен node): битая сборка не должна уйти дальше
+    try:
+        import subprocess, tempfile
+        text = data.decode('utf-8'); i = text.index('<script type="module">') + len('<script type="module">'); j = text.index('</script>', i)
+        code = re.sub(r"'[A-Za-z0-9+/=]{2000,}'", "''", text[i:j])
+        with tempfile.NamedTemporaryFile('w', suffix='.mjs', delete=False, encoding='utf-8') as f: f.write(code)
+        r = subprocess.run(['node', '--check', f.name], capture_output=True, text=True)
+        if r.returncode != 0:
+            raise SystemExit('ОШИБКА СИНТАКСИСА в модуле:\n' + r.stderr[:800])
+        print('Синтаксис модуля в порядке')
+    except FileNotFoundError:
+        print('node не найден — синтаксис не проверен')
     if '--check' in args:
         ref = pathlib.Path(args[args.index('--check') + 1]).read_bytes()
         if ref != data:

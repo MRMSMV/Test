@@ -1960,7 +1960,7 @@ const UI2=(()=>{if(LAB)return null;
  function layout(){
   const collapsed=!PHONE()&&state.desktopHidden;document.body.classList.toggle('cs-panel-hidden',collapsed);
   if(PHONE()){const h=dragH??snapHeight(state.snap);sheet.style.height=h+'px';sheet.dataset.snap=dragH!=null?'drag':state.snap;sheet.classList.toggle('dragging',dragH!=null);
-   applyInset({bottom:snapHeight('low'),right:0}); // постоянный сдвиг: шторка накрывает сцену, но кадр не скачетhintEl.style.bottom=(h+12)+'px';toastEl.style.bottom=(h+12)+'px'}
+   applyInset({bottom:snapHeight('low'),right:0}); /* постоянный сдвиг: шторка накрывает сцену, но кадр не скачет */hintEl.style.bottom=(h+12)+'px';toastEl.style.bottom=(h+12)+'px'}
   else{sheet.style.height='';sheet.dataset.snap='side';applyInset({bottom:0,right:collapsed?0:400});hintEl.style.bottom='';toastEl.style.bottom=''}
  }
  // жест: шапка (ручка + крошки) — всегда; содержимое — только вниз и только если прокручено до верха
