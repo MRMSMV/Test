@@ -93,7 +93,7 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
  if(await p.evaluate(()=>!!window.__candyApi.rotateGroup)){
   const g0=(await scene(p))[0];q=await pt(p,{weightId:g0.weightId});await p.mouse.click(q.x,q.y);await p.waitForTimeout(600);
   ok((await level(p)).endsWith('Грузик'),'грузик выбран для поворота');
-  const ang=()=>p.evaluate(()=>{const f=window.__candyMultiDiagnostics().fountains[0],w=f.weight;let sx=0,sz=0;f.positions.slice(1).forEach(q=>{const t=Math.atan2(q.z-w.z,q.x-w.x);sx+=Math.cos(t);sz+=Math.sin(t)});return Math.atan2(sz,sx)}),a0=await ang(); // поворот группы — по шарам ярусов вокруг грузика (верхушка на ленте может сама крутиться)
+  const ang=()=>p.evaluate(()=>{const f=window.__candyMultiDiagnostics().fountains[0],w=f.weight,q=f.positions[1];return Math.atan2(q.z-w.z,q.x-w.x)}),a0=await ang(); // поворот группы — по одному шару яруса вокруг грузика (ярусы симметричны, среднее не годится; верхушка на ленте крутится сама)
   const c=await p.evaluate(()=>window.__candyMultiDiagnostics().fountains[0].weight);
   const sp=phi=>p.evaluate(([x,z])=>window.__candyApi.floorScreenPoint(x,z),[c.x+.36*Math.cos(phi),c.z+.36*Math.sin(phi)]);
   let r=await sp(Math.PI/2);await p.mouse.move(r.x,r.y);await p.mouse.down();
