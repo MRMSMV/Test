@@ -87,8 +87,8 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
  const w1=await p.evaluate(()=>window.__candyMultiDiagnostics().fountains[0].weight);
  ok(Math.hypot(w1.x-w0.x,w1.z-w0.z)>.1,'драг за грузик передвинул фонтан');
  ok((await level(p)).endsWith('Грузик'),'выбран грузик');
- await p.click('.cs-undo');await p.waitForTimeout(3000);
- const w2=await p.evaluate(()=>window.__candyMultiDiagnostics().fountains[0].weight);ok(Math.hypot(w2.x-w0.x,w2.z-w0.z)<.05,'отмена вернула грузик на место');
+ await p.click('.cs-undo');
+ ok(await p.waitForFunction(w0=>{const w=window.__candyMultiDiagnostics().fountains[0].weight;return Math.hypot(w.x-w0.x,w.z-w0.z)<.05},w0,{timeout:30000}).then(()=>true,()=>false),'отмена плавно вернула грузик на место');
  // поворот за кольцо грузика (v63+): протяжка по кольцу, отмена, «Лицом к камере»
  if(await p.evaluate(()=>!!window.__candyApi.rotateGroup)){
   const g0=(await scene(p))[0];q=await pt(p,{weightId:g0.weightId});await p.mouse.click(q.x,q.y);await p.waitForTimeout(600);
