@@ -97,7 +97,7 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
   await p.mouse.move(r.x,r.y);await p.mouse.down();await p.mouse.move(r.x,r.y+190,{steps:10});await p.mouse.up()}
  await p.waitForFunction(()=>{const h=document.querySelector('.cs-sheet').getBoundingClientRect().height;return h<330&&h>200},null,{timeout:15000});await p.waitForTimeout(300);
  // кадр плавно подстраивается под высоту шторки — ждём, пока точка грузика на экране перестанет двигаться
- for(let i=0,prev=null;i<40;i++){const c=await pt(p,{weightId:f.weightId});if(prev&&Math.hypot(c.x-prev.x,c.y-prev.y)<.5)break;prev=c;await p.waitForTimeout(250)}
+ for(let i=0,prev=null,calm=0;i<60;i++){const c=await pt(p,{weightId:f.weightId});calm=prev&&Math.hypot(c.x-prev.x,c.y-prev.y)<.5?calm+1:0;if(calm>=2)break;prev=c;await p.waitForTimeout(600)} // программный рендер медленный: ждём, пока кадр точно встал
  const w0=await p.evaluate(()=>window.__candyMultiDiagnostics().fountains[0].weight);
  console.log('  [диагностика грузика]',JSON.stringify(await p.evaluate(id=>{const q=window.__candyApi.screenPoint({weightId:id}),e=document.elementFromPoint(q.x,q.y),sh=document.querySelector('.cs-sheet');return {q,el:e.tagName+'.'+e.className,snap:sh.dataset.snap,top:Math.round(sh.getBoundingClientRect().top),hit:window.__candyApi.hit(q.x,q.y)}},f.weightId)));
  q=await pt(p,{weightId:f.weightId});await p.mouse.move(q.x,q.y);await p.mouse.down();await p.mouse.move(q.x+70,q.y+20,{steps:10});await p.mouse.up();await p.waitForTimeout(2500);
