@@ -26,7 +26,8 @@ body.cs-new .topbar,body.cs-new .panel,body.cs-new .panel-toggle,body.cs-new .pa
 .cs-crumbs i{font-style:normal;color:rgba(243,239,236,.32)}
 .cs-headrow{display:flex;align-items:center;gap:10px}
 .cs-up{height:40px;padding:0 12px 0 9px;border-radius:10px;border:1px solid var(--cs-line2);background:rgba(255,255,255,.05);display:inline-flex;align-items:center;gap:6px;font-weight:600!important;font-size:13px!important;white-space:nowrap;align-self:flex-start}
-.cs-title2{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.cs-title2{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cs-headrow .cs-title2{flex:1}
 .cs-title2.r{text-align:right;align-items:flex-end}
 .cs-title2 b{font-size:16px;font-weight:600}
 .cs-title2 small{font-size:12.5px;color:var(--cs-muted)}
