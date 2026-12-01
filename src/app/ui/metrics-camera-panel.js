@@ -7,7 +7,7 @@ function metrics(){if(!ready)return;const f=selectedFountain();
 }
 
 function updateCamera(){const target=new THREE.Vector3(0,1.2,0),a=orbit.yaw,p=orbit.pitch,dist=orbit.distance;
- camera.position.set(target.x+dist*Math.sin(a)*Math.cos(p),target.y+dist*Math.sin(p),target.z+dist*Math.cos(a)*Math.cos(p));camera.lookAt(target)}
+ camera.position.set(target.x+dist*Math.sin(a)*Math.cos(p),target.y+dist*Math.sin(p),target.z+dist*Math.cos(a)*Math.cos(p));camera.lookAt(orbit.look?new THREE.Vector3(...orbit.look):target)} /* look — взгляд камеры на время заставки, иначе центр комнаты */
 function resize(){if(!renderer)return;const r=el('view').getBoundingClientRect(),w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();applyViewInset()}
 function updateSceneViewport(){resize()}
 window.addEventListener('resize',updateSceneViewport);window.addEventListener('orientationchange',()=>requestAnimationFrame(updateSceneViewport));window.visualViewport?.addEventListener('resize',updateSceneViewport);

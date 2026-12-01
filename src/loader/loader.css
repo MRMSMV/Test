@@ -26,6 +26,8 @@ html.cs-boot #loading{display:none!important}
 /* подпись не обводится: проявляется с подъёмом на 7 px */
 .csl-subw{position:absolute;inset:0;opacity:0;transform:translateY(7px);transition:opacity .6s cubic-bezier(.65,0,.35,1),transform .6s cubic-bezier(.65,0,.35,1)}
 .csl.subon .csl-subw{opacity:1;transform:none}
+/* уход логотипа — после «subon», иначе подпись остаётся висеть поверх 3D-стены (у правил одинаковый вес) */
+.csl.subon.nologo .csl-subw{opacity:0;transition:opacity .35s cubic-bezier(.65,0,.35,1)}
 .csl-text{position:absolute;left:24px;right:24px;bottom:calc(26px + env(safe-area-inset-bottom,0px));margin:0;text-align:center;font-size:12px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.55);transition:opacity .4s}
 .csl.wall .csl-text{opacity:0}
 .csl.err .csl-text{color:#f3efec;font-size:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));opacity:1}

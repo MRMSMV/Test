@@ -415,12 +415,12 @@ const color=v==='latex'?api.palette('latex')[0].color:0xffbf40;if(v!=='latex')pr
   await L.logo;
   const t0=performance.now();while(!api.scene().length&&performance.now()-t0<8000)await wait(100); // первая композиция строится в фоне
   const P=L.pose(),d1=P.distance/L.PUSH,d2=d1/1.05,view=document.getElementById('view');
-  api.setViewInset({bottom:0,right:0});api.setOrbit({yaw:P.yaw,pitch:P.pitch,distance:d1});await frames(3);
+  api.setViewInset({bottom:0,right:0});api.setOrbit({yaw:P.yaw,pitch:P.pitch,distance:d1,look:L.LOOK});await frames(3);
   L.reveal();await wait(650);L.dropLogo();await wait(300);                       // стена в темноте, логотип уже настоящий (3D)
   await tween(1000,e=>api.setOrbit({distance:d1+(d2-d1)*e}));                    // едва заметный наезд на 5 %
   L.scrimOff();                                                                  // отъезд: тень уходит, комната высветляется
-  await tween(1400,(e,k)=>{api.setOrbit({distance:d2+(P.distance-d2)*e});const b=k<.45?k/.45*5:k<.8?5-(k-.45)/.35*4.5:.5*(1-(k-.8)/.2);view.style.filter=b>.05?`blur(${b.toFixed(2)}px)`:''});
-  view.style.filter='';L.remove();document.body.classList.remove('cs-intro');
+  await tween(1400,(e,k)=>{api.setOrbit({distance:d2+(P.distance-d2)*e,look:L.LOOK.map((v,i)=>v+([0,1.2,0][i]-v)*e)});const b=k<.45?k/.45*5:k<.8?5-(k-.45)/.35*4.5:.5*(1-(k-.8)/.2);view.style.filter=b>.05?`blur(${b.toFixed(2)}px)`:''});
+  api.setOrbit({look:null});view.style.filter='';L.remove();document.body.classList.remove('cs-intro');
   applyInset(PHONE()?{bottom:CAP_INSET,right:0}:{bottom:state.desktopHidden?CAP_INSET:0,right:state.desktopHidden?0:400},550);layout();
  }
  bus.on('ready',()=>{go('composition',{fountainId:null,balloonId:null});intro()});

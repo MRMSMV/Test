@@ -9,10 +9,18 @@ const ok=(c,m)=>{if(!c)throw Error('ПРОВАЛ: '+m);console.log('ok —',m)};
 async function open(browser,viewport,dsf){const ctx=await browser.newContext({viewport,deviceScaleFactor:dsf,hasTouch:false});
  await ctx.route('https://cdn.jsdelivr.net/**',r=>{const k=Object.keys(CDN).find(k=>r.request().url().includes(k));return k?r.fulfill({path:path.join(vendor,CDN[k]),contentType:'text/javascript'}):r.abort()});
  const page=await ctx.newPage();page.setDefaultTimeout(8000);current=page;page.errors=[];page.on('pageerror',e=>page.errors.push(e.message));page.on('console',m=>{if(m.type()==='error')page.errors.push(m.text())});
+ // Заставка: логотип по центру экрана; при уходе логотипа гаснет и надпись, и подпись «Студия воздушных шаров».
+ await page.addInitScript(()=>{const R=window.__loaderCheck={};const t=setInterval(()=>{const root=document.getElementById('csl');if(!root||root.hidden)return;
+  const w=root.querySelector('.csl-word'),s=root.querySelector('.csl-sub');if(!w||!s)return;
+  if(root.classList.contains('tex')&&!R.center){const a=w.getBoundingClientRect(),b=s.getBoundingClientRect();R.center={dx:(Math.min(a.left,b.left)+Math.max(a.right,b.right))/2-innerWidth/2,dy:(Math.min(a.top,b.top)+Math.max(a.bottom,b.bottom))/2-innerHeight/2}}
+  if(root.classList.contains('nologo')&&!R.gone){R.gone=true;setTimeout(()=>{R.word=+getComputedStyle(w).opacity;R.sub=+getComputedStyle(root.querySelector('.csl-subw')).opacity;clearInterval(t)},700)}},40)});
  await page.goto(base+name,{timeout:180000,waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__candyApi&&window.__candyApi.isReady()&&window.__candyApi.scene().length>0&&!document.body.classList.contains('cs-intro'),null,{timeout:240000});
  await page.evaluate(()=>{window.__events=[];for(const ev of['message','editorStatus'])window.__candyApi.on(ev,d=>window.__events.push(ev+': '+JSON.stringify(d)));
   new MutationObserver(()=>{const t=document.querySelector('.cs-toast');if(t&&!t.hidden)window.__events.push('toast: '+t.innerText.replace(/\s+/g,' '))}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']})});
+ const lc=await page.evaluate(()=>window.__loaderCheck);
+ ok(lc.center&&Math.abs(lc.center.dx)<=12&&Math.abs(lc.center.dy)<=12,'заставка: логотип по центру экрана '+JSON.stringify(lc.center&&{dx:Math.round(lc.center.dx),dy:Math.round(lc.center.dy)}));
+ ok(lc.word===0&&lc.sub===0,'заставка: подпись гаснет вместе с логотипом '+JSON.stringify({надпись:lc.word,подпись:lc.sub}));
  await page.waitForTimeout(2500);return page}
 let base,current=null;
 const level=p=>p.evaluate(()=>document.querySelector('.cs-crumbs')?.innerText.replace(/\s+/g,' ').trim());

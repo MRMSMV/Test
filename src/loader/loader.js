@@ -13,9 +13,13 @@
  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>{const l=Math.hypot(...a);return a.map(v=>v/l)};
  // центральная стена: текстура 2000×1200 на 5×3 м, плоскость z = −2,499, смотрит на +z
  const wall=(u,v)=>[u/2000*5-2.5,3-v/1200*3,-2.499];
+ // Логотип на стене-картине стоит правее и выше центра кадра. На заставке камера (с того же места) смотрит
+ // прямо в центр логотипа — он ровно посередине экрана; при отъезде взгляд плавно возвращается к центру комнаты.
+ // По горизонтали — визуальный центр (надпись весит вдвое больше подписи), по вертикали — середина блока «надпись + подпись».
+ const LOOK=(()=>{const m=L.crop.main,s=L.crop.sub,u=(2*(m[0]+m[2]/2)+(s[0]+s[2]/2))/3,top=Math.min(m[1],s[1]),bot=Math.max(m[1]+m[3],s[1]+s[3]);return wall(u,(top+bot)/2)})();
  function project(pts,o,W,H){
   const p=[TARGET[0]+o.distance*Math.sin(o.yaw)*Math.cos(o.pitch),TARGET[1]+o.distance*Math.sin(o.pitch),TARGET[2]+o.distance*Math.cos(o.yaw)*Math.cos(o.pitch)];
-  const f=norm(sub(TARGET,p)),r=norm(cross(f,[0,1,0])),u=cross(r,f),t=Math.tan(FOV*Math.PI/360),asp=W/H;
+  const f=norm(sub(LOOK,p)),r=norm(cross(f,[0,1,0])),u=cross(r,f),t=Math.tan(FOV*Math.PI/360),asp=W/H;
   return pts.map(X=>{const v=sub(X,p),z=dot(v,f);return [(dot(v,r)/(z*t*asp)+1)/2*W,(1-dot(v,u)/(z*t))/2*H]});
  }
  // прямоугольник w×h → четырёхугольник q (гомография → CSS matrix3d)
@@ -57,7 +61,7 @@
   later((LAG+FILL+.55+6.5)*1000,()=>{if(!handed&&!failed)text.textContent='Медленное соединение — загрузка займёт больше времени'});
  }));
  window.CSLoader={
-  pose,PUSH,logo,
+  pose,PUSH,LOOK,logo,
   // стена проявляется в темноте: фон уходит, остаётся тень-виньетка вокруг логотипа
   reveal(){handed=true;text.textContent='Загружаем конструктор';root.classList.add('wall')},
   dropLogo(){root.classList.add('nologo')},
