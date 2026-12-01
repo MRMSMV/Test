@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fffaf8">
-<title>CandySky — Rapier Lab 1.9 · несколько фонтанов · v65.4</title>
+<title>CandySky — Rapier Lab 1.9 · несколько фонтанов · v65.5</title>
 <style>
 :root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#26313a;background:#fffaf8;color-scheme:light}
 *{box-sizing:border-box}
@@ -201,6 +201,7 @@ body.cs-sheet-drag .cs-shell,body.cs-sheet-drag .cs-shell i{transition:none}
 body.cs-intro #cs .cs-shell{display:none}
 .cs-handle{display:flex;justify-content:center;padding:10px 0 8px;touch-action:none;cursor:grab;flex:none}
 .cs-sheet .cs-head{touch-action:none}
+.cs-ar{justify-content:center;height:44px} /* AR-пробник */
 .cs-sheet.dragging{transition:none!important} /* за пальцем — без анимации */
 .cs-sheet[data-snap="peek"]:not(.is-cap) .cs-body{overflow:hidden}
 .cs-sheet[data-snap="peek"]:not(.is-cap) .cs-foot{display:none} /* пока шторка уходит в капсулу, внутри ничего не перестраивается */
@@ -501,7 +502,7 @@ const CS_LOGO={"crop":{"main":[506,256,1026,544],"sub":[640,740,817,140]},"tex":
  <div class="load" id="loading"><h2>Загрузка CandySky 3D</h2><p id="loadText">Подключаю Three.js и Rapier…</p><button id="retry" hidden>Повторить</button><button id="copyError" hidden>Скопировать ошибку</button></div>
 </div>
 <script type="module">
-// CandySky v65.4: единый экспериментальный мир для нескольких независимых фонтанов.
+// CandySky v65.5: единый экспериментальный мир для нескольких независимых фонтанов.
 // Оригинальные v16 / v17 / v18 / v19 остаются неизменными файлами.
 // Реальная физика Rapier + XPBD локально, библиотеки тестово загружаются с CDN (не production/offline).
 const THREE_SOURCES=[['jsDelivr · Three.js 0.164.1','https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js']];
@@ -1949,7 +1950,9 @@ const api=Object.freeze({
  balloons:()=>balloons,
  diagnostics:()=>window.__candyMultiDiagnostics(),
  // Стенд физики: опыты в том же мире и эталон «как в жизни». Меняет сцену — только для проверки.
- bench:(names,opts)=>runPhysicsBench(names,opts),benchExperiments:()=>Object.keys(BENCH_EXPERIMENTS),
+ bench:(names,opts)=>runPhysicsBench(names,opts),
+ // AR-пробник: USDZ текущей композиции (масштаб 1:1) для Quick Look на iPhone
+ exportAR:()=>exportARBlob(),benchExperiments:()=>Object.keys(BENCH_EXPERIMENTS),
 });
 window.__candyApi=api; // для автотестов, как __candyMultiDiagnostics
 
@@ -1966,6 +1969,7 @@ const UI2=(()=>{if(LAB)return null;
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const hex=c=>'#'+c.toString(16).padStart(6,'0');
  const ICON={
+  ar:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.8 13.5 5v6L8 14.2 2.5 11V5z"/><path d="M2.5 5 8 8.2 13.5 5M8 8.2v6"/></svg>',
   back:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>',
   up:'<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 12V2M3 6l4-4 4 4"/></svg>',
   chev:'<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" class="cs-chev"><path d="m4 2 4 4-4 4"/></svg>',
@@ -2168,6 +2172,7 @@ const UI2=(()=>{if(LAB)return null;
   return `<div class="cs-head">${crumbs([['Композиция']])}<span class="cs-headtools"><small>${s.length} ${s.length===1?'объект':s.length<5&&s.length?'объекта':'объектов'}</small><button type="button" class="cs-icon ghost cs-mini" data-act="catalog" aria-label="Добавить">${ICON.plus}</button></span></div>
    <div class="cs-list">${rows||'<p class="cs-empty">Комната пустая — добавьте первый объект.</p>'}</div>
    <button type="button" class="cs-add" data-act="catalog">${ICON.plus}Добавить</button>
+   ${s.length?`<button type="button" class="cs-opt cs-ar" data-act="ar">${ICON.ar}Посмотреть у себя в комнате</button>`:''}
    <p class="cs-note">Нажмите на шар в сцене, чтобы изменить его. Грузик можно тянуть.</p>`;
  }
  function renderCatalog(){
@@ -2287,6 +2292,12 @@ const UI2=(()=>{if(LAB)return null;
  root.addEventListener('keydown',e=>{const t=e.target.closest?.('g[data-act]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 
  // ---------- действия ----------
+ // AR-пробник: композиция в настоящем размере у себя в комнате (iPhone — Quick Look; масштаб закреплён 1:1)
+ function openAR(){return run(async()=>{hint('Готовим AR…',8000);const {blob,bytes,size}=await api.exportAR();hint('');
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  if(a.relList?.supports?.('ar')){a.rel='ar';a.href=url+'#allowsContentScaling=0';a.appendChild(document.createElement('img'));document.body.append(a);a.click();a.remove()}
+  else{a.href=url;a.download='candysky-ar.usdz';document.body.append(a);a.click();a.remove();toast(`AR открывается на iPhone в Safari. Файл сохранён (${(bytes/1048576).toFixed(1)} МБ, ${size.x.toFixed(2)}×${size.z.toFixed(2)}×${size.y.toFixed(2)} м)`)}
+  setTimeout(()=>URL.revokeObjectURL(url),60000)})}
  async function run(fn){if(state.busy)return;state.busy=true;render();syncUndo();try{return await fn()}catch(e){toast(String(e?.message||e))}finally{state.busy=false;render();syncUndo()}}
  async function recolor(ids,color,offer){
   const before=snapBalloons(ids),done=await run(()=>api.recolor(ids,color));if(done)remember('цвет',restoreBalloons(before));
@@ -2307,6 +2318,7 @@ const UI2=(()=>{if(LAB)return null;
   const t=e.target.closest('[data-act]');if(!t||t.disabled)return;const a=t.dataset.act,v=t.dataset.v;
   if(a==='up')return up();
   if(a==='catalog')return go('catalog');
+  if(a==='ar')return openAR();
   if(a==='to-composition')return go('composition',{fountainId:null,balloonId:null});
   if(a==='to-fountain')return go('fountain',{balloonId:null});
   if(a==='open-group'){const g=group(Number(t.dataset.id));if(!g)return;return g.kind==='fountain'?go('fountain',{fountainId:g.id,balloonId:null}):go('balloon',{fountainId:g.id,balloonId:g.balloons[0].id})}
@@ -2399,7 +2411,7 @@ const color=v==='latex'?api.palette('latex')[0].color:0xffbf40;if(v!=='latex')pr
  return {state,render,go};
 })();
 
-async function initialize(){if(booting||ready)return;booting=true;lastLoadReport='CandySky v65.4 / '+new Date().toISOString()+'\n'+location.href+'\n';
+async function initialize(){if(booting||ready)return;booting=true;lastLoadReport='CandySky v65.5 / '+new Date().toISOString()+'\n'+location.href+'\n';
  el('loading').hidden=false;el('retry').hidden=true;el('copyError').hidden=true;
  try{el('loadText').textContent='Подготавливаю утверждённые модели…';await loadDigitModels();el('loadText').textContent='Загружаю Three.js…';THREE=await loadThree();el('loadText').textContent='Загружаю Rapier WASM…';RAPIER=await loadRapier();
   createScene(el('view'));el('loadText').textContent='Подготавливаю оформление комнаты…';await setupRoomWallTextures();await setupRoomFloorTexture();await setupRoomCeilingTexture();await setupFourthWallTexture();if(!pointersBound){setupPointer();pointersBound=true}if(!controlsBound){setupButtons();controlsBound=true}
@@ -2408,7 +2420,7 @@ async function initialize(){if(booting||ready)return;booting=true;lastLoadReport
    if(saved){const restored=await restoreDraft(saved);if(!restored&&!fountains.length)addFountain(7,{x:0,z:0})}
    else addFountain(7,{x:0,z:0});
   }catch(err){draftWritesBlocked=true;el('draftStatus').textContent='Черновик недоступен: '+String(err.message||err)+'. Автосохранение выключено до нажатия «Сохранить сцену». ';if(!fountains.length)addFountain(7,{x:0,z:0})}
-  renderControls();bus.emit('ready');el('offlineStatus').textContent='Тестовый v65.4: Three.js/Rapier с jsDelivr. Офлайн не готов.';
+  renderControls();bus.emit('ready');el('offlineStatus').textContent='Тестовый v65.5: Three.js/Rapier с jsDelivr. Офлайн не готов.';
   el('loading').hidden=true;cancelAnimationFrame(frameReq);lastFrame=0;animate(0);msg('Общая сцена готова: '+fountains.length+' фонтан(ов).');
  }catch(err){window.CSLoader?.fail(String(err.message||err));ready=false;lastLoadReport+='\nОшибка: '+String(err.message||err);el('loadText').textContent='Запуск не удался: '+String(err.message||err)+'; нужен интернет для CDN.';el('retry').hidden=false;el('copyError').hidden=false;msg('Не удалось запустить Rapier',true);console.error(err)}finally{booting=false}
 }
@@ -2653,6 +2665,61 @@ async function runPhysicsBench(names=Object.keys(BENCH_EXPERIMENTS),opts={}){
  if(testing)throw Error('Стенд уже идёт');testing=true;const results={version:'v65',real:BENCH_REAL,engine:{air:AIR_DENSITY,helium:.1786,linearDamping:FOUNTAIN_LINEAR_DAMPING,angularDamping:FOUNTAIN_ANGULAR_DAMPING,friction:FOUNTAIN_BALLOON_FRICTION,dt:DT},experiments:{}};
  try{for(const n of names){const t0=performance.now();try{results.experiments[n]=await BENCH_EXPERIMENTS[n](opts[n]||{})}catch(e){results.experiments[n]={error:String(e?.message||e)}}results.experiments[n].ms=Math.round(performance.now()-t0);bus.emit('benchProgress',{name:n})}}
  finally{benchClear();testing=false}return results;
+}
+
+// AR-пробник (v65.5): снимок композиции в USDZ для просмотра в комнате на iPhone (Quick Look), масштаб 1:1 закреплён.
+// Берём то, что сейчас стоит в сцене (шары, грузики, ленты), в текущей позе — без комнаты, подсветки и выделения.
+// Экспорт — штатный USDZExporter из Three.js 0.164.1; он импортирует 'three' по имени, поэтому подключаем его
+// через подмену адресов на ту же копию Three.js, что у конструктора (иначе была бы вторая библиотека).
+let usdzExporterModule=null;
+async function loadUSDZExporter(){
+ if(usdzExporterModule)return usdzExporterModule;
+ const threeUrl=THREE_SOURCES[0][1],base=threeUrl.replace(/build\/three\.module\.js$/,'examples/jsm/');
+ const get=async p=>{const r=await fetch(base+p);if(!r.ok)throw Error('Не удалось загрузить модуль AR ('+p+')');return r.text()};
+ const fix=s=>s.replace(/from\s+'three'/g,`from '${threeUrl}'`);
+ const asUrl=s=>URL.createObjectURL(new Blob([s],{type:'text/javascript'}));
+ const textureUtils=asUrl(fix(await get('utils/TextureUtils.js')));
+ const src=fix(await get('exporters/USDZExporter.js')).replace(`'../libs/fflate.module.js'`,`'${base}libs/fflate.module.js'`).replace(`'./../utils/TextureUtils.js'`,`'${textureUtils}'`);
+ usdzExporterModule=await import(asUrl(src));return usdzExporterModule;
+}
+// USDZ не знает двусторонних материалов: замкнутую поверхность, смотрящую наружу, оставляем; смотрящую внутрь — переворачиваем;
+// открытую (ленты, швы, клапаны) — дублируем обратной стороной. Работаем на копиях, сцену не трогаем.
+function arOneSided(g,cache){
+ if(cache.has(g.uuid))return cache.get(g.uuid);
+ let geo=g.index?g:g.clone().setIndex([...Array(g.attributes.position.count).keys()]);if(!geo.attributes.normal){geo=geo.clone();geo.computeVertexNormals()}
+ const pos=geo.attributes.position,nor=geo.attributes.normal,n=pos.count;if(!geo.boundingBox)geo.computeBoundingBox();const c=geo.boundingBox.getCenter(new THREE.Vector3());
+ let out=0,cnt=0;const step=Math.max(1,Math.floor(n/2000));for(let i=0;i<n;i+=step){const d=(pos.getX(i)-c.x)*nor.getX(i)+(pos.getY(i)-c.y)*nor.getY(i)+(pos.getZ(i)-c.z)*nor.getZ(i);out+=Math.sign(d);cnt++}
+ const score=out/Math.max(1,cnt),idx=Array.from(geo.index.array),flip=a=>{const r=[];for(let i=0;i<a.length;i+=3)r.push(a[i],a[i+2],a[i+1]);return r};
+ let res;
+ if(score>.85)res=geo;
+ else{const flipped=score<-.85,res2=new THREE.BufferGeometry();
+  for(const name of ['position','normal','uv']){const at=geo.attributes[name];if(!at)continue;const src=Array.from(at.array),k=at.itemSize;
+   const arr=name==='normal'?(flipped?src.map(v=>-v):src.concat(src.map(v=>-v))):(flipped?src:src.concat(src));res2.setAttribute(name,new THREE.Float32BufferAttribute(arr,k))}
+  res2.setIndex(flipped?flip(idx):idx.concat(flip(idx).map(v=>v+n)));res=res2}
+ cache.set(g.uuid,res);return res;
+}
+// Сцена для AR: копии видимых объектов, центр композиции — в начале координат на полу (там Quick Look её и поставит).
+function arSnapshot(){
+ const root=new THREE.Group(),objects=[],geoCache=new Map(),matCache=new Map();
+ for(const w of weights)if(w.visual)objects.push(w.visual);
+ for(const b of balloons){if(b.visual)objects.push(b.visual);if(b.ribbon?.mesh)objects.push(b.ribbon.mesh)}
+ for(const s of segments)if(s.ribbon?.mesh)objects.push(s.ribbon.mesh);
+ if(!objects.length)throw Error('Сцена пустая — добавьте композицию');
+ const box=new THREE.Box3();for(const o of objects){o.updateMatrixWorld(true);box.expandByObject(o)}
+ const cx=(box.min.x+box.max.x)/2,cz=(box.min.z+box.max.z)/2;
+ for(const o of objects){const c=o.clone(true);
+  // без служебного: контур выделения, тень-подложка грузика, всё не PBR (подсветка, линии)
+  const drop=[];c.traverse(x=>{if(x.userData?.focusHull||x.userData?.contactShadow||(x.isMesh&&!(x.material?.isMeshStandardMaterial)))drop.push(x)});drop.forEach(x=>x.parent?.remove(x));
+  c.traverse(x=>{if(!x.isMesh||x.material?.side!==THREE.DoubleSide)return;x.geometry=arOneSided(x.geometry,geoCache);
+   if(!matCache.has(x.material.uuid)){const m=x.material.clone();m.side=THREE.FrontSide;matCache.set(x.material.uuid,m)}x.material=matCache.get(x.material.uuid)});
+  c.matrixAutoUpdate=false;c.matrix.copy(o.matrixWorld);root.add(c)}
+ root.position.set(-cx,0,-cz);root.updateMatrixWorld(true);
+ return {root,size:{x:box.max.x-box.min.x,y:box.max.y,z:box.max.z-box.min.z}};
+}
+async function exportARBlob(){
+ const {USDZExporter}=await loadUSDZExporter(),{root,size}=arSnapshot();
+ const data=await new USDZExporter().parseAsync(root,{quickLookCompatible:true,maxTextureSize:1024,ar:{anchoring:{type:'plane'},planeAnchoring:{alignment:'horizontal'}}});
+ return {blob:new Blob([data],{type:'model/vnd.usdz+zip'}),bytes:data.byteLength,size};
 }
 
 const packingCancelButton=document.createElement('button');packingCancelButton.type='button';packingCancelButton.id='cancelFountainPacking';packingCancelButton.textContent='Отменить расчёт';packingCancelButton.hidden=true;el('replaceBalloon').after(packingCancelButton);packingCancelButton.addEventListener('click',()=>{const f=selectedFountain();if(f)cancelFountainPacking(f)});
