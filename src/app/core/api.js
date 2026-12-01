@@ -63,6 +63,7 @@ const api=Object.freeze({
  setRibbonStyle:(fountainId,key)=>setCompositionRibbonStyle(getFountain(fountainId),key),
  setHeight:(fountainId,meters)=>{selectedFountainId=fountainId;changeFountainHeight(meters)},
  moveWeight:(weightId,x,z,{smooth=false}={})=>{const w=getWeight(weightId);if(w)queueWeightMove(w,{x,z},smooth)},
+ moveBalloon:(balloonId,{x,y,z})=>{const b=balloons.find(i=>i.id===balloonId);if(b?.body){b.moveGoal={x,y,z,t0:elapsed};b.body.wakeUp()}},
  rotateGroup:(fountainId,theta)=>{const f=getFountain(fountainId);const ok=rotateGroupBy(f,theta);if(ok)requestDraftSave();return ok},
  faceCameraTheta:fountainId=>faceCameraTheta(getFountain(fountainId)),
  floorScreenPoint:(x,z)=>screenPointOf(new THREE.Vector3(x,0,z)),

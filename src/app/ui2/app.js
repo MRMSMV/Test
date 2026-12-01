@@ -161,7 +161,7 @@ const UI2=(()=>{if(LAB)return null;
  }
  bus.on('pick',t=>{
   if(!t)return up();
-  if(t.balloonId!=null){const f=findBalloon(t.balloonId);if(f)go('balloon',{fountainId:f.g.id,balloonId:t.balloonId})}
+  if(t.balloonId!=null){const f=findBalloon(t.balloonId);if(f){const again=state.level==='balloon'&&state.balloonId===t.balloonId;go('balloon',{fountainId:f.g.id,balloonId:t.balloonId});if(!again)hint('Тяните выделенный шар — сдвинуть')}}
   else if(t.weightId!=null){const g=scene().find(x=>x.weightId===t.weightId);if(g){go('weight',{fountainId:g.id,balloonId:null});hint('Тяните грузик — двигать, по кольцу — повернуть')}}
  });
  addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.target.closest?.('input,select,textarea')){e.preventDefault();up()}});
@@ -327,6 +327,7 @@ const UI2=(()=>{if(LAB)return null;
   const tick=now=>{if(!keyRot)return;const dt=Math.min(.05,(now-keyRot.last)/1000);keyRot.last=now;const th=keyRot.dir*1.6*dt;if(api.rotateGroup(keyRot.id,th))keyRot.total+=th;keyRot.raf=requestAnimationFrame(tick)};keyRot.raf=requestAnimationFrame(tick)});
  addEventListener('keyup',e=>{if(!keyRot)return;const k=e.key.toLowerCase();if(!['q','e','й','у'].includes(k))return;cancelAnimationFrame(keyRot.raf);const {id,total}=keyRot;keyRot=null;if(Math.abs(total)>.01)remember('поворот',()=>rotateSmooth(id,-total))});
  bus.on('weightMoved',({weightId,from})=>remember('перемещение',()=>api.moveWeight(weightId,from.x,from.z,{smooth:true})));
+ bus.on('balloonMoved',({balloonId,from})=>remember('перемещение шара',()=>api.moveBalloon(balloonId,from)));
  addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!e.target.closest?.('input,textarea')){e.preventDefault();undo()}});
  root.addEventListener('keydown',e=>{const t=e.target.closest?.('g[data-act]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 

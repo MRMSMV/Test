@@ -79,6 +79,10 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
  // драг по шару крутит камеру и не меняет выбор
  q=await pt(p,{balloonId:s[0].balloons[2].id});await p.mouse.move(q.x,q.y);await p.mouse.down();await p.mouse.move(q.x+120,q.y,{steps:8});await p.mouse.up();await p.waitForTimeout(500);
  ok((await level(p)).endsWith('Верхушка'),'драг по шару не меняет выделение (камера)');
+ // v65.3: выделенный шар тянется пальцем; «Отменить» возвращает его
+ {const top=s[0].balloons[0].id;await p.evaluate(()=>{window.__events=[]});q=await pt(p,{balloonId:top});await p.mouse.move(q.x,q.y-16);await p.mouse.down();await p.mouse.move(q.x+70,q.y-16,{steps:10});await p.waitForTimeout(1500);await p.mouse.up();await p.waitForTimeout(800);
+  ok((await level(p)).endsWith('Верхушка'),'драг по выделенному шару: выбор остался');
+  await p.click('.cs-undo');ok(await p.waitForFunction(()=>window.__events.some(e=>/Отменено: перемещение шара/.test(e)),null,{timeout:15000}).then(()=>true,()=>false),'выделенный шар сдвинут пальцем, «Отменить» вернул его');}
  // тап в пустоту — на уровень выше
  await p.mouse.click(30,140);await p.waitForTimeout(600);
  ok((await level(p))==='Композиция › Фонтан №'+f.id,'тап в пустоту → уровень фонтана');

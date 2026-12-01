@@ -1,6 +1,10 @@
 function applyForces(){for(const b of balloons){
  b.body.resetForces(false);if(b.placementMode==='ceiling'&&b.body.isSleeping()&&drag?.id!==b.id)continue;const buoyancy=b.buoyancy??buoyantForceN;let f={x:0,y:buoyancy,z:0};
- if(drag?.kind==='balloon'&&drag.id===b.id&&drag.goal){const p=b.body.translation(),v=b.body.linvel(),goal=drag.goal,mass=b.body.mass(),kp=38,kd=13;
+ const held=drag?.kind==='balloon'&&drag.id===b.id&&drag.goal?drag.goal:null;
+ // «Отменить» перемещение шара: ведём той же силой, что и палец, пока не дойдёт (или 2,5 с)
+ if(!held&&b.moveGoal){const p=b.body.translation(),g=b.moveGoal;if((elapsed-b.moveGoal.t0>2.5)||Math.hypot(g.x-p.x,g.y-p.y,g.z-p.z)<.01)delete b.moveGoal;else b.body.wakeUp()}
+ const goalNow=held||b.moveGoal;
+ if(goalNow){const p=b.body.translation(),v=b.body.linvel(),goal=goalNow,mass=b.body.mass(),kp=38,kd=13;
   const control={x:mass*(kp*(goal.x-p.x)-kd*v.x),y:mass*(kp*(goal.y-p.y)-kd*v.y),z:mass*(kp*(goal.z-p.z)-kd*v.z)};
   const norm=Math.hypot(control.x,control.y,control.z),scale=norm>.85?.85/norm:1;
   // A held balloon needs the hand to balance net lift; limit only the movement force.
