@@ -78,7 +78,10 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
  await p.screenshot({path:shots+'/phone-8-digit.png',timeout:120000});
  await p.keyboard.press('Escape');await p.waitForTimeout(300);
  // грузик: тап выбирает, драг двигает
- await p.waitForFunction(()=>document.querySelector('.cs-sheet').getBoundingClientRect().height<330,null,{timeout:15000});await p.waitForTimeout(300);
+ // шторка сама не опускается (её высоту выбирает пользователь) — опускаем свайпом, чтобы грузик был виден
+ if(await p.evaluate(()=>document.querySelector('.cs-sheet').getBoundingClientRect().height>330)){const r=await p.evaluate(()=>{const b=document.querySelector('.cs-handle').getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2}});
+  await p.mouse.move(r.x,r.y);await p.mouse.down();await p.mouse.move(r.x,r.y+190,{steps:10});await p.mouse.up()}
+ await p.waitForFunction(()=>{const h=document.querySelector('.cs-sheet').getBoundingClientRect().height;return h<330&&h>200},null,{timeout:15000});await p.waitForTimeout(300);
  const w0=await p.evaluate(()=>window.__candyMultiDiagnostics().fountains[0].weight);
  q=await pt(p,{weightId:f.weightId});await p.mouse.move(q.x,q.y);await p.mouse.down();await p.mouse.move(q.x+70,q.y+20,{steps:10});await p.mouse.up();await p.waitForTimeout(2500);
  const w1=await p.evaluate(()=>window.__candyMultiDiagnostics().fountains[0].weight);
