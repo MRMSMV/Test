@@ -93,7 +93,7 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
  if(await p.evaluate(()=>!!window.__candyApi.rotateGroup)){
   const g0=(await scene(p))[0];q=await pt(p,{weightId:g0.weightId});await p.mouse.click(q.x,q.y);await p.waitForTimeout(600);
   ok((await level(p)).endsWith('Грузик'),'грузик выбран для поворота');
-  const ang=()=>p.evaluate(id=>window.__candyApi.weightAngle(id),g0.id),a0=await ang();
+  const ang=()=>p.evaluate(()=>{const f=window.__candyMultiDiagnostics().fountains[0],w=f.weight;let sx=0,sz=0;f.positions.slice(1).forEach(q=>{const t=Math.atan2(q.z-w.z,q.x-w.x);sx+=Math.cos(t);sz+=Math.sin(t)});return Math.atan2(sz,sx)}),a0=await ang(); // поворот группы — по шарам ярусов вокруг грузика (верхушка на ленте может сама крутиться)
   const c=await p.evaluate(()=>window.__candyMultiDiagnostics().fountains[0].weight);
   const sp=phi=>p.evaluate(([x,z])=>window.__candyApi.floorScreenPoint(x,z),[c.x+.36*Math.cos(phi),c.z+.36*Math.sin(phi)]);
   let r=await sp(Math.PI/2);await p.mouse.move(r.x,r.y);await p.mouse.down();
@@ -101,7 +101,7 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
   await p.screenshot({path:shots+'/phone-5b-rotate.png',timeout:120000});await p.mouse.up();await p.waitForTimeout(1500);
   const a1=await ang();const dA=Math.abs(Math.atan2(Math.sin(a1-a0),Math.cos(a1-a0)));ok(dA>.5,'протяжка по кольцу повернула композицию ('+dA.toFixed(2)+' рад)');
   ok((await level(p)).endsWith('Грузик'),'после поворота выбран тот же грузик');
-  await p.click('.cs-undo');await p.waitForTimeout(2500);const a2=await ang();ok(Math.abs(Math.atan2(Math.sin(a2-a0),Math.cos(a2-a0)))<.35,'отмена вернула поворот');
+  await p.click('.cs-undo');await p.waitForTimeout(2500);const a2=await ang();ok(Math.abs(Math.atan2(Math.sin(a2-a0),Math.cos(a2-a0)))<.3,'отмена вернула поворот');
   await p.click('[data-act="face-camera"]');await p.waitForTimeout(2500);
   ok(Math.abs(await p.evaluate(id=>window.__candyApi.faceCameraTheta(id),g0.id))<.3,'«Лицом к камере» развернул верхушку к зрителю');
   await p.screenshot({path:shots+'/phone-5c-face.png',timeout:120000});
