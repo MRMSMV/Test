@@ -56,7 +56,7 @@ const UI2=(()=>{if(LAB)return null;
   const from={...insetNow},t0=performance.now();const step=now=>{const k=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-k,3);insetNow={bottom:from.bottom+(target.bottom-from.bottom)*e,right:from.right+(target.right-from.right)*e};api.setViewInset(insetNow);if(k<1)insetTween=requestAnimationFrame(step)};insetTween=requestAnimationFrame(step);
  }
  function layout(){
-  const collapsed=!PHONE()&&state.desktopHidden;document.body.classList.toggle('cs-panel-hidden',collapsed);
+  const collapsed=!PHONE()&&!!state.desktopHidden; // !! обязательно: toggle(класс, undefined) переключает, а не выключаетdocument.body.classList.toggle('cs-panel-hidden',collapsed);
   if(PHONE()){const h=dragH??snapHeight(state.snap);sheet.style.height=h+'px';sheet.dataset.snap=dragH!=null?'drag':state.snap;sheet.classList.toggle('dragging',dragH!=null);
    applyInset({bottom:snapHeight('low'),right:0}); /* постоянный сдвиг: шторка накрывает сцену, но кадр не скачет */hintEl.style.bottom=(h+12)+'px';toastEl.style.bottom=(h+12)+'px'}
   else{sheet.style.height='';sheet.dataset.snap='side';applyInset({bottom:0,right:collapsed?0:400});hintEl.style.bottom='';toastEl.style.bottom=''}

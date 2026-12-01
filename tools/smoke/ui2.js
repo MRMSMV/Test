@@ -122,6 +122,7 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
  ok(!p.errors.length,'ошибок JS на телефоне нет '+JSON.stringify(p.errors));
  // ---------- компьютер ----------
  const d=await open(browser,{width:1440,height:900},1);
+ ok(await d.evaluate(()=>{const r=document.querySelector('.cs-sheet').getBoundingClientRect();return r.x<1100&&r.right<=1441&&!document.body.classList.contains('cs-panel-hidden')}),'компьютер: панель видна сразу после загрузки');
  s=await scene(d);q=await pt(d,{balloonId:s[0].balloons[0].id});await d.mouse.click(q.x,q.y);await d.waitForTimeout(800);
  ok(q.x<1040,'на компьютере фонтан в левой части, не под панелью (x='+Math.round(q.x)+')');
  await d.screenshot({path:shots+'/desktop-balloon.png',timeout:120000});
