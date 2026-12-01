@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fffaf8">
-<title>CandySky — Rapier Lab 1.9 · несколько фонтанов · v63</title>
+<title>CandySky — Rapier Lab 1.9 · несколько фонтанов · v64</title>
 <style>
 :root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#26313a;background:#fffaf8;color-scheme:light}
 *{box-sizing:border-box}
@@ -276,7 +276,23 @@ body.cs-new .topbar,body.cs-new .panel,body.cs-new .panel-toggle,body.cs-new .pa
 .cs-schema g:focus-visible circle{stroke:var(--cs-accent);stroke-width:3}
 .cs-schema-lbl{font:600 10px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;fill:rgba(243,239,236,.45)}
 .cs-schema-mark{font:700 12px Inter,sans-serif;text-anchor:middle;fill:#2a1a1c;pointer-events:none}
+.cs-capsule{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:6;display:none;flex-direction:column;gap:9px;padding:11px 8px 10px 14px;border-radius:20px;background:rgba(24,23,27,.94);border:1px solid rgba(255,255,255,.1);box-shadow:0 12px 32px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);touch-action:none}
+body.cs-capsule-on .cs-capsule{display:flex;animation:csCapIn .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes csCapIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.cs-capgrab{position:absolute;left:50%;top:5px;width:28px;height:3px;margin-left:-14px;border-radius:3px;background:rgba(255,255,255,.22)}
+.cs-caprow1{display:flex;align-items:center;gap:6px;padding-top:2px}
+.cs-captitle{flex:1;min-width:0;text-align:left;font-weight:600!important;font-size:14px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 0!important}
+.cs-capx{width:36px;height:32px;border-radius:10px!important;display:grid;place-items:center;flex:none;color:rgba(243,239,236,.85)!important}
+.cs-caprow2{display:flex;align-items:center;gap:10px;overflow-x:auto;scrollbar-width:none;padding:3px 2px 3px 3px}
+.cs-caprow2::-webkit-scrollbar{display:none}
+.cs-caprow2 .cs-dot{flex:none}
+.cs-caprow2 .cs-opt{flex:none}
+.cs-caphint{font-size:12px;color:rgba(243,239,236,.5);white-space:nowrap}
+.cs-sheet[data-snap="peek"]{transform:translateY(calc(100% + 40px))}
+body.cs-intro #cs .cs-capsule{display:none}
 @media (min-width:900px){
+ .cs-capsule{left:50%;right:auto;width:540px;margin-left:-270px;bottom:24px}
+ .cs-sheet[data-snap="peek"]{transform:none}
  .cs-sheet{left:auto;top:0;width:400px;height:auto!important;border-radius:0;border-top:0;border-left:1px solid var(--cs-line);background:#141316;box-shadow:none;transition:none}
  .cs-handle{display:none}
  .cs-body{padding:22px 24px 16px;gap:20px}
@@ -417,7 +433,7 @@ const CS_LOGO={"crop":{"main":[506,256,1026,544],"sub":[640,740,817,140]},"tex":
 </script>
 <div class="app" id="app">
  <canvas id="view" aria-label="Единая 3D-сцена нескольких фонтанов CandySky"></canvas>
- <header class="topbar"><div class="brand"><strong>CandySky · Фонтаны · v63</strong><small>Несколько композиций · высота сцены 3 м</small></div><div class="state" id="status"><i></i><span id="statusText">Загрузка движка</span></div></header>
+ <header class="topbar"><div class="brand"><strong>CandySky · Фонтаны · v64</strong><small>Несколько композиций · высота сцены 3 м</small></div><div class="state" id="status"><i></i><span id="statusText">Загрузка движка</span></div></header>
  <div class="panel-backdrop" id="panelBackdrop" aria-hidden="true"></div>
  <button type="button" class="panel-toggle" id="panelToggle" aria-controls="labPanel" aria-expanded="false" aria-label="Открыть управление фонтанами"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16M9 4v6M15 14v6"/></svg><span>Управление</span><span class="panel-toggle-count" id="panelToggleCount">0</span></button>
  <section class="panel" id="labPanel" aria-label="Управление фонтанами" aria-hidden="true" inert>
@@ -462,7 +478,7 @@ const CS_LOGO={"crop":{"main":[506,256,1026,544],"sub":[640,740,817,140]},"tex":
  <div class="load" id="loading"><h2>Загрузка CandySky 3D</h2><p id="loadText">Подключаю Three.js и Rapier…</p><button id="retry" hidden>Повторить</button><button id="copyError" hidden>Скопировать ошибку</button></div>
 </div>
 <script type="module">
-// CandySky v63: единый экспериментальный мир для нескольких независимых фонтанов.
+// CandySky v64: единый экспериментальный мир для нескольких независимых фонтанов.
 // Оригинальные v16 / v17 / v18 / v19 остаются неизменными файлами.
 // Реальная физика Rapier + XPBD локально, библиотеки тестово загружаются с CDN (не production/offline).
 const THREE_SOURCES=[['jsDelivr · Three.js 0.164.1','https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js']];
@@ -1742,7 +1758,7 @@ function setupButtons(){setupBalloonEditor();setupLooseButtons();setupRibbonStyl
 
 
 async function readPreviousDraft(name='candysky-3d-multifountain-v23-drafts'){return new Promise((resolve,reject)=>{const req=indexedDB.open(name,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('scenes'))req.result.createObjectStore('scenes')};req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result,tx=db.transaction('scenes','readonly'),read=tx.objectStore('scenes').get('current');let result;read.onsuccess=()=>{result=read.result};tx.oncomplete=()=>{db.close();resolve(result)};tx.onabort=()=>{db.close();reject(tx.error)}}})}
-const DRAFT_DB='candysky-3d-multifountain-v63-drafts',DRAFT_STORE='scenes',DRAFT_SCHEMA=4;
+const DRAFT_DB='candysky-3d-multifountain-v64-drafts',DRAFT_STORE='scenes',DRAFT_SCHEMA=4;
 let draftSaveTimer=null,dbPromise=null,restoringDraft=false,draftWritesBlocked=false;
 function openDraftDb(){if(!('indexedDB' in window))return Promise.reject(Error('IndexedDB недоступен'));
  if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{const req=indexedDB.open(DRAFT_DB,1);
@@ -1908,7 +1924,7 @@ const UI2=(()=>{if(LAB)return null;
  const NAMES_KIND={latex:'Латекс',foilStar:'Звезда',foilHeart:'Сердце',foilDigit:'Цифра'};
  // Палитры студии: цвета по кругу сверху вниз (верхушка, затем ярусы). Индексы — EDITOR_COLORS.
  const PALETTES=[['Классика',[0,1,2,3,4,5]],['Нежная',[0,5]],['Мята',[1,5,2]],['Небо',[4,5,1]]];
- const state={level:'composition',fountainId:null,balloonId:null,catalog:null,snap:'low',confirm:null,busy:false,
+ const state={level:'composition',fountainId:null,balloonId:null,catalog:null,snap:'peek',confirm:null,busy:false,
   fountainType:7,fountainBase:30,ceilingCount:3,figure:'foilStar',digit:5};
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const hex=c=>'#'+c.toString(16).padStart(6,'0');
@@ -1940,16 +1956,17 @@ const UI2=(()=>{if(LAB)return null;
   <div class="cs-hint" aria-live="polite" hidden></div>
   <div class="cs-toast" role="status" hidden></div>
   <button type="button" class="cs-icon cs-panel-toggle" aria-expanded="true" aria-label="Скрыть панель" title="Скрыть панель"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M10 2.5v11"/></svg></button>
+  <div class="cs-capsule" role="region" aria-label="Свёрнутая панель"></div>
   <section class="cs-sheet" aria-label="Панель конструктора"><div class="cs-handle" role="button" tabindex="0" aria-label="Изменить высоту панели"><span></span></div><div class="cs-body"></div><div class="cs-foot"></div></section>`;
  document.getElementById('app').append(root);
- const $=s=>root.querySelector(s),sheet=$('.cs-sheet'),body=$('.cs-body'),foot=$('.cs-foot'),toastEl=$('.cs-toast'),hintEl=$('.cs-hint');
+ const $=s=>root.querySelector(s),sheet=$('.cs-sheet'),body=$('.cs-body'),foot=$('.cs-foot'),toastEl=$('.cs-toast'),hintEl=$('.cs-hint'),capsule=$('.cs-capsule');
 
  // ---------- шторка (телефон) / правая панель (компьютер) ----------
  // Телефон: 4 высоты — свёрнута (только шапка), низкая, средняя, полная. Тянуть можно за шапку целиком и за список,
  // когда он прокручен до верха; быстрый флик переключает на одну высоту. Компьютер: панель убирается вправо.
  const SNAPS=['peek','low','mid','full'];
  const snapHeight=snap=>{const h=innerHeight;return snap==='peek'?72:snap==='low'?Math.min(300,h*.42):snap==='full'?Math.round(h*.88):Math.round(Math.min(h*.58,560))};
- let dragH=null;
+ let dragH=null;const CAP_INSET=124; /* высота капсулы с отступами: кадр поднят над ней */
  function setSnap(snap){state.snap=snap;layout()}
  let insetNow={bottom:0,right:0},insetTween=0;
  function applyInset(target,ms=0){
@@ -1958,10 +1975,13 @@ const UI2=(()=>{if(LAB)return null;
   const from={...insetNow},t0=performance.now();const step=now=>{const k=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-k,3);insetNow={bottom:from.bottom+(target.bottom-from.bottom)*e,right:from.right+(target.right-from.right)*e};api.setViewInset(insetNow);if(k<1)insetTween=requestAnimationFrame(step)};insetTween=requestAnimationFrame(step);
  }
  function layout(){
-  const collapsed=!PHONE()&&state.desktopHidden;document.body.classList.toggle('cs-panel-hidden',collapsed);
-  if(PHONE()){const h=dragH??snapHeight(state.snap);sheet.style.height=h+'px';sheet.dataset.snap=dragH!=null?'drag':state.snap;sheet.classList.toggle('dragging',dragH!=null);
-   applyInset({bottom:snapHeight('low'),right:0}); /* постоянный сдвиг: шторка накрывает сцену, но кадр не скачет */hintEl.style.bottom=(h+12)+'px';toastEl.style.bottom=(h+12)+'px'}
-  else{sheet.style.height='';sheet.dataset.snap='side';applyInset({bottom:0,right:collapsed?0:400});hintEl.style.bottom='';toastEl.style.bottom=''}
+  const collapsed=!PHONE()&&!!state.desktopHidden; /* !! обязательно: toggle(класс, undefined) переключает, а не выключает */ document.body.classList.toggle('cs-panel-hidden',collapsed);
+  const capOn=PHONE()?(state.snap==='peek'&&dragH==null&&state.level!=='catalog'):collapsed;document.body.classList.toggle('cs-capsule-on',capOn);
+  const capH=capOn?capsule.getBoundingClientRect().height+28:0;
+  if(PHONE()){const h=dragH??snapHeight(state.snap==='peek'?'low':state.snap);sheet.style.height=h+'px';sheet.dataset.snap=dragH!=null?'drag':state.snap;sheet.classList.toggle('dragging',dragH!=null);
+   if(dragH==null)applyInset({bottom:capOn?CAP_INSET:Math.min(snapHeight(state.snap),snapHeight('mid')),right:0},300); /* кадр следует только за высотой, которую выбрал пользователь; выбор объекта высоту не меняет, поэтому скачков нет */
+   const above=capOn?capH:h;hintEl.style.bottom=(above+12)+'px';toastEl.style.bottom=(above+12)+'px'}
+  else{sheet.style.height='';sheet.dataset.snap='side';applyInset({bottom:collapsed?CAP_INSET:0,right:collapsed?0:400});hintEl.style.bottom=collapsed?(capH+12)+'px':'';toastEl.style.bottom=collapsed?(capH+12)+'px':''}
  }
  // жест: шапка (ручка + крошки) — всегда; содержимое — только вниз и только если прокручено до верха
  let gesture=null;
@@ -1974,7 +1994,7 @@ const UI2=(()=>{if(LAB)return null;
  }
  function gestureEnd(){
   if(!gesture)return;const g=gesture;gesture=null;
-  if(!g.active){if(!g.moved&&state.snap==='peek'&&!g.target.closest('button'))setSnap('low');return}
+  if(!g.active)return;
   const h=dragH;dragH=null;const [t0,y0]=g.track[0],[t1,y1]=g.track.at(-1),v=(y1-y0)/Math.max(1,t1-t0); // px/мс, плюс — вниз
   const from=SNAPS.indexOf(state.snap);let next;
   if(Math.abs(v)>.45)next=SNAPS[Math.max(0,Math.min(SNAPS.length-1,from+(v>0?-1:1)))];
@@ -2018,11 +2038,11 @@ const UI2=(()=>{if(LAB)return null;
  // ---------- навигация ----------
  function go(level,ids={}){const prevLevel=state.level;Object.assign(state,{level,catalog:null,confirm:null},ids);
   // Высоту шторки выбирает пользователь. Исключения: каталог открывается во весь экран и при закрытии
-  // возвращает прежнюю высоту; из свёрнутой шторка поднимается до низкой, чтобы было видно выбранное. Сама не опускается.
+  // возвращает прежнюю высоту. Свёрнутая шторка (капсула) при выборе сама не разворачивается.
   if(level==='catalog'&&prevLevel!=='catalog'){state.snapBeforeCatalog=state.snap;state.snap='full'}
   else if(prevLevel==='catalog'&&level!=='catalog')state.snap=state.snapBeforeCatalog||'low';
-  else if(state.snap==='peek'&&level!=='composition')state.snap='low';
-  if(state.desktopHidden&&level!=='composition'){state.desktopHidden=false;syncPanelToggle()}
+  if(level==='catalog'&&state.desktopHidden){state.desktopHiddenBeforeCatalog=true;state.desktopHidden=false;syncPanelToggle()}
+  else if(prevLevel==='catalog'&&level!=='catalog'&&state.desktopHiddenBeforeCatalog){state.desktopHiddenBeforeCatalog=false;state.desktopHidden=true;syncPanelToggle()}
   syncEngine();render();layout()}
  function syncEngine(){
   if(state.level==='balloon')api.select({balloonId:state.balloonId});
@@ -2064,7 +2084,31 @@ const UI2=(()=>{if(LAB)return null;
   // DOM заменяем только при реальном изменении: иначе кнопки пересоздаются во время фонового расчёта и нажатия теряются
   const key=html+'|'+state.busy;if(key!==lastHtml){lastHtml=key;body.innerHTML=html;body.querySelectorAll('button').forEach(b=>{if(state.busy&&!b.dataset.keep)b.disabled=true})}
   const s=scene(),f=`<span>${s.length} ${s.length===1?'объект':'объекта'} · ${s.reduce((n,g)=>n+g.balloons.length,0)} шаров</span>`;if(foot.innerHTML!==f)foot.innerHTML=f;
+  renderCapsule();
  }
+ // ---------- капсула с инструментами ----------
+ let lastCap='';
+ function renderCapsule(){
+  const s=scene(),cnt=n=>n+' '+(n===1?'объект':n>1&&n<5?'объекта':'объектов');
+  const EXP=`<button type="button" class="cs-capx" data-act="cap-open" aria-label="${PHONE()?'Развернуть панель':'Показать панель'}">${PHONE()?ICON.up:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M10 2.5v11"/></svg>'}</button>`;
+  let title='',row='';
+  const g=state.fountainId!=null?group(state.fountainId):null;
+  if(state.level==='balloon'){const f=findBalloon(state.balloonId);if(f){const {g:gg,b}=f,name=gg.kind!=='fountain'?groupTitle(gg):b.top?'Верхушка':'Ярус '+b.tierIndex;
+    title=`${name} · ${colorName(b.product.kind,b.color)}${gg.kind==='fountain'?' · '+groupTitle(gg):''}`;
+    row=api.palette(b.product.kind==='latex'?'latex':'foil').slice(0,9).map(c=>`<button type="button" class="cs-dot sm${c.color===b.color?' on':''}" data-act="color" data-v="${c.color}" aria-label="${esc(c.name)}" aria-pressed="${c.color===b.color}" style="background:${hex(c.color)}"></button>`).join('')}}
+  else if(state.level==='weight'&&g){title=`Грузик · ${groupTitle(g)}`;row=`<button type="button" class="cs-opt" data-act="face-camera">${ICON.face}Лицом к камере</button><span class="cs-caphint">${PHONE()?'кольцо — повернуть':'Q / E — повернуть'}</span>`}
+  else if(state.level==='fountain'&&g){title=`${groupTitle(g)} · ${groupSub(g)}`;const pal=api.palette('latex');
+    row=PALETTES.map(([n,idx],i)=>`<button type="button" class="cs-opt" data-act="palette" data-v="${i}"><span class="cs-sw" aria-hidden="true">${idx.slice(0,3).map(k=>`<i style="background:${hex(pal[k].color)}"></i>`).join('')}</span>${n}</button>`).join('')}
+  else {title=`Композиция · ${cnt(s.length)} · ${s.reduce((n,x)=>n+x.balloons.length,0)} шаров`;row=`<button type="button" class="cs-opt" data-act="catalog">${ICON.plus}Добавить</button>`}
+  const html=`<span class="cs-capgrab" aria-hidden="true"></span><div class="cs-caprow1"><button type="button" class="cs-captitle" data-act="cap-open">${esc(title)}</button>${EXP}</div><div class="cs-caprow2">${row}</div>`;
+  const key=html+'|'+state.busy;if(key!==lastCap){lastCap=key;capsule.innerHTML=html;capsule.querySelectorAll('button').forEach(b=>{if(state.busy&&b.dataset.act!=='cap-open')b.disabled=true})}
+ }
+ // развернуть: телефон — до низкой шторки, компьютер — показать панель
+ function capOpen(){if(PHONE())setSnap('low');else{state.desktopHidden=false;layout();syncPanelToggle()}}
+ let capTouch=null;
+ capsule.addEventListener('touchstart',e=>{capTouch={y:e.touches[0].clientY}},{passive:true});
+ capsule.addEventListener('touchmove',e=>{if(capTouch&&capTouch.y-e.touches[0].clientY>24){capTouch=null;e.cancelable&&e.preventDefault();capOpen()}},{passive:false});
+ capsule.addEventListener('touchend',()=>{capTouch=null});
  function renderComposition(){
   const s=scene();
   const rows=s.map(g=>`<button type="button" class="cs-line" data-act="open-group" data-id="${g.id}">${dots(g.balloons.map(b=>b.color))}<span><b>${esc(groupTitle(g))}</b><small>${esc(groupSub(g))}</small></span>${ICON.chev}</button>`).join('');
@@ -2236,6 +2280,7 @@ const color=v==='latex'?api.palette('latex')[0].color:0xffbf40;if(v!=='latex')pr
   if(a==='confirm-cancel'){state.confirm=null;return render()}
   if(a==='delete'){const id=state.fountainId,snap=api.snapshot();api.removeFountain(id);remember('удаление',()=>api.restoreSnapshot(snap));toast('Удалено.',[['Отменить',undo]]);return go('composition',{fountainId:null,balloonId:null})}
   if(a==='undo')return undo();
+  if(a==='cap-open')return capOpen();
   if(a==='face-camera'){const id=state.fountainId,th=api.faceCameraTheta(id);if(Math.abs(th)<.02){hint('Уже смотрит в камеру',2500);return}return rotateSmooth(id,th).then(()=>remember('поворот',()=>rotateSmooth(id,-th)))}
  });
  // добавление шара на грузике — из плитки сразу, без подшага
@@ -2294,22 +2339,22 @@ const color=v==='latex'?api.palette('latex')[0].color:0xffbf40;if(v!=='latex')pr
   L.scrimOff();                                                                  // отъезд: тень уходит, комната высветляется
   await tween(1400,(e,k)=>{api.setOrbit({distance:d2+(P.distance-d2)*e});const b=k<.45?k/.45*5:k<.8?5-(k-.45)/.35*4.5:.5*(1-(k-.8)/.2);view.style.filter=b>.05?`blur(${b.toFixed(2)}px)`:''});
   view.style.filter='';L.remove();document.body.classList.remove('cs-intro');
-  applyInset(PHONE()?{bottom:snapHeight('low'),right:0}:{bottom:0,right:state.desktopHidden?0:400},550);
+  applyInset(PHONE()?{bottom:CAP_INSET,right:0}:{bottom:state.desktopHidden?CAP_INSET:0,right:state.desktopHidden?0:400},550);layout();
  }
  bus.on('ready',()=>{go('composition',{fountainId:null,balloonId:null});intro()});
  return {state,render,go};
 })();
 
-async function initialize(){if(booting||ready)return;booting=true;lastLoadReport='CandySky v63 / '+new Date().toISOString()+'\n'+location.href+'\n';
+async function initialize(){if(booting||ready)return;booting=true;lastLoadReport='CandySky v64 / '+new Date().toISOString()+'\n'+location.href+'\n';
  el('loading').hidden=false;el('retry').hidden=true;el('copyError').hidden=true;
  try{el('loadText').textContent='Подготавливаю утверждённые модели…';await loadDigitModels();el('loadText').textContent='Загружаю Three.js…';THREE=await loadThree();el('loadText').textContent='Загружаю Rapier WASM…';RAPIER=await loadRapier();
   createScene(el('view'));el('loadText').textContent='Подготавливаю оформление комнаты…';await setupRoomWallTextures();await setupRoomFloorTexture();await setupRoomCeilingTexture();await setupFourthWallTexture();if(!pointersBound){setupPointer();pointersBound=true}if(!controlsBound){setupButtons();controlsBound=true}
   ready=true;try{
-   let saved=await draftRecord('get');if(!saved){try{saved=await readPreviousDraft('candysky-3d-multifountain-v62-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v61-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v60-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v56-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v55-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v54-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v53-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v52-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v51-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v50-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v49-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v48-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v45-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v44-drafts')||await readPreviousDraft('candysky-3d-multifountain-v43-drafts')||await readPreviousDraft('candysky-3d-multifountain-v42-drafts')||await readPreviousDraft('candysky-3d-multifountain-v41-drafts')||await readPreviousDraft('candysky-3d-multifountain-v40-drafts')||await readPreviousDraft('candysky-3d-multifountain-v39-drafts')||await readPreviousDraft('candysky-3d-multifountain-v38-drafts')||await readPreviousDraft('candysky-3d-multifountain-v37-drafts')||await readPreviousDraft('candysky-3d-multifountain-v36-drafts')||await readPreviousDraft('candysky-3d-multifountain-v35-drafts')||await readPreviousDraft('candysky-3d-multifountain-v34-drafts')||await readPreviousDraft('candysky-3d-multifountain-v33-drafts')||await readPreviousDraft('candysky-3d-multifountain-v32-drafts')||await readPreviousDraft('candysky-3d-multifountain-v31-drafts')||await readPreviousDraft('candysky-3d-multifountain-v30-drafts')||await readPreviousDraft('candysky-3d-multifountain-v29-drafts')||await readPreviousDraft('candysky-3d-multifountain-v28-drafts')||await readPreviousDraft('candysky-3d-multifountain-v27-drafts')||await readPreviousDraft('candysky-3d-multifountain-v26-drafts')||await readPreviousDraft('candysky-3d-multifountain-v25-drafts')||await readPreviousDraft()||await readPreviousDraft('candysky-3d-multifountain-v21-drafts')}catch(err){console.warn('Предыдущий черновик недоступен',err)}}
+   let saved=await draftRecord('get');if(!saved){try{saved=await readPreviousDraft('candysky-3d-multifountain-v63-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v62-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v61-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v60-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v56-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v55-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v54-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v53-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v52-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v51-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v50-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v49-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v48-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v45-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v44-drafts')||await readPreviousDraft('candysky-3d-multifountain-v43-drafts')||await readPreviousDraft('candysky-3d-multifountain-v42-drafts')||await readPreviousDraft('candysky-3d-multifountain-v41-drafts')||await readPreviousDraft('candysky-3d-multifountain-v40-drafts')||await readPreviousDraft('candysky-3d-multifountain-v39-drafts')||await readPreviousDraft('candysky-3d-multifountain-v38-drafts')||await readPreviousDraft('candysky-3d-multifountain-v37-drafts')||await readPreviousDraft('candysky-3d-multifountain-v36-drafts')||await readPreviousDraft('candysky-3d-multifountain-v35-drafts')||await readPreviousDraft('candysky-3d-multifountain-v34-drafts')||await readPreviousDraft('candysky-3d-multifountain-v33-drafts')||await readPreviousDraft('candysky-3d-multifountain-v32-drafts')||await readPreviousDraft('candysky-3d-multifountain-v31-drafts')||await readPreviousDraft('candysky-3d-multifountain-v30-drafts')||await readPreviousDraft('candysky-3d-multifountain-v29-drafts')||await readPreviousDraft('candysky-3d-multifountain-v28-drafts')||await readPreviousDraft('candysky-3d-multifountain-v27-drafts')||await readPreviousDraft('candysky-3d-multifountain-v26-drafts')||await readPreviousDraft('candysky-3d-multifountain-v25-drafts')||await readPreviousDraft()||await readPreviousDraft('candysky-3d-multifountain-v21-drafts')}catch(err){console.warn('Предыдущий черновик недоступен',err)}}
    if(saved){const restored=await restoreDraft(saved);if(!restored&&!fountains.length)addFountain(7,{x:0,z:0})}
    else addFountain(7,{x:0,z:0});
   }catch(err){draftWritesBlocked=true;el('draftStatus').textContent='Черновик недоступен: '+String(err.message||err)+'. Автосохранение выключено до нажатия «Сохранить сцену». ';if(!fountains.length)addFountain(7,{x:0,z:0})}
-  renderControls();bus.emit('ready');el('offlineStatus').textContent='Тестовый v63: Three.js/Rapier с jsDelivr. Офлайн не готов.';
+  renderControls();bus.emit('ready');el('offlineStatus').textContent='Тестовый v64: Three.js/Rapier с jsDelivr. Офлайн не готов.';
   el('loading').hidden=true;cancelAnimationFrame(frameReq);lastFrame=0;animate(0);msg('Общая сцена готова: '+fountains.length+' фонтан(ов).');
  }catch(err){window.CSLoader?.fail(String(err.message||err));ready=false;lastLoadReport+='\nОшибка: '+String(err.message||err);el('loadText').textContent='Запуск не удался: '+String(err.message||err)+'; нужен интернет для CDN.';el('retry').hidden=false;el('copyError').hidden=false;msg('Не удалось запустить Rapier',true);console.error(err)}finally{booting=false}
 }
