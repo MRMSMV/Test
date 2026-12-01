@@ -282,7 +282,7 @@ const UI2=(()=>{if(LAB)return null;
   if(keyRot)return;const dir=(k==='q'||k==='й')?1:-1,id=state.fountainId;keyRot={id,dir,total:0,last:performance.now()};
   const tick=now=>{if(!keyRot)return;const dt=Math.min(.05,(now-keyRot.last)/1000);keyRot.last=now;const th=keyRot.dir*1.6*dt;if(api.rotateGroup(keyRot.id,th))keyRot.total+=th;keyRot.raf=requestAnimationFrame(tick)};keyRot.raf=requestAnimationFrame(tick)});
  addEventListener('keyup',e=>{if(!keyRot)return;const k=e.key.toLowerCase();if(!['q','e','й','у'].includes(k))return;cancelAnimationFrame(keyRot.raf);const {id,total}=keyRot;keyRot=null;if(Math.abs(total)>.01)remember('поворот',()=>rotateSmooth(id,-total))});
- bus.on('weightMoved',({weightId,from})=>remember('перемещение',()=>api.moveWeight(weightId,from.x,from.z)));
+ bus.on('weightMoved',({weightId,from})=>remember('перемещение',()=>api.moveWeight(weightId,from.x,from.z,{smooth:true})));
  addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!e.target.closest?.('input,textarea')){e.preventDefault();undo()}});
  root.addEventListener('keydown',e=>{const t=e.target.closest?.('g[data-act]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 

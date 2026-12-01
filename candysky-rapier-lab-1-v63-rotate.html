@@ -1585,7 +1585,8 @@ function applyForces(){for(const b of balloons){
   f={x:control.x*scale,y:buoyancy+holdingForce+control.y*scale,z:control.z*scale};
  }if(b.placementMode==='ceiling'){b.body.resetTorques(false);const load=.00025*b.length*GRAVITY,attach=getTie(b),com=b.body.worldCom(),q=b.body.rotation(),up=new THREE.Vector3(0,1,0).applyQuaternion(new THREE.Quaternion(q.x,q.y,q.z,q.w)),moment=buoyancy*.025;f.y-=load;b.body.addTorque({x:(attach.z-com.z)*load-up.z*moment,y:0,z:-(attach.x-com.x)*load+up.x*moment},false)}b.body.addForce(f,false);
 }}
-function queueWeightMove(w,goal){const top=getFountain(w.fountainId)?.balloons[0],p=top?.product;w.moveTarget={x:goal.x,z:goal.z,smooth:false}}
+// Под пальцем грузик идёт без сглаживания; плавно (≈2 м/с) — только когда двигает программа, например «Отменить».
+function queueWeightMove(w,goal,smooth=false){w.moveTarget={x:goal.x,z:goal.z,smooth}}
 function moveWeights(){
  if(drag?.kind==='weight'&&drag.goal){const w=getWeight(drag.id);if(w?.body)queueWeightMove(w,drag.goal)}
  for(const w of weights){if(!w.body||!w.moveTarget)continue;const target=w.moveTarget,p=w.body.translation(),dx=target.x-p.x,dz=target.z-p.z,distance=Math.hypot(dx,dz),scale=target.smooth&&distance>2*DT?2*DT/distance:1;
@@ -1879,7 +1880,7 @@ const api=Object.freeze({
  recolor:async(balloonIds,color)=>{let done=0;for(const id of balloonIds){const b=balloons.find(x=>x.id===id);if(!b)continue;if(await replaceBalloonProduct(b,productWithColor(b.product,color),color))done++}return done},
  setRibbonStyle:(fountainId,key)=>setCompositionRibbonStyle(getFountain(fountainId),key),
  setHeight:(fountainId,meters)=>{selectedFountainId=fountainId;changeFountainHeight(meters)},
- moveWeight:(weightId,x,z)=>{const w=getWeight(weightId);if(w)queueWeightMove(w,{x,z})},
+ moveWeight:(weightId,x,z,{smooth=false}={})=>{const w=getWeight(weightId);if(w)queueWeightMove(w,{x,z},smooth)},
  rotateGroup:(fountainId,theta)=>{const f=getFountain(fountainId);const ok=rotateGroupBy(f,theta);if(ok)requestDraftSave();return ok},
  faceCameraTheta:fountainId=>faceCameraTheta(getFountain(fountainId)),
  floorScreenPoint:(x,z)=>screenPointOf(new THREE.Vector3(x,0,z)),
@@ -2183,7 +2184,7 @@ const UI2=(()=>{if(LAB)return null;
   if(keyRot)return;const dir=(k==='q'||k==='й')?1:-1,id=state.fountainId;keyRot={id,dir,total:0,last:performance.now()};
   const tick=now=>{if(!keyRot)return;const dt=Math.min(.05,(now-keyRot.last)/1000);keyRot.last=now;const th=keyRot.dir*1.6*dt;if(api.rotateGroup(keyRot.id,th))keyRot.total+=th;keyRot.raf=requestAnimationFrame(tick)};keyRot.raf=requestAnimationFrame(tick)});
  addEventListener('keyup',e=>{if(!keyRot)return;const k=e.key.toLowerCase();if(!['q','e','й','у'].includes(k))return;cancelAnimationFrame(keyRot.raf);const {id,total}=keyRot;keyRot=null;if(Math.abs(total)>.01)remember('поворот',()=>rotateSmooth(id,-total))});
- bus.on('weightMoved',({weightId,from})=>remember('перемещение',()=>api.moveWeight(weightId,from.x,from.z)));
+ bus.on('weightMoved',({weightId,from})=>remember('перемещение',()=>api.moveWeight(weightId,from.x,from.z,{smooth:true})));
  addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!e.target.closest?.('input,textarea')){e.preventDefault();undo()}});
  root.addEventListener('keydown',e=>{const t=e.target.closest?.('g[data-act]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 
