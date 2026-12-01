@@ -1,4 +1,4 @@
-// AR-пробник (v65.5): снимок композиции в USDZ для просмотра в комнате на iPhone (Quick Look), масштаб 1:1 закреплён.
+// AR (v65.5, хром — v65.6): снимок композиции в USDZ для просмотра в комнате на iPhone (Quick Look), масштаб 1:1 закреплён.
 // Берём то, что сейчас стоит в сцене (шары, грузики, ленты), в текущей позе — без комнаты, подсветки и выделения.
 // Экспорт — штатный USDZExporter из Three.js 0.164.1; он импортирует 'three' по имени, поэтому подключаем его
 // через подмену адресов на ту же копию Three.js, что у конструктора (иначе была бы вторая библиотека).
@@ -29,6 +29,15 @@ function arOneSided(g,cache){
   res2.setIndex(flipped?flip(idx):idx.concat(flip(idx).map(v=>v+n)));res=res2}
  cache.set(g.uuid,res);return res;
 }
+// Карты шероховатости/металличности в Three.js умножаются на число материала; USDZ/Quick Look берёт только карту,
+// и хром (0,25 × карта ≈ 0,1) выходил матовым (≈ 0,37). Запекаем в одно число: среднее карты × коэффициент.
+function arMapMean(tex,ch){try{const c=new OffscreenCanvas(16,16),g=c.getContext('2d');g.drawImage(tex.image,0,0,16,16);const d=g.getImageData(0,0,16,16).data;let s=0;for(let i=ch;i<d.length;i+=4)s+=d[i];return s/(d.length/4)/255}catch(_){return .4}}
+function arMaterial(src){
+ const m=src.clone();if(m.side===THREE.DoubleSide)m.side=THREE.FrontSide;
+ if(m.roughnessMap){m.roughness=THREE.MathUtils.clamp(m.roughness*arMapMean(m.roughnessMap,1),.02,1);m.roughnessMap=null}
+ if(m.metalnessMap){m.metalness=THREE.MathUtils.clamp(m.metalness*arMapMean(m.metalnessMap,2),0,1);m.metalnessMap=null}
+ return m;
+}
 // Сцена для AR: копии видимых объектов, центр композиции — в начале координат на полу (там Quick Look её и поставит).
 function arSnapshot(){
  const root=new THREE.Group(),objects=[],geoCache=new Map(),matCache=new Map();
@@ -41,8 +50,8 @@ function arSnapshot(){
  for(const o of objects){const c=o.clone(true);
   // без служебного: контур выделения, тень-подложка грузика, всё не PBR (подсветка, линии)
   const drop=[];c.traverse(x=>{if(x.userData?.focusHull||x.userData?.contactShadow||(x.isMesh&&!(x.material?.isMeshStandardMaterial)))drop.push(x)});drop.forEach(x=>x.parent?.remove(x));
-  c.traverse(x=>{if(!x.isMesh||x.material?.side!==THREE.DoubleSide)return;x.geometry=arOneSided(x.geometry,geoCache);
-   if(!matCache.has(x.material.uuid)){const m=x.material.clone();m.side=THREE.FrontSide;matCache.set(x.material.uuid,m)}x.material=matCache.get(x.material.uuid)});
+  c.traverse(x=>{if(!x.isMesh)return;const two=x.material.side===THREE.DoubleSide;if(two)x.geometry=arOneSided(x.geometry,geoCache);
+   if(!matCache.has(x.material.uuid))matCache.set(x.material.uuid,arMaterial(x.material));x.material=matCache.get(x.material.uuid)});
   c.matrixAutoUpdate=false;c.matrix.copy(o.matrixWorld);root.add(c)}
  root.position.set(-cx,0,-cz);root.updateMatrixWorld(true);
  return {root,size:{x:box.max.x-box.min.x,y:box.max.y,z:box.max.z-box.min.z}};
