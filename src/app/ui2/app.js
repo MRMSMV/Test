@@ -59,7 +59,10 @@ const UI2=(()=>{if(LAB)return null;
   toastEl.onclick=e=>{const b=e.target.closest('[data-toast]');if(!b)return;toastEl.hidden=true;actions[Number(b.dataset.toast)][1]()};
   toastTimer=setTimeout(()=>{toastEl.hidden=true},ms)}
  let hintTimer=0;function hint(text,ms=4000){clearTimeout(hintTimer);hintEl.textContent=text;hintEl.hidden=!text;if(text)hintTimer=setTimeout(()=>{hintEl.hidden=true},ms)}
- bus.on('message',({text,problem})=>{if(problem)toast(text)});
+ let lastProblem=0;
+ bus.on('message',({text,problem})=>{if(problem){lastProblem=performance.now();toast(text)}});
+ // «недоступно» показываем, только если движок сам не сообщил причину
+ const refused=(ok,text,t0)=>{if(ok===false&&lastProblem<t0)toast(text)};
 
  // ---------- данные ----------
  const scene=()=>api.scene();
@@ -100,15 +103,16 @@ const UI2=(()=>{if(LAB)return null;
  for(const ev of ['change','controls','editor','ribbonControls'])bus.on(ev,scheduleRender);
  function crumbs(items){return `<nav class="cs-crumbs" aria-label="Где вы">${items.map((it,i)=>(i?'<i aria-hidden="true">›</i>':'')+(it[1]?`<button type="button" data-act="${it[1]}">${esc(it[0])}</button>`:`<b aria-current="page">${esc(it[0])}</b>`)).join('')}</nav>`}
  function sec(label,inner){return `<div class="cs-sec"><span class="cs-lbl">${label}</span>${inner}</div>`}
+ let lastHtml='';
  function render(){
   if(!api.isReady())return;
   // выбранное могло исчезнуть (удалили, восстановили черновик)
   if(state.fountainId!=null&&!group(state.fountainId)){state.level='composition';state.fountainId=null;state.balloonId=null}
   if(state.level==='balloon'&&!findBalloon(state.balloonId)){state.level=state.fountainId!=null?'fountain':'composition'}
   const html=state.level==='catalog'?renderCatalog():state.level==='fountain'?renderFountain():state.level==='balloon'?renderBalloon():state.level==='weight'?renderWeight():renderComposition();
-  body.innerHTML=html;
-  const s=scene();foot.innerHTML=`<span>${s.length} ${s.length===1?'объект':'объекта'} · ${s.reduce((n,g)=>n+g.balloons.length,0)} шаров</span>`;
-  body.querySelectorAll('button').forEach(b=>{if(state.busy&&!b.dataset.keep)b.disabled=true});
+  // DOM заменяем только при реальном изменении: иначе кнопки пересоздаются во время фонового расчёта и нажатия теряются
+  const key=html+'|'+state.busy;if(key!==lastHtml){lastHtml=key;body.innerHTML=html;body.querySelectorAll('button').forEach(b=>{if(state.busy&&!b.dataset.keep)b.disabled=true})}
+  const s=scene(),f=`<span>${s.length} ${s.length===1?'объект':'объекта'} · ${s.reduce((n,g)=>n+g.balloons.length,0)} шаров</span>`;if(foot.innerHTML!==f)foot.innerHTML=f;
  }
  function renderComposition(){
   const s=scene();
@@ -227,9 +231,9 @@ const UI2=(()=>{if(LAB)return null;
   if(a==='add-ceiling'){const color=Number(t.dataset.color);return run(async()=>{let n=0;for(let i=0;i<state.ceilingCount;i++){await api.addLoose('ceiling',{kind:'latex',sizeCm:30,finish:'fashion'},color);n++}return n}).then(n=>{if(n){go('composition',{fountainId:null,balloonId:null});hint('Добавлено под потолок: '+n)}})}
   const f=state.balloonId!=null?findBalloon(state.balloonId):null;
   if(a==='color'&&f){const g=f.g;return recolor([f.b.id],Number(v),g.kind==='fountain'?f:null)}
-  if(a==='size'&&f)return run(()=>api.replaceProduct(f.b.id,{...f.b.product,sizeCm:Number(v)},f.b.color)).then(ok=>{if(ok===false)toast('Этот размер здесь недоступен.')});
+  if(a==='size'&&f){const t0=performance.now();return run(()=>api.replaceProduct(f.b.id,{...f.b.product,sizeCm:Number(v)},f.b.color)).then(ok=>refused(ok,'Этот размер здесь недоступен.',t0))}
   if(a==='kind'&&f){const prod=defaultProduct(v,f.b.id);if(!prod)return;const color=v==='latex'?api.palette('latex')[0].color:0xffbf40;if(v!=='latex')prod.foilFinish='chrome';
-   return run(()=>api.replaceProduct(f.b.id,prod,f.b.product.kind===v?f.b.color:color)).then(ok=>{if(ok===false)toast('Здесь такой вид недоступен.')})}
+   const t0=performance.now();return run(()=>api.replaceProduct(f.b.id,prod,f.b.product.kind===v?f.b.color:color)).then(ok=>refused(ok,'Здесь такой вид недоступен.',t0))}
   if(a==='digit'&&f)return run(()=>api.replaceProduct(f.b.id,{...f.b.product,digit:Number(v)},f.b.color));
   if(a==='palette')return applyPalette(Number(v));
   if(a==='ribbon')return run(()=>api.setRibbonStyle(state.fountainId,v));
