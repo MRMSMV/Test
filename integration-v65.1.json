@@ -1,0 +1,18 @@
+{
+  "version": "v65.1",
+  "rollback": "v65",
+  "privateDocumentationIncluded": false,
+  "realIPhoneTested": false,
+  "sha256": {
+    "candysky-rapier-lab-1-v65.1-assets.html": "d05b01d45734e061ace535f359f584b73ec7646920d6e344249719abd70fce62",
+    "test-report-v65.1.json": "b1449ceab2e70f5fb789420e8734e9ed23c4a893a2454456d691ced8f15ed580",
+    "version-retention.json": "718abb4b8ff276fb0d2105e443d6c3845c6c273ca17a3d8cd888dd063ef9f0de",
+    "assets/ceiling-greige-b152d0405a45.webp": "b152d0405a45e2d680ba0650b78a0dab8e233e90405f8c914c082216058c1a22",
+    "assets/digits-2c7198c829ed.bin": "2c7198c829ed7870fc0b2ca3069988a4511e632c07d34b7b1dd8a1c6b92e27fd",
+    "assets/packing-core-081fd9e70df1.mjs": "081fd9e70df18965a1cc11e1741a41debe12ac8d4bc57b5dbd3e10ef352b4515",
+    "assets/packing-worker-26ac569dc607.mjs": "26ac569dc607408c4fe63f8536f1f87ddc9bdaea5aa4185f339d7981bce68c32",
+    "assets/room-floor-04323115e5a7.webp": "04323115e5a78bc82655ea00f97f91705e888e322abf81ab067f8ef768342d67",
+    "assets/room-walls-075b5b07b0bf.webp": "075b5b07b0bfff76bbba6db9fc95d5dc581be59e991dfa596a3510cfa4c9ddfc",
+    "assets/wall04-cs-e293a47d6d58.webp": "e293a47d6d58126c25675b529e133275559059c24e3ea15d1f0db0527a48d14e"
+  }
+}
