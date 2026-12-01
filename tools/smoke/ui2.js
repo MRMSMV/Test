@@ -41,7 +41,7 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
   await p.keyboard.press('Escape');await p.keyboard.press('Escape');await p.waitForTimeout(300);
   r=await handleAt();await p.mouse.move(r.x,r.y);await p.mouse.down();await p.mouse.move(r.x,r.y+150,{steps:10});await p.mouse.up();await sheetWait(360,200)}
  let s=await scene(p);const f=s[0],top=f.balloons[0];
- let q=await pt(p,{balloonId:top.id});await p.mouse.click(q.x,q.y);await p.waitForTimeout(600);
+ let q=await pt(p,{balloonId:top.id});await p.mouse.click(q.x,q.y-16);await p.waitForTimeout(600);
  ok((await level(p)).endsWith('Верхушка'),'тап по верхнему шару → уровень шара');
  await p.screenshot({path:shots+'/phone-2-balloon.png',timeout:120000});
  await p.click('.cs-dot[aria-label="Мятный"]');await p.waitForSelector('.cs-toast button',{state:'visible',timeout:8000});
