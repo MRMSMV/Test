@@ -56,6 +56,24 @@ function arSnapshot(){
  root.position.set(-cx,0,-cz);root.updateMatrixWorld(true);
  return {root,size:{x:box.max.x-box.min.x,y:box.max.y,z:box.max.z-box.min.z}};
 }
+// v66.8: Android — GLB (glTF) для WebXR в Chrome (model-viewer). glTF знает двусторонние материалы и PBR,
+// но берём тот же снимок, что для iPhone, чтобы картинка совпадала. Масштаб 1:1, центр композиции — на полу.
+let gltfExporterModule=null;
+async function loadGLTFExporter(){
+ if(gltfExporterModule)return gltfExporterModule;
+ const threeUrl=THREE_SOURCES[0][1],base=threeUrl.replace(/build\/three\.module\.js$/,'examples/jsm/');
+ const get=async p=>{const r=await fetch(base+p);if(!r.ok)throw Error('Не удалось загрузить модуль AR ('+p+')');return r.text()};
+ const fix=s=>s.replace(/from\s+'three'/g,`from '${threeUrl}'`);
+ const asUrl=s=>URL.createObjectURL(new Blob([s],{type:'text/javascript'}));
+ const textureUtils=asUrl(fix(await get('utils/TextureUtils.js')));
+ const src=fix(await get('exporters/GLTFExporter.js')).replace(`'./../utils/TextureUtils.js'`,`'${textureUtils}'`);
+ gltfExporterModule=await import(asUrl(src));return gltfExporterModule;
+}
+async function exportGLBBlob(){
+ const {GLTFExporter}=await loadGLTFExporter(),{root,size}=arSnapshot();
+ const data=await new GLTFExporter().parseAsync(root,{binary:true,maxTextureSize:1024,onlyVisible:true});
+ return {blob:new Blob([data],{type:'model/gltf-binary'}),bytes:data.byteLength,size};
+}
 async function exportARBlob(){
  const {USDZExporter}=await loadUSDZExporter(),{root,size}=arSnapshot();
  const data=await new USDZExporter().parseAsync(root,{quickLookCompatible:true,maxTextureSize:1024,ar:{anchoring:{type:'plane'},planeAnchoring:{alignment:'horizontal'}}});

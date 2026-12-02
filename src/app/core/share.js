@@ -7,6 +7,11 @@ async function pipeBytes(bytes,stream){return new Uint8Array(await new Response(
 async function encodeSharedScene(snap){const {createdAt,...rest}=snap;return b64url.enc(await pipeBytes(new TextEncoder().encode(JSON.stringify(rest)),new CompressionStream('deflate-raw')))}
 async function decodeSharedScene(text){return JSON.parse(new TextDecoder().decode(await pipeBytes(b64url.dec(text),new DecompressionStream('deflate-raw'))))}
 // разбор адреса: {scene, ar} или null
-async function readSharedScene(hash){if(!hash?.startsWith(SHARE_PREFIX))return null;const [data,...flags]=hash.slice(SHARE_PREFIX.length).split('&');
- return {scene:await decodeSharedScene(data),ar:flags.includes('ar=1')}}
-async function sharedSceneUrl(base,{ar=false}={}){return base+SHARE_PREFIX+await encodeSharedScene(snapshotScene())+(ar?'&ar=1':'')}
+// v66.8: на Android ссылка в Chrome уходит через intent://, а там нельзя «#» — композиция идёт в ?s=…&ar=1
+async function readSharedScene(hash,search=''){
+ if(hash?.startsWith(SHARE_PREFIX)){const [data,...flags]=hash.slice(SHARE_PREFIX.length).split('&');return {scene:await decodeSharedScene(data),ar:flags.includes('ar=1')}}
+ const q=new URLSearchParams(search||'');if(!q.get('s'))return null;return {scene:await decodeSharedScene(q.get('s')),ar:q.get('ar')==='1'}}
+function sharedCleanSearch(search){const q=new URLSearchParams(search||'');q.delete('s');q.delete('ar');const s=q.toString();return s?'?'+s:''}
+async function sharedSceneUrl(base,{ar=false,query=false}={}){const data=await encodeSharedScene(snapshotScene());
+ if(query){const u=new URL(base);u.searchParams.delete('s');u.searchParams.delete('ar');u.searchParams.set('s',data);if(ar)u.searchParams.set('ar','1');u.hash='';return u.toString()}
+ return base+SHARE_PREFIX+data+(ar?'&ar=1':'')}

@@ -75,7 +75,7 @@ const api=Object.freeze({
  // снимок сцены — для отмены удаления (полная пересборка, поэтому только для редких действий)
  snapshot:()=>snapshotScene(),
  takeSharedAr:()=>{const v=sharedArPending;sharedArPending=false;return v},
- shareUrl:opts=>sharedSceneUrl(location.origin+location.pathname+location.search,opts),
+ shareUrl:opts=>sharedSceneUrl(location.origin+location.pathname+sharedCleanSearch(location.search),opts),
  restoreSnapshot:snap=>restoreDraft(snap),
  weightPosition:id=>{const w=getWeight(id),p=w?.body?.translation();return p?{x:p.x,z:p.z}:null},
  // черновик
@@ -88,6 +88,6 @@ const api=Object.freeze({
  // Стенд физики: опыты в том же мире и эталон «как в жизни». Меняет сцену — только для проверки.
  bench:(names,opts)=>runPhysicsBench(names,opts),
  // AR-пробник: USDZ текущей композиции (масштаб 1:1) для Quick Look на iPhone
- exportAR:()=>exportARBlob(),benchExperiments:()=>Object.keys(BENCH_EXPERIMENTS),
+ exportAR:()=>exportARBlob(),exportGLB:()=>exportGLBBlob(),benchExperiments:()=>Object.keys(BENCH_EXPERIMENTS),
 });
 window.__candyApi=api; // для автотестов, как __candyMultiDiagnostics
