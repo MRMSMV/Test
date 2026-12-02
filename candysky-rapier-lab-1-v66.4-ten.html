@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fffaf8">
-<title>CandySky — Rapier Lab 1.9 · несколько фонтанов · v66.3</title>
+<title>CandySky — Rapier Lab 1.9 · несколько фонтанов · v66.4</title>
 <style>
 :root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#26313a;background:#fffaf8;color-scheme:light}
 *{box-sizing:border-box}
@@ -502,7 +502,7 @@ const CS_LOGO={"crop":{"main":[506,256,1026,544],"sub":[640,740,817,140]},"tex":
  <div class="load" id="loading"><h2>Загрузка CandySky 3D</h2><p id="loadText">Подключаю Three.js и Rapier…</p><button id="retry" hidden>Повторить</button><button id="copyError" hidden>Скопировать ошибку</button></div>
 </div>
 <script type="module">
-// CandySky v66.3: единый экспериментальный мир для нескольких независимых фонтанов.
+// CandySky v66.4: единый экспериментальный мир для нескольких независимых фонтанов.
 // Оригинальные v16 / v17 / v18 / v19 остаются неизменными файлами.
 // Реальная физика Rapier + XPBD локально, библиотеки тестово загружаются с CDN (не production/offline).
 const THREE_SOURCES=[['jsDelivr · Three.js 0.164.1','https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js']];
@@ -1049,7 +1049,7 @@ const COMPACT_FOUNTAIN_LENGTHS=Object.freeze({"30":{"7":{"top":0.52219,"side":{"
 // верхушки оставляем от расчёта. Если рассчитанный отрезок длиннее — стартуем с него и подтягиваем (tierPlacementLengths).
 // Поправки ленты верхушки (м), подобранные в физике там, где формула промахивается (крупные звёзды, некоторые цифры).
 // Ключ: основа:схема:вид:размер:цифра. Проверка всех 312 сочетаний — v66.4.
-const TOP_LENGTH_FIX=Object.freeze({"30:7:foilStar:86:":-0.0112,"30:11:foilStar:86:":0.0066,"30:15:foilStar:86:":-0.0075,"23:7:foilStar:64:":-0.0084,"23:7:foilStar:86:":-0.0206,"23:13:foilDigit:102:0":0.0089,"23:15:foilStar:64:":-0.0052,"25:7:foilStar:86:":-0.0234,"25:7:foilDigit:102:1":0.0084,"25:11:foilStar:86:":-0.0042,"25:11:foilDigit:102:1":0.007,"25:13:foilDigit:102:1":0.007,"25:15:foilDigit:102:4":0.0108,"30:10:foilStar:86:":-0.008,"23:10:foilStar:64:":-0.0239,"23:10:foilStar:86:":-0.0206,"25:10:foilStar:86:":-0.0244,"25:10:foilDigit:102:1":0.007});
+const TOP_LENGTH_FIX=Object.freeze({"30:7:foilStar:86:":-0.0112,"30:11:foilStar:86:":0.0066,"30:15:foilStar:86:":-0.0075,"23:7:foilStar:64:":-0.0084,"23:7:foilStar:86:":-0.0206,"23:13:foilDigit:102:0":0.0089,"23:15:foilStar:64:":-0.0052,"25:7:foilStar:86:":-0.0234,"25:7:foilDigit:102:1":0.0084,"25:11:foilStar:86:":-0.0042,"25:11:foilDigit:102:1":0.007,"25:13:foilDigit:102:1":0.007,"25:15:foilDigit:102:4":0.0108,"30:10:foilStar:86:":-0.008,"23:10:foilStar:64:":-0.0239,"23:10:foilStar:86:":-0.0206,"25:10:foilStar:86:":-0.0244,"25:10:foilDigit:102:1":0.007,"30:13:foilDigit:102:7":-0.0042,"25:15:foilStar:86:":-0.0047,"25:15:foilDigit:102:1":0.0061});
 const topFixKey=(base,type,p)=>[Number(base),Number(type),p?.kind||'latex',p?.sizeCm??'',p?.digit??''].join(':');
 function applyTierContactRule(plan,base,type,products){
  if(!plan?.tierLengths||!products?.length||!products.slice(1).every(p=>(p?.kind||'latex')==='latex'&&(p?.sizeCm??30)===Number(base)))return plan;
@@ -2490,7 +2490,7 @@ const color=v==='latex'?api.palette('latex')[0].color:0xffbf40;if(v!=='latex')pr
  return {state,render,go};
 })();
 
-async function initialize(){if(booting||ready)return;booting=true;AIR_MODEL=!/[?&]physics=old(&|$)/.test(location.search);{const rd=Number(new URLSearchParams(location.search).get('ropeDamp'));if(location.search.includes('ropeDamp=')&&Number.isFinite(rd))ROPE_DAMPING=rd}lastLoadReport='CandySky v66.3 / '+new Date().toISOString()+'\n'+location.href+'\n';
+async function initialize(){if(booting||ready)return;booting=true;AIR_MODEL=!/[?&]physics=old(&|$)/.test(location.search);{const rd=Number(new URLSearchParams(location.search).get('ropeDamp'));if(location.search.includes('ropeDamp=')&&Number.isFinite(rd))ROPE_DAMPING=rd}lastLoadReport='CandySky v66.4 / '+new Date().toISOString()+'\n'+location.href+'\n';
  el('loading').hidden=false;el('retry').hidden=true;el('copyError').hidden=true;
  try{el('loadText').textContent='Подготавливаю утверждённые модели…';await loadDigitModels();el('loadText').textContent='Загружаю Three.js…';THREE=await loadThree();el('loadText').textContent='Загружаю Rapier WASM…';RAPIER=await loadRapier();
   createScene(el('view'));el('loadText').textContent='Подготавливаю оформление комнаты…';await setupRoomWallTextures();await setupRoomFloorTexture();await setupRoomCeilingTexture();await setupFourthWallTexture();if(!pointersBound){setupPointer();pointersBound=true}if(!controlsBound){setupButtons();controlsBound=true}
@@ -2499,7 +2499,7 @@ async function initialize(){if(booting||ready)return;booting=true;AIR_MODEL=!/[?
    if(saved){const restored=await restoreDraft(saved);if(!restored&&!fountains.length)addFountain(7,{x:0,z:0})}
    else addFountain(7,{x:0,z:0});
   }catch(err){draftWritesBlocked=true;el('draftStatus').textContent='Черновик недоступен: '+String(err.message||err)+'. Автосохранение выключено до нажатия «Сохранить сцену». ';if(!fountains.length)addFountain(7,{x:0,z:0})}
-  renderControls();bus.emit('ready');el('offlineStatus').textContent='Тестовый v66.3: Three.js/Rapier с jsDelivr. Офлайн не готов.';
+  renderControls();bus.emit('ready');el('offlineStatus').textContent='Тестовый v66.4: Three.js/Rapier с jsDelivr. Офлайн не готов.';
   el('loading').hidden=true;cancelAnimationFrame(frameReq);lastFrame=0;animate(0);msg('Общая сцена готова: '+fountains.length+' фонтан(ов).');
  }catch(err){window.CSLoader?.fail(String(err.message||err));ready=false;lastLoadReport+='\nОшибка: '+String(err.message||err);el('loadText').textContent='Запуск не удался: '+String(err.message||err)+'; нужен интернет для CDN.';el('retry').hidden=false;el('copyError').hidden=false;msg('Не удалось запустить Rapier',true);console.error(err)}finally{booting=false}
 }
