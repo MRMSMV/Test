@@ -1,12 +1,13 @@
 {
-  "version": "v66.3",
-  "rollback": "v66.2",
+  "version": "v66.5",
+  "rollback": "v66.4",
   "privateDocumentationIncluded": false,
   "realIPhoneTested": false,
   "sha256": {
-    "candysky-rapier-lab-1-v66.3-rings.html": "20728f33aafeb0e1f1d3f50bf94812a1341d10f617da1d1ce95e7ab0f8a2645e",
-    "test-report-v66.3.json": "3d8b031b200c2cf6de81d1477a18734ae87b04a9234891c09827d0c97d0e714d",
-    "version-retention.json": "a72baa094bf34845b30ad5d6963ef34ce890519559f9326390cbe8954830a5e8",
+    "candysky-rapier-lab-1-v66.5-fit.html": "39a5e3c81258fca4bea57cfc040db9234221817f578e65cc187fb227ec496a58",
+    "test-report-v66.5.json": "15f71f47c4c651a9893102394df5496d42095cad52d61743f137d73334a0a192",
+    "version-retention.json": "b12cf2ec3ffa7be61d52f64636fc1c6e489a33e53e8791480485e4ae477c3a04",
+    "foil-seat-v66.5.json": "2aae4679c2381702812fc9031fcadf3facdd5cd059a1f459fe13b30d1d14d3f5",
     "assets/ceiling-greige-b152d0405a45.webp": "b152d0405a45e2d680ba0650b78a0dab8e233e90405f8c914c082216058c1a22",
     "assets/digits-2c7198c829ed.bin": "2c7198c829ed7870fc0b2ca3069988a4511e632c07d34b7b1dd8a1c6b92e27fd",
     "assets/packing-core-081fd9e70df1.mjs": "081fd9e70df18965a1cc11e1741a41debe12ac8d4bc57b5dbd3e10ef352b4515",

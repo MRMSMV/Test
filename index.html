@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fffaf8">
-<title>CandySky — Rapier Lab 1.9 · несколько фонтанов · v66.4</title>
+<title>CandySky — Rapier Lab 1.9 · несколько фонтанов · v66.5</title>
 <style>
 :root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#26313a;background:#fffaf8;color-scheme:light}
 *{box-sizing:border-box}
@@ -202,6 +202,10 @@ body.cs-intro #cs .cs-shell{display:none}
 .cs-handle{display:flex;justify-content:center;padding:10px 0 8px;touch-action:none;cursor:grab;flex:none}
 .cs-sheet .cs-head{touch-action:none}
 .cs-ar{justify-content:center;height:44px} /* AR-пробник */
+.cs-ar.pulse{border-color:#f3bdbb;animation:cs-ar-pulse 1.6s ease-in-out infinite} /* пришли из приложения по ссылке — сюда нажать */
+@keyframes cs-ar-pulse{0%,100%{box-shadow:0 0 0 0 rgba(243,189,187,.0)}50%{box-shadow:0 0 0 6px rgba(243,189,187,.35)}}
+@media (prefers-reduced-motion:reduce){.cs-ar.pulse{animation:none}}
+.cs-opt.off{opacity:.4;border-style:dashed} /* недоступно (например, не помещается под потолок) — по тапу подсказка */
 .cs-sheet.dragging{transition:none!important} /* за пальцем — без анимации */
 .cs-sheet[data-snap="peek"]:not(.is-cap) .cs-body{overflow:hidden}
 .cs-sheet[data-snap="peek"]:not(.is-cap) .cs-foot{display:none} /* пока шторка уходит в капсулу, внутри ничего не перестраивается */
@@ -502,7 +506,7 @@ const CS_LOGO={"crop":{"main":[506,256,1026,544],"sub":[640,740,817,140]},"tex":
  <div class="load" id="loading"><h2>Загрузка CandySky 3D</h2><p id="loadText">Подключаю Three.js и Rapier…</p><button id="retry" hidden>Повторить</button><button id="copyError" hidden>Скопировать ошибку</button></div>
 </div>
 <script type="module">
-// CandySky v66.4: единый экспериментальный мир для нескольких независимых фонтанов.
+// CandySky v66.5: единый экспериментальный мир для нескольких независимых фонтанов.
 // Оригинальные v16 / v17 / v18 / v19 остаются неизменными файлами.
 // Реальная физика Rapier + XPBD локально, библиотеки тестово загружаются с CDN (не production/offline).
 const THREE_SOURCES=[['jsDelivr · Three.js 0.164.1','https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js']];
@@ -659,9 +663,9 @@ function applyFoilChrome(b){
 }
 
 const foilReflectionStates=new Map();
-let foilReflectionCards=null,foilReflectionNext=0,foilReflectionCursor=0;
+let foilPmrem=null,foilReflectionCards=null,foilReflectionNext=0,foilReflectionCursor=0;
 const foilReflectionMobile=()=>window.matchMedia('(pointer:coarse)').matches||innerWidth<=750;
-function releaseFoilReflection(id){const state=foilReflectionStates.get(id);if(!state)return;scene.remove(state.camera);state.target.texture.dispose();state.target.dispose();foilReflectionStates.delete(id)}
+function releaseFoilReflection(id){const state=foilReflectionStates.get(id);if(!state)return;scene.remove(state.camera);state.pmrem?.dispose();state.target.texture.dispose();state.target.dispose();foilReflectionStates.delete(id)}
 function releaseFountainFoilReflections(id){for(const [key,state]of foilReflectionStates)if(state.fountainId===id)releaseFoilReflection(key)}
 function getFoilReflectionCards(){
  if(foilReflectionCards)return foilReflectionCards;
@@ -674,7 +678,7 @@ function updateFoilReflections(now){
  for(const id of [...foilReflectionStates.keys()])if(!active.some(b=>b.id===id))releaseFoilReflection(id);
  if(!active.length){if(foilReflectionCards){for(const {mesh}of foilReflectionCards){scene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose()}foilReflectionCards=null}return}
  // A recreated visual reuses only its own cached map, never a neighbour's map.
- for(const b of active){const cached=foilReflectionStates.get(b.id);if(cached?.captures)b.visual.traverse(o=>{if(o.isMesh&&(!b.weight||o.material.metalness===1))o.material.envMap=cached.target.texture})}
+ for(const b of active){const cached=foilReflectionStates.get(b.id);if(cached?.captures)b.visual.traverse(o=>{if(o.isMesh&&(!b.weight||o.material.metalness===1))o.material.envMap=cached.pmrem.texture})}
  const signature=balloons.map(b=>{const p=b.body.translation(),q=b.body.rotation(),product=b.product;return [b.id,b.color,product?.kind,product?.sizeCm,product?.digit,product?.foilFinish,...[p.x,p.y,p.z].map(v=>Math.round(v*1000)),...[q.x,q.y,q.z,q.w].map(v=>Math.round(v*100))].join(',')}).join(';')+'|weights:'+weights.map(w=>{const p=w.body.translation();return [w.id,p.x.toFixed(3),p.y.toFixed(3),p.z.toFixed(3)].join(',')}).join(';');
  let owner=null;for(let i=0;i<active.length;i++){const index=(foilReflectionCursor+i)%active.length,candidate=active[index],cached=foilReflectionStates.get(candidate.id);if(cached?.retryAfter&&now<cached.retryAfter)continue;if(!cached||cached.signature!==signature){owner=candidate;foilReflectionCursor=(index+1)%active.length;break}}
  if(!owner)return;
@@ -686,7 +690,11 @@ function updateFoilReflections(now){
  try{owner.visual.visible=false;for(const {mesh,offset}of cards){mesh.position.copy(center).add(offset);mesh.lookAt(center);const bounds=new THREE.Box3(),half=new THREE.Vector3();for(let i=0;i<4;i++){mesh.updateMatrixWorld(true);bounds.setFromObject(mesh).getSize(half).multiplyScalar(.5);mesh.position.x=THREE.MathUtils.clamp(mesh.position.x,-ROOM_HALF+.04+half.x,ROOM_HALF-.04-half.x);mesh.position.y=THREE.MathUtils.clamp(mesh.position.y,.04+half.y,ROOM_HEIGHT-.04-half.y);mesh.position.z=THREE.MathUtils.clamp(mesh.position.z,-ROOM_HALF+.04+half.z,ROOM_HALF-.04-half.z);mesh.lookAt(center)}mesh.visible=true}state.camera.position.copy(center);scene.updateMatrixWorld(true);state.camera.update(renderer,scene);state.target.texture.needsPMREMUpdate=true;ok=true}
  catch(error){state.retryAfter=now+5000;state.lastError=String(error?.message||error)}
  finally{owner.visual.visible=wasVisible;for(const {mesh}of cards)mesh.visible=false;for(const [material,env]of backup)material.envMap=env}
- if(ok){owner.visual.traverse(o=>{if(o.isMesh&&(!owner.weight||o.material.metalness===1))o.material.envMap=state.target.texture});state.signature=signature;state.captures++;state.ownerId=owner.id;state.center=center.toArray();state.lastCaptureCpuMs=performance.now()-start;state.retryAfter=0;delete state.lastError}
+ if(ok){
+  // v66.5: снимок сразу переводим в карту отражения сами (а не Three.js «на лету» посреди многопроходного кадра —
+  // так часть хрома выходила чёрной: на компьютере звезда, на телефоне грузик)
+  if(!foilPmrem)foilPmrem=new THREE.PMREMGenerator(renderer);/* целевой буфер не переиспользуем: Three.js 0.164 тогда не пересоздаёт промежуточный под другой размер */const prev=state.pmrem;state.pmrem=foilPmrem.fromCubemap(state.target.texture);prev?.dispose();
+  owner.visual.traverse(o=>{if(o.isMesh&&(!owner.weight||o.material.metalness===1))o.material.envMap=state.pmrem.texture});state.signature=signature;state.captures++;state.ownerId=owner.id;state.center=center.toArray();state.lastCaptureCpuMs=performance.now()-start;state.retryAfter=0;delete state.lastError}
 }
 function updateEditorColors(){
  const select=el('productColor'),family=el('productKind').value==='latex'?'latex':'foil',previous=select.value,same=select.dataset.family===family;
@@ -935,6 +943,7 @@ async function replaceBalloonProduct(b,product,color){
  if(!ready||testing||restoringDraft||!b)return false;
  const spec=productSpec(product);if(b.placementMode)return replaceLooseProduct(b,product,color);
  const f=getFountain(b.fountainId),index=f.balloons.indexOf(b);
+ {const why=!f.mode&&fountainFitReason(f.baseSize,f.presetKey,product,index===0);if(why){bus.emit('editorStatus',why+'.');return false}}
  if(!fountainProductAllowed(f.baseSize,product,index===0)){
   bus.emit('editorStatus','Этот шар недоступен '+(index===0?'наверху':'сбоку')+' у базы '+f.baseSize+' см.');bus.emit('useTopSlot',!fountainProductAllowed(f.baseSize,product,true));return false;
  }
@@ -1050,6 +1059,10 @@ const COMPACT_FOUNTAIN_LENGTHS=Object.freeze({"30":{"7":{"top":0.52219,"side":{"
 // Поправки ленты верхушки (м), подобранные в физике там, где формула промахивается (крупные звёзды, некоторые цифры).
 // Ключ: основа:схема:вид:размер:цифра. Проверка всех 312 сочетаний — v66.4.
 const TOP_LENGTH_FIX=Object.freeze({"30:7:foilStar:86:":-0.0112,"30:11:foilStar:86:":0.0066,"30:15:foilStar:86:":-0.0075,"23:7:foilStar:64:":-0.0084,"23:7:foilStar:86:":-0.0206,"23:13:foilDigit:102:0":0.0089,"23:15:foilStar:64:":-0.0052,"25:7:foilStar:86:":-0.0234,"25:7:foilDigit:102:1":0.0084,"25:11:foilStar:86:":-0.0042,"25:11:foilDigit:102:1":0.007,"25:13:foilDigit:102:1":0.007,"25:15:foilDigit:102:4":0.0108,"30:10:foilStar:86:":-0.008,"23:10:foilStar:64:":-0.0239,"23:10:foilStar:86:":-0.0206,"25:10:foilStar:86:":-0.0244,"25:10:foilDigit:102:1":0.007,"30:13:foilDigit:102:7":-0.0042,"25:15:foilStar:86:":-0.0047,"25:15:foilDigit:102:1":0.0061});
+// v66.5: фольга на верхушке (звёзды, сердца, цифры) стоит НА ярусе, а не тонет в нём: лента длиннее, пока низ фигуры
+// не окажется не глубже 4 см ниже верхушек шаров первого яруса — или пока до яруса не останется 3 см (не висит в воздухе).
+// Подобрано в физике на всех 320 сочетаниях (база × фонтан × фигура); метры, добавляются к ленте верхушки.
+const FOIL_SEAT_FIX=Object.freeze({"23:7:foilStar:42:":0.039,"23:7:foilStar:64:":0.062,"23:7:foilStar:86:":0.089,"23:7:foilHeart:37:":0.0425,"23:7:foilHeart:61:":0.0465,"23:7:foilHeart:75:":0.0499,"23:7:foilDigit:102:0":0.037,"23:7:foilDigit:102:1":0.039,"23:7:foilDigit:102:2":0.035,"23:7:foilDigit:102:3":0.041,"23:7:foilDigit:102:4":0.036,"23:7:foilDigit:102:5":0.036,"23:7:foilDigit:102:6":0.037,"23:7:foilDigit:102:7":0.044,"23:7:foilDigit:102:8":0.038,"23:7:foilDigit:102:9":0.036,"23:10:foilStar:42:":0.039,"23:10:foilStar:64:":0.063,"23:10:foilStar:86:":0.088,"23:10:foilHeart:37:":0.051,"23:10:foilHeart:61:":0.0465,"23:10:foilHeart:75:":0.0427,"23:10:foilDigit:102:0":0.038,"23:10:foilDigit:102:1":0.034,"23:10:foilDigit:102:2":0.035,"23:10:foilDigit:102:3":0.042,"23:10:foilDigit:102:4":0.035,"23:10:foilDigit:102:5":0.035,"23:10:foilDigit:102:6":0.037,"23:10:foilDigit:102:7":0.043,"23:10:foilDigit:102:8":0.037,"23:10:foilDigit:102:9":0.034,"23:11:foilStar:42:":0.039,"23:11:foilStar:64:":0.057,"23:11:foilStar:86:":0.086,"23:11:foilHeart:37:":0.051,"23:11:foilHeart:61:":0.0473,"23:11:foilHeart:75:":0.0435,"23:11:foilDigit:102:0":0.029,"23:11:foilDigit:102:1":0.034,"23:11:foilDigit:102:2":0.033,"23:11:foilDigit:102:3":0.041,"23:11:foilDigit:102:4":0.041,"23:11:foilDigit:102:5":0.036,"23:11:foilDigit:102:6":0.037,"23:11:foilDigit:102:7":0.043,"23:11:foilDigit:102:8":0.037,"23:11:foilDigit:102:9":0.031,"23:13:foilStar:42:":0.038,"23:13:foilStar:64:":0.062,"23:13:foilStar:86:":0.086,"23:13:foilHeart:37:":0.0613,"23:13:foilHeart:61:":0.056,"23:13:foilHeart:75:":0.057,"23:13:foilDigit:102:0":0.038,"23:13:foilDigit:102:1":0.031,"23:13:foilDigit:102:2":0.033,"23:13:foilDigit:102:3":0.042,"23:13:foilDigit:102:4":0.046,"23:13:foilDigit:102:5":0.037,"23:13:foilDigit:102:6":0.036,"23:13:foilDigit:102:7":0.044,"23:13:foilDigit:102:8":0.037,"23:13:foilDigit:102:9":0.036,"23:15:foilStar:42:":0.041,"23:15:foilStar:64:":0.055,"23:15:foilStar:86:":0.0713,"23:15:foilHeart:37:":0.07,"23:15:foilHeart:61:":0.048,"23:15:foilHeart:75:":0.0516,"23:15:foilDigit:102:0":0.033,"23:15:foilDigit:102:1":0.039,"23:15:foilDigit:102:2":0.033,"23:15:foilDigit:102:3":0.041,"23:15:foilDigit:102:4":0.035,"23:15:foilDigit:102:5":0.035,"23:15:foilDigit:102:6":0.036,"23:15:foilDigit:102:7":0.043,"23:15:foilDigit:102:8":0.036,"23:15:foilDigit:102:9":0.036,"25:7:foilStar:42:":0.043,"25:7:foilStar:64:":0.069,"25:7:foilStar:86:":0.09,"25:7:foilHeart:37:":0.0475,"25:7:foilHeart:61:":0.0444,"25:7:foilHeart:75:":0.0488,"25:7:foilDigit:102:0":0.045,"25:7:foilDigit:102:1":0.04,"25:7:foilDigit:102:2":0.04,"25:7:foilDigit:102:3":0.046,"25:7:foilDigit:102:4":0.046,"25:7:foilDigit:102:5":0.045,"25:7:foilDigit:102:6":0.045,"25:7:foilDigit:102:7":0.0455,"25:7:foilDigit:102:8":0.044,"25:7:foilDigit:102:9":0.035,"25:10:foilStar:42:":0.044,"25:10:foilStar:64:":0.068,"25:10:foilStar:86:":0.091,"25:10:foilHeart:37:":0.0475,"25:10:foilHeart:61:":0.0444,"25:10:foilHeart:75:":0.0413,"25:10:foilDigit:102:0":0.045,"25:10:foilDigit:102:1":0.042,"25:10:foilDigit:102:2":0.039,"25:10:foilDigit:102:3":0.046,"25:10:foilDigit:102:4":0.049,"25:10:foilDigit:102:5":0.045,"25:10:foilDigit:102:6":0.045,"25:10:foilDigit:102:7":0.051,"25:10:foilDigit:102:8":0.045,"25:10:foilDigit:102:9":0.039,"25:11:foilStar:42:":0.044,"25:11:foilStar:64:":0.069,"25:11:foilStar:86:":0.089,"25:11:foilHeart:37:":0.0585,"25:11:foilHeart:61:":0.045,"25:11:foilHeart:75:":0.0502,"25:11:foilDigit:102:0":0.044,"25:11:foilDigit:102:1":0.041,"25:11:foilDigit:102:2":0.039,"25:11:foilDigit:102:3":0.046,"25:11:foilDigit:102:4":0.048,"25:11:foilDigit:102:5":0.044,"25:11:foilDigit:102:6":0.044,"25:11:foilDigit:102:7":0.051,"25:11:foilDigit:102:8":0.044,"25:11:foilDigit:102:9":0.038,"25:13:foilStar:42:":0.043,"25:13:foilStar:64:":0.065,"25:13:foilStar:86:":0.088,"25:13:foilHeart:37:":0.0585,"25:13:foilHeart:61:":0.0648,"25:13:foilHeart:75:":0.0578,"25:13:foilDigit:102:0":0.044,"25:13:foilDigit:102:1":0.043,"25:13:foilDigit:102:2":0.039,"25:13:foilDigit:102:3":0.045,"25:13:foilDigit:102:4":0.05,"25:13:foilDigit:102:5":0.042,"25:13:foilDigit:102:6":0.0394,"25:13:foilDigit:102:7":0.052,"25:13:foilDigit:102:8":0.045,"25:13:foilDigit:102:9":0.038,"25:15:foilStar:42:":0.045,"25:15:foilStar:64:":0.069,"25:15:foilStar:86:":0.089,"25:15:foilHeart:37:":0.0488,"25:15:foilHeart:61:":0.0548,"25:15:foilHeart:75:":0.0502,"25:15:foilDigit:102:0":0.044,"25:15:foilDigit:102:1":0.042,"25:15:foilDigit:102:2":0.038,"25:15:foilDigit:102:3":0.047,"25:15:foilDigit:102:4":0.043,"25:15:foilDigit:102:5":0.044,"25:15:foilDigit:102:6":0.043,"25:15:foilDigit:102:7":0.052,"25:15:foilDigit:102:8":0.044,"25:15:foilDigit:102:9":0.039,"30:7:foilStar:42:":0.084,"30:7:foilStar:64:":0.074,"30:7:foilStar:86:":0.096,"30:7:foilHeart:37:":0.049,"30:7:foilHeart:61:":0.047,"30:7:foilHeart:75:":0.044,"30:7:foilDigit:102:0":0.063,"30:7:foilDigit:102:1":0.065,"30:7:foilDigit:102:2":0.054,"30:7:foilDigit:102:3":0.0569,"30:7:foilDigit:102:4":0.078,"30:7:foilDigit:102:5":0.061,"30:7:foilDigit:102:6":0.062,"30:7:foilDigit:102:7":0.054,"30:7:foilDigit:102:8":0.062,"30:7:foilDigit:102:9":0.063,"30:10:foilStar:42:":0.081,"30:10:foilStar:64:":0.074,"30:10:foilStar:86:":0.097,"30:10:foilHeart:37:":0.049,"30:10:foilHeart:61:":0.047,"30:10:foilHeart:75:":0.044,"30:10:foilDigit:102:0":0.061,"30:10:foilDigit:102:1":0.063,"30:10:foilDigit:102:2":0.053,"30:10:foilDigit:102:3":0.064,"30:10:foilDigit:102:4":0.077,"30:10:foilDigit:102:5":0.061,"30:10:foilDigit:102:6":0.061,"30:10:foilDigit:102:7":0.054,"30:10:foilDigit:102:8":0.062,"30:10:foilDigit:102:9":0.056,"30:11:foilStar:42:":0.082,"30:11:foilStar:64:":0.074,"30:11:foilStar:86:":0.097,"30:11:foilHeart:37:":0.0495,"30:11:foilHeart:61:":0.0475,"30:11:foilHeart:75:":0.0445,"30:11:foilDigit:102:0":0.061,"30:11:foilDigit:102:1":0.064,"30:11:foilDigit:102:2":0.052,"30:11:foilDigit:102:3":0.066,"30:11:foilDigit:102:4":0.076,"30:11:foilDigit:102:5":0.06,"30:11:foilDigit:102:6":0.061,"30:11:foilDigit:102:7":0.0548,"30:11:foilDigit:102:8":0.061,"30:11:foilDigit:102:9":0.061,"30:13:foilStar:42:":0.081,"30:13:foilStar:64:":0.071,"30:13:foilStar:86:":0.098,"30:13:foilHeart:37:":0.05,"30:13:foilHeart:61:":0.06,"30:13:foilHeart:75:":0.0668,"30:13:foilDigit:102:0":0.065,"30:13:foilDigit:102:1":0.065,"30:13:foilDigit:102:2":0.055,"30:13:foilDigit:102:3":0.0578,"30:13:foilDigit:102:4":0.077,"30:13:foilDigit:102:5":0.0534,"30:13:foilDigit:102:6":0.056,"30:13:foilDigit:102:7":0.06,"30:13:foilDigit:102:8":0.0473,"30:13:foilDigit:102:9":0.065,"30:15:foilStar:42:":0.082,"30:15:foilStar:64:":0.074,"30:15:foilStar:86:":0.098,"30:15:foilHeart:37:":0.05,"30:15:foilHeart:61:":0.048,"30:15:foilHeart:75:":0.0445,"30:15:foilDigit:102:0":0.062,"30:15:foilDigit:102:1":0.063,"30:15:foilDigit:102:2":0.055,"30:15:foilDigit:102:3":0.064,"30:15:foilDigit:102:4":0.076,"30:15:foilDigit:102:5":0.06,"30:15:foilDigit:102:6":0.06,"30:15:foilDigit:102:7":0.0555,"30:15:foilDigit:102:8":0.061,"30:15:foilDigit:102:9":0.0569,"45:7:foilStar:42:":0.114,"45:7:foilStar:64:":0.135,"45:7:foilStar:86:":0.118,"45:7:foilHeart:37:":0.0589,"45:7:foilHeart:61:":0.0559,"45:7:foilHeart:75:":0.0525,"45:7:foilDigit:102:0":0.0773,"45:7:foilDigit:102:1":0.0971,"45:7:foilDigit:102:2":0.099,"45:7:foilDigit:102:3":0.0694,"45:7:foilDigit:102:4":0.0967,"45:7:foilDigit:102:5":0.078,"45:7:foilDigit:102:6":0.078,"45:7:foilDigit:102:7":0.066,"45:7:foilDigit:102:8":0.078,"45:7:foilDigit:102:9":0.0706,"45:10:foilStar:42:":0.113,"45:10:foilStar:64:":0.133,"45:10:foilStar:86:":0.119,"45:10:foilHeart:37:":0.0585,"45:10:foilHeart:61:":0.0372,"45:10:foilHeart:75:":0.0525,"45:10:foilDigit:102:0":0.0773,"45:10:foilDigit:102:1":0.0971,"45:10:foilDigit:102:2":0.099,"45:10:foilDigit:102:3":0.07,"45:10:foilDigit:102:4":0.0967,"45:10:foilDigit:102:5":0.078,"45:10:foilDigit:102:6":0.0788,"45:10:foilDigit:102:7":0.066,"45:10:foilDigit:102:8":0.0788,"45:10:foilDigit:102:9":0.0706,"45:11:foilStar:42:":0.115,"45:11:foilStar:64:":0.131,"45:11:foilStar:86:":0.119,"45:11:foilHeart:37:":0.08,"45:11:foilHeart:61:":0.057,"45:11:foilHeart:75:":0.0532,"45:11:foilDigit:102:0":0.0892,"45:11:foilDigit:102:1":0.113,"45:11:foilDigit:102:2":0.098,"45:11:foilDigit:102:3":0.084,"45:11:foilDigit:102:4":0.112,"45:11:foilDigit:102:5":0.0773,"45:11:foilDigit:102:6":0.091,"45:11:foilDigit:102:7":0.0675,"45:11:foilDigit:102:8":0.0773,"45:11:foilDigit:102:9":0.0575,"45:13:foilStar:42:":0.119,"45:13:foilStar:64:":0.134,"45:13:foilStar:86:":0.119,"45:13:foilHeart:37:":0.06,"45:13:foilHeart:61:":0.0574,"45:13:foilHeart:75:":0.0536,"45:13:foilDigit:102:0":0.0535,"45:13:foilDigit:102:1":0.0848,"45:13:foilDigit:102:2":0.0866,"45:13:foilDigit:102:3":0.057,"45:13:foilDigit:102:4":0.0819,"45:13:foilDigit:102:5":0.053,"45:13:foilDigit:102:6":0.054,"45:13:foilDigit:102:7":0.0675,"45:13:foilDigit:102:8":0.054,"45:13:foilDigit:102:9":0.0731,"45:15:foilStar:42:":0.121,"45:15:foilStar:64:":0.133,"45:15:foilStar:86:":0.121,"45:15:foilHeart:37:":0.0815,"45:15:foilHeart:61:":0.0585,"45:15:foilHeart:75:":0.0725,"45:15:foilDigit:102:0":0.0901,"45:15:foilDigit:102:1":0.116,"45:15:foilDigit:102:2":0.097,"45:15:foilDigit:102:3":0.174,"45:15:foilDigit:102:4":0.0983,"45:15:foilDigit:102:5":0.0927,"45:15:foilDigit:102:6":0.053,"45:15:foilDigit:102:7":0.155,"45:15:foilDigit:102:8":0.159,"45:15:foilDigit:102:9":0.155});
 const topFixKey=(base,type,p)=>[Number(base),Number(type),p?.kind||'latex',p?.sizeCm??'',p?.digit??''].join(':');
 function applyTierContactRule(plan,base,type,products){
  if(!plan?.tierLengths||!products?.length||!products.slice(1).every(p=>(p?.kind||'latex')==='latex'&&(p?.sizeCm??30)===Number(base)))return plan;
@@ -1063,7 +1076,7 @@ function applyTierContactRule(plan,base,type,products){
  if(Array.isArray(plan.ribbonLengths)){const first=PRESETS[type].tiers[0],jp=plan.junctionPositions?.[first.key];let shift=0,n=0;
   for(let i=1;i<=first.count&&i<plan.ribbonLengths.length;i++){const p=plan.positions?.[i],Lw=plan.ribbonLengths[i],Lr=uni.lengths[i];if(!p||!jp||!Number.isFinite(Lw)||!Number.isFinite(Lr))continue;
    const h=Math.min(Math.hypot(p.x-jp.x,p.z-jp.z),Math.min(Lw,Lr)*.98);shift+=Math.sqrt(Lr*Lr-h*h)-Math.sqrt(Lw*Lw-h*h);n++}
-  if(n&&Number.isFinite(plan.ribbonLengths[0])){const v=THREE.MathUtils.clamp(plan.ribbonLengths[0]+shift/n+(TOP_LENGTH_FIX[topFixKey(base,type,products[0])]||0),.12,1.5),planned=plan.ribbonLengths[0];if(planned>v+1e-6&&plan.positions?.[0])plan.positions[0]={...plan.positions[0],placementLength:Math.max(plan.positions[0].placementLength||0,planned)};plan.ribbonLengths[0]=v}
+  if(n&&Number.isFinite(plan.ribbonLengths[0])){const v=THREE.MathUtils.clamp(plan.ribbonLengths[0]+shift/n+(TOP_LENGTH_FIX[topFixKey(base,type,products[0])]||0)+(FOIL_SEAT_FIX[topFixKey(base,type,products[0])]||0),.12,1.5),planned=plan.ribbonLengths[0];if(planned>v+1e-6&&plan.positions?.[0])plan.positions[0]={...plan.positions[0],placementLength:Math.max(plan.positions[0].placementLength||0,planned)};plan.ribbonLengths[0]=v}
   for(let i=1;i<plan.ribbonLengths.length&&i<uni.lengths.length;i++){const planned=plan.ribbonLengths[i],v=uni.lengths[i];if(!Number.isFinite(planned)||!Number.isFinite(v))continue;
    if(planned>v+1e-6&&plan.positions?.[i])plan.positions[i]={...plan.positions[i],placementLength:Math.max(plan.positions[i].placementLength||0,planned)};plan.ribbonLengths[i]=v}}
  // v66.4: правило касаний делает фонтан выше (отрезки длиннее) — на столько же опускаем нижний отрезок над грузиком,
@@ -1073,6 +1086,10 @@ function applyTierContactRule(plan,base,type,products){
   if(drop>0){if(Array.isArray(plan.positions))plan.positions=plan.positions.map(p=>p?{...p,y:p.y-drop}:p);if(plan.junctionPositions)plan.junctionPositions=Object.fromEntries(Object.entries(plan.junctionPositions).map(([k,p])=>[k,{...p,y:p.y-drop}]))}}
  return plan;
 }
+// v66.5: сочетания, которые выше комнаты (3 м) даже с минимальным нижним отрезком — верхушка упирается в потолок
+// и раздвигает первый ярус. Проверка всех 390 сочетаний (v66.4). Ключ: основа:схема:вид:размер.
+const FOUNTAIN_TOO_TALL=Object.freeze({'45:15:latex:91.5':'Не помещается под потолок 3 м'});
+function fountainFitReason(base,type,product,top){if(!top)return null;const p=product||defaultFountainProduct(base);return FOUNTAIN_TOO_TALL[[Number(base),Number(type),p.kind||'latex',p.sizeCm].join(':')]||null}
 function compactFountainParameters(base,type,products){
  const candidate=COMPACT_FOUNTAIN_LENGTHS[base]?.[type];
  return candidate&&products.length===Number(type)&&products.every(p=>(p?.kind||'latex')==='latex'&&(p?.sizeCm??30)===base)?candidate:null;
@@ -1088,10 +1105,18 @@ function applyCompactFountainLengths(base,type,products,layout){
 function migrateCompactFountainSnapshot(s){
  // v66.3 (contactLayoutVersion 4): сохранённые фонтаны получают длины по правилу касаний — одноразмерные по таблице,
  // с другой верхушкой и одноразмерными ярусами — как в applyTierContactRule. Если прежняя длина больше — подтяжка.
- if(!s||s.schema!==4||s.contactLayoutVersion>=4)return s;
- const copy=structuredClone(s);copy.contactLayoutVersion=4;
+ // v66.5 (5): фольга на верхушке поднята (FOIL_SEAT_FIX); сохранённые по правилу 4 получают только эту добавку.
+ if(!s||s.schema!==4||s.contactLayoutVersion>=5)return s;
+ const copy=structuredClone(s),from=Number(copy.contactLayoutVersion)||0;copy.contactLayoutVersion=5;
  for(const f of copy.fountains){
   if(f.mode||f.legacyLayout||!Array.isArray(f.products)||!f.products.length)continue;
+  if(from>=4){const seat=FOIL_SEAT_FIX[topFixKey(f.baseSize,f.type,f.products[0])];
+   if(!seat||!Array.isArray(f.ribbonLengths)||!Number.isFinite(f.ribbonLengths[0])||!f.products.slice(1).every(p=>(p?.kind||'latex')==='latex'&&(p?.sizeCm??30)===Number(f.baseSize)))continue;
+   f.ribbonLengths[0]+=seat;
+   // как в applyTierContactRule: фонтан выше на столько же — опускаем нижний отрезок, верхушка остаётся под потолком
+   if(Number.isFinite(f.height)&&PRESETS[f.type]){const h=Math.max(PRESETS[f.type].lowerMin,f.height-seat),drop=f.height-h;f.height=h;
+    if(drop>0){if(Array.isArray(f.positions))f.positions=f.positions.map(p=>p?{...p,y:p.y-drop}:p);if(f.junctionPositions)f.junctionPositions=Object.fromEntries(Object.entries(f.junctionPositions).map(([k,p])=>[k,{...p,y:p.y-drop}]))}}
+   continue}
   const current=f.ribbonLengths?.slice();if(!current||!Array.isArray(f.positions))continue;
   const params=compactFountainParameters(f.baseSize,f.type,f.products);
   if(!params){const plan={tierLengths:{...f.tierLengths},ribbonLengths:current.slice(),positions:f.positions.map(p=>({...p})),tierPlacementLengths:f.tierPlacementLengths?{...f.tierPlacementLengths}:null,height:f.height,junctionPositions:f.junctionPositions?structuredClone(f.junctionPositions):null};
@@ -1819,7 +1844,8 @@ function setupPointer(){const canvas=el('view');
   if(!ready||testing)return;try{canvas.setPointerCapture(e.pointerId)}catch(_){ }
   if(e.pointerType==='touch'){touchPoints.set(e.pointerId,{x:e.clientX,y:e.clientY});if(touchPoints.size>=2){tapStart=null;if(drag?.kind==='weight'){const w=getWeight(drag.id);if(w)delete w.moveTarget}drag=null;orbitDrag=null;const pts=[...touchPoints.values()];pinch={gap:Math.max(5,Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)),distance:orbit.distance};return}}
   // Поворот: касание кольца выбранного грузика (0,22–0,5 м от центра) — вращать группу вокруг грузика.
-  if(!LAB&&focus.weightId!=null){const w=getWeight(focus.weightId),f=w&&getFountain(w.fountainId),fp=floorPointAt(e.clientX,e.clientY);
+  // v66.5: если палец попал в сам грузик — это перенос, не поворот (при низкой камере луч через грузик упирается в пол далеко позади и попадал в зону кольца)
+  if(!LAB&&focus.weightId!=null&&hitTest(e)?.kind!=='weight'){const w=getWeight(focus.weightId),f=w&&getFountain(w.fountainId),fp=floorPointAt(e.clientX,e.clientY);
    if(w?.body&&f&&!f.layoutBusy&&fp){const c=w.body.translation(),d=Math.hypot(fp.x-c.x,fp.z-c.z);
     if(d>.2&&d<.52){const phi=Math.atan2(fp.z-c.z,fp.x-c.x),front=Math.atan2(camera.position.z-c.z,camera.position.x-c.x);
      drag={kind:'rotate',fountainId:f.id,pointerId:e.pointerId,lastPhi:phi,total:0};setRingRotate({phi0:front,phi:front});return}}}
@@ -1889,7 +1915,7 @@ async function draftRecord(mode,value){const db=await openDraftDb();return new P
  tx.onerror=()=>reject(tx.error||Error('Ошибка транзакции'));
  tx.onabort=()=>reject(tx.error||Error('Транзакция отменена'));
 })}
-function snapshotScene(){return {schema:DRAFT_SCHEMA,contactLayoutVersion:4,roomHeight:ROOM_HEIGHT,weightAnchorHeight:WEIGHT_ANCHOR_Y,createdAt:new Date().toISOString(),nextFountainId,selectedFountainId,orbit:{...orbit},
+function snapshotScene(){return {schema:DRAFT_SCHEMA,contactLayoutVersion:5,roomHeight:ROOM_HEIGHT,weightAnchorHeight:WEIGHT_ANCHOR_Y,createdAt:new Date().toISOString(),nextFountainId,selectedFountainId,orbit:{...orbit},
  fountains:fountains.map(f=>({id:f.id,type:f.presetKey,height:f.targetHeight,...(Math.abs(f.height-f.targetHeight)>.000001?{lowerPlacementLength:f.height}:{}),...(f.ribbonStyle?{ribbonStyle:f.ribbonStyle}:{}),...(f.mode?{mode:f.mode}:{baseSize:f.baseSize,...(Number.isFinite(f.layout?.packingRise)?{packingRise:f.layout.packingRise}:{}),legacyLayout:!!f.legacyLayout,legacyRules:!!f.legacyRules,ribbonLengths:f.balloons.map(b=>b.placementTarget??b.length),tierLengths:Object.fromEntries(f.segments.filter(s=>s.fromKey!=='weight').map(s=>[s.toKey,s.targetLength??s.length])),tierPlacementLengths:Object.fromEntries(f.segments.filter(s=>s.targetLength!==undefined).map(s=>[s.toKey,s.length])),junctionPositions:Object.fromEntries(Object.entries(f.junctions).map(([key,j])=>[key,{...j.body.translation()}]))}),weight:{x:f.weight.body?.translation().x??f.weight.x,z:f.weight.body?.translation().z??f.weight.z},products:f.balloons.map(b=>b.product||null),colors:f.balloons.map(b=>b.color),positions:f.balloons.map(b=>{const p=b.body.translation(),q=b.body.rotation();return {x:p.x,y:p.y,z:p.z,rotation:{x:q.x,y:q.y,z:q.z,w:q.w},...(Number.isFinite(b.placementTarget)?{placementLength:b.length}:{})}})}))}}
 async function saveDraftNow(explicit=false){if(!ready||testing||restoringDraft||(draftWritesBlocked&&!explicit))return;if(draftSaveTimer){clearTimeout(draftSaveTimer);draftSaveTimer=null}
  try{await draftRecord('put',snapshotScene());draftWritesBlocked=false;bus.emit('draftStatus','Сцена сохранена на устройстве · '+new Date().toLocaleTimeString('ru-RU'))}
@@ -1946,6 +1972,19 @@ async function restoreDraft(preloaded=null){if(!ready||testing||restoringDraft)r
  draftWritesBlocked=false;bus.emit('change');bus.emit('draftStatus','Сцена восстановлена · '+s.createdAt+(s.roomAdjustedFountains?.length?' · высокие фонтаны пересобраны под потолок 3 м':''));notify('Восстановлено '+fountains.length+' фонтана из локального черновика.');return true;
  }catch(err){draftWritesBlocked=true;bus.emit('draftStatus','Ошибка восстановления: '+String(err.message||err)+'. Исходный черновик сохранён. Автосохранение выключено до нажатия «Сохранить сцену». ');console.warn(err);return false}finally{restoringDraft=false}
 }
+// v66.5: композиция в ссылке (#s=…): сжатый снимок сцены. Нужен, чтобы из встроенного браузера (Telegram, Instagram…)
+// перейти в Safari с той же сборкой — AR (Quick Look) на iPhone открывается только там. Заодно — «поделиться ссылкой».
+const SHARE_PREFIX='#s=';let sharedArPending=false;
+const b64url={enc:u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode(...u8.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
+ dec:t=>{const s=atob(t.replace(/-/g,'+').replace(/_/g,'/'));const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}};
+async function pipeBytes(bytes,stream){return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer())}
+async function encodeSharedScene(snap){const {createdAt,...rest}=snap;return b64url.enc(await pipeBytes(new TextEncoder().encode(JSON.stringify(rest)),new CompressionStream('deflate-raw')))}
+async function decodeSharedScene(text){return JSON.parse(new TextDecoder().decode(await pipeBytes(b64url.dec(text),new DecompressionStream('deflate-raw'))))}
+// разбор адреса: {scene, ar} или null
+async function readSharedScene(hash){if(!hash?.startsWith(SHARE_PREFIX))return null;const [data,...flags]=hash.slice(SHARE_PREFIX.length).split('&');
+ return {scene:await decodeSharedScene(data),ar:flags.includes('ar=1')}}
+async function sharedSceneUrl(base,{ar=false}={}){return base+SHARE_PREFIX+await encodeSharedScene(snapshotScene())+(ar?'&ar=1':'')}
+
 // Единственная дверь интерфейса в движок. Новый интерфейс работает только через api.
 function productWithColor(product,color){
  const p={...(product||defaultFountainProduct())};
@@ -1979,9 +2018,9 @@ const api=Object.freeze({
  sizes:(kind,balloonId=null)=>{
   const b=balloonId!=null?balloons.find(x=>x.id===balloonId):null,f=b?getFountain(b.fountainId):null;
   const list=FOIL_SHAPES[kind]?FOIL_SHAPE_SIZES[kind]:kind==='latex'?SEMPERTEX_DATA.map(d=>d.maxDiameterCm):[102];
-  return list.map(sizeCm=>({sizeCm,allowed:!(f&&!f.mode&&!fountainProductAllowed(f.baseSize,{kind,sizeCm},b.fountainRole==='top'))}));
+  return list.map(sizeCm=>{const reason=f&&!f.mode?fountainFitReason(f.baseSize,f.presetKey,{kind,sizeCm},b.fountainRole==='top'):null;return {sizeCm,allowed:!reason&&!(f&&!f.mode&&!fountainProductAllowed(f.baseSize,{kind,sizeCm},b.fountainRole==='top')),reason}}); /* reason — не помещается по высоте */
  },
- productAllowed:(balloonId,product)=>{const b=balloons.find(x=>x.id===balloonId),f=b&&getFountain(b.fountainId);return !!b&&(!!f.mode||fountainProductAllowed(f.baseSize,product,b.fountainRole==='top'))},
+ productAllowed:(balloonId,product)=>{const b=balloons.find(x=>x.id===balloonId),f=b&&getFountain(b.fountainId);return !!b&&(!!f.mode||!fountainFitReason(f.baseSize,f.presetKey,product,b.fountainRole==='top')&&fountainProductAllowed(f.baseSize,product,b.fountainRole==='top'))},
  // выделение: null — ничего, {fountainId} | {balloonId} | {weightId}
  selection:()=>({fountainId:selectedFountainId,balloonId:selectedId}),
  select:target=>{
@@ -1998,7 +2037,10 @@ const api=Object.freeze({
  setViewInset:inset=>setViewInset(inset),
  getOrbit:()=>({...orbit}),
  setOrbit:o=>{Object.assign(orbit,o);updateCamera()},
- screenPoint:target=>{const b=target.balloonId!=null?balloons.find(x=>x.id===target.balloonId):null,w=target.weightId!=null?getWeight(target.weightId):null,o=b?.visual||w?.visual;return o?screenPointOf(o.position):null},
+ screenPoint:target=>{const b=target.balloonId!=null?balloons.find(x=>x.id===target.balloonId):null,w=target.weightId!=null?getWeight(target.weightId):null,o=b?.visual||w?.visual;if(!o)return null;
+  // центр самого шара (у латекса начало координат — узелок внизу): для выносок
+  if(target.center){const c=new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());return screenPointOf(c)}
+  return screenPointOf(o.position)},
  // добавление и удаление
  addFountain:(type,{baseSize=30,coords=null}={})=>createFountainPlanned(type,coords,{baseSize}),
  cancelLayout:fountainId=>{const f=getFountain(fountainId);if(f)cancelFountainPacking(f)},
@@ -2019,6 +2061,8 @@ const api=Object.freeze({
  weightAngle:fountainId=>{const f=getFountain(fountainId),b=f?.balloons[0]?.body;if(!b)return null;const r=b.rotation(),v=new THREE.Vector3(0,0,1).applyQuaternion(new THREE.Quaternion(r.x,r.y,r.z,r.w));return Math.atan2(v.x,v.z)},
  // снимок сцены — для отмены удаления (полная пересборка, поэтому только для редких действий)
  snapshot:()=>snapshotScene(),
+ takeSharedAr:()=>{const v=sharedArPending;sharedArPending=false;return v},
+ shareUrl:opts=>sharedSceneUrl(location.origin+location.pathname+location.search,opts),
  restoreSnapshot:snap=>restoreDraft(snap),
  weightPosition:id=>{const w=getWeight(id),p=w?.body?.translation();return p?{x:p.x,z:p.z}:null},
  // черновик
@@ -2251,7 +2295,7 @@ const UI2=(()=>{if(LAB)return null;
   return `<div class="cs-head">${crumbs([['Композиция']])}<span class="cs-headtools"><small>${s.length} ${s.length===1?'объект':s.length<5&&s.length?'объекта':'объектов'}</small><button type="button" class="cs-icon ghost cs-mini" data-act="catalog" aria-label="Добавить">${ICON.plus}</button></span></div>
    <div class="cs-list">${rows||'<p class="cs-empty">Комната пустая — добавьте первый объект.</p>'}</div>
    <button type="button" class="cs-add" data-act="catalog">${ICON.plus}Добавить</button>
-   ${s.length?`<button type="button" class="cs-opt cs-ar" data-act="ar">${ICON.ar}Посмотреть у себя в комнате</button>`:''}
+   ${s.length?`<button type="button" class="cs-opt cs-ar${state.arPulse?' pulse':''}" data-act="ar">${ICON.ar}Посмотреть у себя в комнате</button>`:''}
    <p class="cs-note">Нажмите на шар в сцене, чтобы изменить его. Грузик можно тянуть.</p>`;
  }
  function renderCatalog(){
@@ -2317,8 +2361,8 @@ const UI2=(()=>{if(LAB)return null;
   const f=findBalloon(state.balloonId);if(!f)return renderComposition();const {g,b}=f,p=b.product,loose=g.kind!=='fountain';
   const fam=p.kind==='latex'?'latex':'foil',pal=api.palette(fam);
   const colors=`<div class="cs-dots">${pal.map(c=>`<button type="button" class="cs-dot${c.color===b.color?' on':''}" data-act="color" data-v="${c.color}" aria-label="${esc(c.name)}" aria-pressed="${c.color===b.color}" style="background:${hex(c.color)}"></button>`).join('')}</div>`;
-  const sizes=api.sizes(p.kind,b.id).filter(s=>s.allowed);
-  const sizeRow=p.kind==='foilDigit'?'':sec('Размер',`<div class="cs-opts">${sizes.map(s=>`<button type="button" class="cs-opt${s.sizeCm===p.sizeCm?' on':''}" data-act="size" data-v="${s.sizeCm}">${String(s.sizeCm).replace('.',',')} см</button>`).join('')}</div>`);
+  const sizes=api.sizes(p.kind,b.id).filter(s=>s.allowed||s.reason); /* недоступный по высоте — виден приглушённым, по тапу подсказка */
+  const sizeRow=p.kind==='foilDigit'?'':sec('Размер',`<div class="cs-opts">${sizes.map(s=>s.allowed?`<button type="button" class="cs-opt${s.sizeCm===p.sizeCm?' on':''}" data-act="size" data-v="${s.sizeCm}">${String(s.sizeCm).replace('.',',')} см</button>`:`<button type="button" class="cs-opt off" data-act="size-off" data-v="${esc(s.reason)}" aria-disabled="true" title="${esc(s.reason)}">${String(s.sizeCm).replace('.',',')} см</button>`).join('')}</div>`);
   const canType=(b.top||g.kind==='single');
   const typeRow=canType?sec(b.top?'Верхушка':'Вид',`<div class="cs-seg">${['latex','foilStar','foilHeart','foilDigit'].map(k=>{const prod=defaultProduct(k,b.id);const ok=prod&&api.productAllowed(b.id,prod);return `<button type="button" class="${k===p.kind?'on':''}" data-act="kind" data-v="${k}"${ok?'':' disabled'}>${NAMES_KIND[k]}</button>`}).join('')}</div>`):'';
   const digitRow=p.kind==='foilDigit'?sec('Цифра',`<div class="cs-keys">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button type="button" class="cs-key${d===p.digit?' on':''}" data-act="digit" data-v="${d}">${d}</button>`).join('')}</div>`):'';
@@ -2372,10 +2416,17 @@ const UI2=(()=>{if(LAB)return null;
 
  // ---------- действия ----------
  // AR-пробник: композиция в настоящем размере у себя в комнате (iPhone — Quick Look; масштаб закреплён 1:1)
- function openAR(){return run(async()=>{hint('Готовим AR…',8000);const {blob,bytes,size}=await api.exportAR();hint('');
+ // iPhone/iPad (iPadOS выдаёт себя за Mac, но с касаниями)
+ const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+ const AR_QUICKLOOK=(()=>{try{return document.createElement('a').relList.supports('ar')}catch(_){return false}})();
+ // v66.5: на iPhone, но не в Safari (Telegram, Instagram…) — Quick Look недоступен: переводим в Safari ссылкой с композицией.
+ // x-safari-https:// открывает Safari из приложения на iOS 17+; на старых — подсказка про «•••», композиция уже в адресе.
+ async function openInSafari(){const url=await api.shareUrl({ar:true});window.history.replaceState(null,'',url.slice(url.indexOf('#')));
+  toast('AR открывается только в Safari. Композиция перейдёт вместе со ссылкой.',[['Открыть в Safari',()=>{location.href=url.replace(/^https?:\/\//,m=>'x-safari-'+m);setTimeout(()=>{if(!document.hidden)hint('Не открылось? Нажмите ••• → «Открыть в Safari»',8000)},1500)}]],12000)}
+ function openAR(){if(IOS&&!AR_QUICKLOOK)return run(openInSafari);return run(async()=>{hint('Готовим AR…',8000);const {blob,bytes,size}=await api.exportAR();hint('');
   const url=URL.createObjectURL(blob),a=document.createElement('a');
   if(a.relList?.supports?.('ar')){a.rel='ar';a.href=url+'#allowsContentScaling=0';a.appendChild(document.createElement('img'));document.body.append(a);a.click();a.remove()}
-  else{a.href=url;a.download='candysky-ar.usdz';document.body.append(a);a.click();a.remove();toast(`AR открывается на iPhone в Safari. Файл сохранён (${(bytes/1048576).toFixed(1)} МБ, ${size.x.toFixed(2)}×${size.z.toFixed(2)}×${size.y.toFixed(2)} м)`)}
+  else{a.href=url;a.download='candysky-ar.usdz';document.body.append(a);a.click();a.remove();toast(`Файл AR скачан (${(bytes/1048576).toFixed(1)} МБ, ${size.x.toFixed(2)}×${size.z.toFixed(2)}×${size.y.toFixed(2)} м). В комнате его покажет iPhone (Safari).`)}
   setTimeout(()=>URL.revokeObjectURL(url),60000)})}
  async function run(fn){if(state.busy)return;state.busy=true;render();syncUndo();try{return await fn()}catch(e){toast(String(e?.message||e))}finally{state.busy=false;render();syncUndo()}}
  async function recolor(ids,color,offer){
@@ -2397,7 +2448,7 @@ const UI2=(()=>{if(LAB)return null;
   const t=e.target.closest('[data-act]');if(!t||t.disabled)return;const a=t.dataset.act,v=t.dataset.v;
   if(a==='up')return up();
   if(a==='catalog')return go('catalog');
-  if(a==='ar')return openAR();
+  if(a==='ar'){if(state.arPulse){state.arPulse=false;render()}return openAR()}
   if(a==='to-composition')return go('composition',{fountainId:null,balloonId:null});
   if(a==='to-fountain')return go('fountain',{balloonId:null});
   if(a==='open-group'){const g=group(Number(t.dataset.id));if(!g)return;return g.kind==='fountain'?go('fountain',{fountainId:g.id,balloonId:null}):go('balloon',{fountainId:g.id,balloonId:g.balloons[0].id})}
@@ -2412,6 +2463,7 @@ const UI2=(()=>{if(LAB)return null;
   if(a==='add-ceiling'){const color=Number(t.dataset.color);return run(async()=>{let n=0;const ids=[];for(let i=0;i<state.ceilingCount;i++){const f=await api.addLoose('ceiling',{kind:'latex',sizeCm:30,finish:'fashion'},color);if(f)ids.push(f.id);n++}if(ids.length)remember('под потолок',()=>ids.forEach(id=>api.removeFountain(id)));return n}).then(n=>{if(n){go('composition',{fountainId:null,balloonId:null});hint('Добавлено под потолок: '+n)}})}
   const f=state.balloonId!=null?findBalloon(state.balloonId):null;
   if(a==='color'&&f){const g=f.g;return recolor([f.b.id],Number(v),g.kind==='fountain'?f:null)}
+  if(a==='size-off')return hint(v,3500);
   if(a==='size'&&f){const t0=performance.now(),before=snapBalloons([f.b.id]);return run(()=>api.replaceProduct(f.b.id,{...f.b.product,sizeCm:Number(v)},f.b.color)).then(ok=>{refused(ok,'Этот размер здесь недоступен.',t0);if(ok)remember('размер',restoreBalloons(before))})}
   if(a==='kind'&&f){const prod=defaultProduct(v,f.b.id);if(!prod)return;if(v==='foilDigit'&&PHONE()&&(state.snap==='low'||state.snap==='peek'))setSnap('mid'); // клавиши цифр должны быть видны
 const color=v==='latex'?api.palette('latex')[0].color:0xffbf40;if(v!=='latex')prod.foilFinish='chrome';
@@ -2446,7 +2498,11 @@ const color=v==='latex'?api.palette('latex')[0].color:0xffbf40;if(v!=='latex')pr
   return [name+' · '+colorName(b.product.kind,b.color),b.productLabel,'Клик — выбрать'];
  }
  function placeHover(){
-  if(!hoverTarget)return;const p=api.screenPoint(hoverTarget);if(!p||!p.visible){hover.hidden=true;return}
+  if(!hoverTarget)return;
+  // v66.5: точка выноски — на самом шаре (центр), а не на узелке; если центр закрыт другим шаром — там, где курсор
+  let p=hoverTarget.balloonId!=null?api.screenPoint({...hoverTarget,center:true}):api.screenPoint(hoverTarget);
+  if(p&&hoverTarget.balloonId!=null&&lastMove){const r0=view.getBoundingClientRect(),h=api.hit(r0.left+p.x,r0.top+p.y);if(h?.balloonId!==hoverTarget.balloonId)p={x:lastMove.clientX-r0.left,y:lastMove.clientY-r0.top,visible:true}}
+  if(!p||!p.visible){hover.hidden=true;return}
   const r=view.getBoundingClientRect(),x=r.left+p.x,y=r.top+p.y,left=x>(innerWidth-400)/2;
   const cx=left?x-250:x+60,cy=Math.max(70,y-86);
   hover.querySelector('.cs-hover-dot').style.transform=`translate(${x-6}px,${y-6}px)`;
@@ -2486,26 +2542,33 @@ const color=v==='latex'?api.palette('latex')[0].color:0xffbf40;if(v!=='latex')pr
   api.setOrbit({look:null});view.style.filter='';L.remove();document.body.classList.remove('cs-intro');
   applyInset(PHONE()?{bottom:CAP_INSET,right:0}:{bottom:state.desktopHidden?CAP_INSET:0,right:state.desktopHidden?0:400},550);layout();
  }
- bus.on('ready',()=>{go('composition',{fountainId:null,balloonId:null});intro()});
+ bus.on('ready',()=>{go('composition',{fountainId:null,balloonId:null});intro();
+  // пришли по ссылке «Открыть в Safari» из приложения: подсвечиваем AR (запустить сам его нельзя — Apple требует касания)
+  if(api.takeSharedAr())setTimeout(()=>{state.arPulse=true;render();hint('Композиция открыта. Нажмите «Посмотреть у себя в комнате»',8000)},2500)});
  return {state,render,go};
 })();
 
-async function initialize(){if(booting||ready)return;booting=true;AIR_MODEL=!/[?&]physics=old(&|$)/.test(location.search);{const rd=Number(new URLSearchParams(location.search).get('ropeDamp'));if(location.search.includes('ropeDamp=')&&Number.isFinite(rd))ROPE_DAMPING=rd}lastLoadReport='CandySky v66.4 / '+new Date().toISOString()+'\n'+location.href+'\n';
+async function initialize(){if(booting||ready)return;booting=true;AIR_MODEL=!/[?&]physics=old(&|$)/.test(location.search);{const rd=Number(new URLSearchParams(location.search).get('ropeDamp'));if(location.search.includes('ropeDamp=')&&Number.isFinite(rd))ROPE_DAMPING=rd}lastLoadReport='CandySky v66.5 / '+new Date().toISOString()+'\n'+location.href+'\n';
  el('loading').hidden=false;el('retry').hidden=true;el('copyError').hidden=true;
  try{el('loadText').textContent='Подготавливаю утверждённые модели…';await loadDigitModels();el('loadText').textContent='Загружаю Three.js…';THREE=await loadThree();el('loadText').textContent='Загружаю Rapier WASM…';RAPIER=await loadRapier();
   createScene(el('view'));el('loadText').textContent='Подготавливаю оформление комнаты…';await setupRoomWallTextures();await setupRoomFloorTexture();await setupRoomCeilingTexture();await setupFourthWallTexture();if(!pointersBound){setupPointer();pointersBound=true}if(!controlsBound){setupButtons();controlsBound=true}
   ready=true;try{
+   // v66.5: композиция из ссылки (#s=…) — вместо черновика; адрес чистим, чтобы обновление страницы не откатывало правки
+   let shared=null;try{shared=await readSharedScene(location.hash)}catch(err){console.warn('ссылка на композицию не читается',err)}
+   if(shared){window.history.replaceState(null,'',location.pathname+location.search);const ok=await restoreDraft(shared.scene);if(ok){requestDraftSave();sharedArPending=shared.ar;bus.emit('sharedOpened',{ar:shared.ar})}else if(!fountains.length)addFountain(7,{x:0,z:0})}
+   else{
    let saved=await draftRecord('get');if(!saved){try{saved=await readPreviousDraft('candysky-3d-multifountain-v65-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v64-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v63-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v62-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v61-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v60-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v56-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v55-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v54-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v53-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v52-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v51-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v50-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v49-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v48-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v45-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v44-drafts')||await readPreviousDraft('candysky-3d-multifountain-v43-drafts')||await readPreviousDraft('candysky-3d-multifountain-v42-drafts')||await readPreviousDraft('candysky-3d-multifountain-v41-drafts')||await readPreviousDraft('candysky-3d-multifountain-v40-drafts')||await readPreviousDraft('candysky-3d-multifountain-v39-drafts')||await readPreviousDraft('candysky-3d-multifountain-v38-drafts')||await readPreviousDraft('candysky-3d-multifountain-v37-drafts')||await readPreviousDraft('candysky-3d-multifountain-v36-drafts')||await readPreviousDraft('candysky-3d-multifountain-v35-drafts')||await readPreviousDraft('candysky-3d-multifountain-v34-drafts')||await readPreviousDraft('candysky-3d-multifountain-v33-drafts')||await readPreviousDraft('candysky-3d-multifountain-v32-drafts')||await readPreviousDraft('candysky-3d-multifountain-v31-drafts')||await readPreviousDraft('candysky-3d-multifountain-v30-drafts')||await readPreviousDraft('candysky-3d-multifountain-v29-drafts')||await readPreviousDraft('candysky-3d-multifountain-v28-drafts')||await readPreviousDraft('candysky-3d-multifountain-v27-drafts')||await readPreviousDraft('candysky-3d-multifountain-v26-drafts')||await readPreviousDraft('candysky-3d-multifountain-v25-drafts')||await readPreviousDraft()||await readPreviousDraft('candysky-3d-multifountain-v21-drafts')}catch(err){console.warn('Предыдущий черновик недоступен',err)}}
    if(saved){const restored=await restoreDraft(saved);if(!restored&&!fountains.length)addFountain(7,{x:0,z:0})}
    else addFountain(7,{x:0,z:0});
+   }
   }catch(err){draftWritesBlocked=true;el('draftStatus').textContent='Черновик недоступен: '+String(err.message||err)+'. Автосохранение выключено до нажатия «Сохранить сцену». ';if(!fountains.length)addFountain(7,{x:0,z:0})}
-  renderControls();bus.emit('ready');el('offlineStatus').textContent='Тестовый v66.4: Three.js/Rapier с jsDelivr. Офлайн не готов.';
+  renderControls();bus.emit('ready');el('offlineStatus').textContent='Тестовый v66.5: Three.js/Rapier с jsDelivr. Офлайн не готов.';
   el('loading').hidden=true;cancelAnimationFrame(frameReq);lastFrame=0;animate(0);msg('Общая сцена готова: '+fountains.length+' фонтан(ов).');
  }catch(err){window.CSLoader?.fail(String(err.message||err));ready=false;lastLoadReport+='\nОшибка: '+String(err.message||err);el('loadText').textContent='Запуск не удался: '+String(err.message||err)+'; нужен интернет для CDN.';el('retry').hidden=false;el('copyError').hidden=false;msg('Не удалось запустить Rapier',true);console.error(err)}finally{booting=false}
 }
 el('retry').addEventListener('click',initialize);
 el('copyError').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastLoadReport)}catch{el('loadText').textContent=lastLoadReport}});
-window.__candyMultiDiagnostics=()=>({ready,fountains:fountains.map(f=>({id:f.id,type:f.presetKey,balloons:f.balloons.length,junctions:Object.keys(f.junctions).length,connections:f.segments.length+f.balloons.length,height:f.height,targetHeight:f.targetHeight,weight:f.weight.body?.translation(),products:f.balloons.map(b=>b.product||null),positions:f.balloons.map(b=>b.body.translation()),lengths:f.segments.map(s=>s.length).concat(f.balloons.map(b=>b.length))})),totalBalloons:balloons.length,totalSegments:segments.length,totalJoints:segments.length+balloons.length,oneWorld:!!world,elapsed,overlap:ready?overlapMetric():null,paused});
+window.__candyMultiDiagnostics=()=>({ready,drag:drag?{kind:drag.kind,live:!!drag.live}:null,orbitDrag:!!orbitDrag,fountains:fountains.map(f=>({id:f.id,type:f.presetKey,balloons:f.balloons.length,junctions:Object.keys(f.junctions).length,connections:f.segments.length+f.balloons.length,height:f.height,targetHeight:f.targetHeight,weight:f.weight.body?.translation(),products:f.balloons.map(b=>b.product||null),positions:f.balloons.map(b=>b.body.translation()),lengths:f.segments.map(s=>s.length).concat(f.balloons.map(b=>b.length))})),totalBalloons:balloons.length,totalSegments:segments.length,totalJoints:segments.length+balloons.length,oneWorld:!!world,elapsed,overlap:ready?overlapMetric():null,paused});
 // Background planning; only the selected composition is committed to the live world.
 let packingWorker=null,packingWorkerReady=false,packingActive=null,packingQueue=[],packingSequence=0,packingSceneEpoch=0;
 const packingModelKey=p=>[p.kind,p.sizeCm,p.digit??''].join(':');
@@ -2561,7 +2624,7 @@ async function replaceWithPackedLayout(b,product,color){
 }
 async function createFountainPlanned(n,coords=null,options={}){
  const epoch=packingSceneEpoch,base=options.baseSize??30,products=options.products??Array.from({length:n},()=>defaultFountainProduct(base));if(products.every(p=>p.kind==='latex'&&p.sizeCm===base))return addFountain(n,coords,options);
- if(products.some((p,i)=>!fountainProductAllowed(base,p,i===0)))throw Error('Состав не соответствует правилам базы');if(fountains.filter(f=>!f.mode).length>=MAX_FOUNTAINS||balloons.length+n>MAX_BALLOONS)throw Error('Достигнут лимит сцены');
+ if(products.some((p,i)=>!fountainProductAllowed(base,p,i===0)))throw Error('Состав не соответствует правилам базы');{const why=fountainFitReason(base,n,products[0],true);if(why)throw Error(why)}if(fountains.filter(f=>!f.mode).length>=MAX_FOUNTAINS||balloons.length+n>MAX_BALLOONS)throw Error('Достигнут лимит сцены');
  await Promise.all(products.map(ensureProductAssets));const pos=coords||placeForNextFountain(),payload=packingPayload(base,n,products,options.height??PRESETS[n].lowerDefault);payload.anchor=pos;const plan=applyTierContactRule(await planPacking(payload),base,n,products),translated=translatePackedPlan(plan,pos.x,pos.z);if(epoch!==packingSceneEpoch)throw packingAbort();validatePackedSpace(translated,products);adoptPackingMass(plan,products);return addFountain(n,pos,{...options,...translated,products,baseSize:base,planned:true,packingRise:plan.packingRise});
 }
 // Стенд физики (v65). Ничего не меняет в физике: ставит опыты в том же мире Rapier, что и сцена,
