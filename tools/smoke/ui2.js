@@ -174,7 +174,8 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
  await d.screenshot({path:shots+'/desktop-balloon.png',timeout:120000});
  await d.keyboard.press('Escape');await d.waitForTimeout(400);await d.screenshot({path:shots+'/desktop-fountain.png',timeout:120000});
  // наведение на другой шар — выноска (вариант 4)
- s=await scene(d);q=await pt(d,{balloonId:s[0].balloons[0].id});await d.mouse.move(q.x,q.y-10);await d.waitForTimeout(800);
+ s=await scene(d);{let a0=await pt(d,{balloonId:s[0].balloons[0].id});for(let i=0;i<30;i++){await d.waitForTimeout(600);const a1=await pt(d,{balloonId:s[0].balloons[0].id});if(Math.hypot(a1.x-a0.x,a1.y-a0.y)<1.5)break;a0=a1}} /* v66: шары дольше покачиваются — ждём, пока верхушка встанет */
+ q=await pt(d,{balloonId:s[0].balloons[0].id});await d.mouse.move(q.x,q.y-16);await d.waitForTimeout(800);
  ok(await d.isVisible('.cs-hover-card'),'компьютер: выноска при наведении на шар');
  ok((await d.textContent('.cs-hover-card b')).includes('Верхушка'),'выноска называет шар');
  await d.screenshot({path:shots+'/desktop-hover.png',timeout:120000});
