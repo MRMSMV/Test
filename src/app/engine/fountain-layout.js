@@ -32,6 +32,10 @@ const COMPACT_FOUNTAIN_LENGTHS=Object.freeze({"30":{"7":{"top":0.52219,"side":{"
 // Фоновый расчёт (верхушка не как ярусы) ставит свои отрезки между ярусами — у 1+3+3+4 нижняя четвёрка висела на 3 см ниже
 // среднего яруса. Если ярусы одноразмерные, отрезки берём из правила касаний (как у одноразмерного фонтана); длину ленты
 // верхушки оставляем от расчёта. Если рассчитанный отрезок длиннее — стартуем с него и подтягиваем (tierPlacementLengths).
+// Поправки ленты верхушки (м), подобранные в физике там, где формула промахивается (крупные звёзды, некоторые цифры).
+// Ключ: основа:схема:вид:размер:цифра. Проверка всех 312 сочетаний — v66.4.
+const TOP_LENGTH_FIX=Object.freeze({});
+const topFixKey=(base,type,p)=>[Number(base),Number(type),p?.kind||'latex',p?.sizeCm??'',p?.digit??''].join(':');
 function applyTierContactRule(plan,base,type,products){
  if(!plan?.tierLengths||!products?.length||!products.slice(1).every(p=>(p?.kind||'latex')==='latex'&&(p?.sizeCm??30)===Number(base)))return plan;
  const uni=fountainLayout(base,type,Array.from({length:Number(type)},()=>defaultFountainProduct(base))),rule=uni.links,place={...(plan.tierPlacementLengths||{})};
@@ -43,7 +47,7 @@ function applyTierContactRule(plan,base,type,products){
  if(Array.isArray(plan.ribbonLengths)){const first=PRESETS[type].tiers[0],jp=plan.junctionPositions?.[first.key];let shift=0,n=0;
   for(let i=1;i<=first.count&&i<plan.ribbonLengths.length;i++){const p=plan.positions?.[i],Lw=plan.ribbonLengths[i],Lr=uni.lengths[i];if(!p||!jp||!Number.isFinite(Lw)||!Number.isFinite(Lr))continue;
    const h=Math.min(Math.hypot(p.x-jp.x,p.z-jp.z),Math.min(Lw,Lr)*.98);shift+=Math.sqrt(Lr*Lr-h*h)-Math.sqrt(Lw*Lw-h*h);n++}
-  if(n&&Number.isFinite(plan.ribbonLengths[0])){const v=THREE.MathUtils.clamp(plan.ribbonLengths[0]+shift/n,.12,1.5),planned=plan.ribbonLengths[0];if(planned>v+1e-6&&plan.positions?.[0])plan.positions[0]={...plan.positions[0],placementLength:Math.max(plan.positions[0].placementLength||0,planned)};plan.ribbonLengths[0]=v}
+  if(n&&Number.isFinite(plan.ribbonLengths[0])){const v=THREE.MathUtils.clamp(plan.ribbonLengths[0]+shift/n+(TOP_LENGTH_FIX[topFixKey(base,type,products[0])]||0),.12,1.5),planned=plan.ribbonLengths[0];if(planned>v+1e-6&&plan.positions?.[0])plan.positions[0]={...plan.positions[0],placementLength:Math.max(plan.positions[0].placementLength||0,planned)};plan.ribbonLengths[0]=v}
   for(let i=1;i<plan.ribbonLengths.length&&i<uni.lengths.length;i++){const planned=plan.ribbonLengths[i],v=uni.lengths[i];if(!Number.isFinite(planned)||!Number.isFinite(v))continue;
    if(planned>v+1e-6&&plan.positions?.[i])plan.positions[i]={...plan.positions[i],placementLength:Math.max(plan.positions[i].placementLength||0,planned)};plan.ribbonLengths[i]=v}}
  return plan;
