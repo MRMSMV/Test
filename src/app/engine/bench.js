@@ -95,7 +95,7 @@ function benchRotateAbout(b,anchor,theta){
  const q=b.body.rotation(),r=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-theta).multiply(new THREE.Quaternion(q.x,q.y,q.z,q.w));
  b.body.setRotation({x:r.x,y:r.y,z:r.z,w:r.w},true);b.body.setLinvel({x:0,y:0,z:0},true);b.body.setAngvel({x:0,y:0,z:0},true);
 }
-function benchEngineParams(b){const m=b.body.mass();return {mass:m,buoyancy:b.buoyancy,lift:b.buoyancy-m*GRAVITY,linDamp:b.body.linearDamping(),angDamp:b.body.angularDamping()}}
+function benchEngineParams(b){const m=b.body.mass(),ma=b.addedMass||0;return {mass:m-ma,addedMass:ma,buoyancy:b.buoyancy,lift:b.buoyancy-(m-ma)*GRAVITY,linDamp:b.body.linearDamping(),angDamp:b.body.angularDamping(),airModel:!!b.air}}
 function benchVerdict(value,band,tol=.1){if(value==null||!band)return 'нет данных';const lo=band.lo*(1-tol),hi=band.hi*(1+tol);return value<lo?'ниже реальности':value>hi?'выше реальности':'в коридоре'}
 const bandFix=(b,n=2)=>({lo:fix(b.lo,n),mid:fix(b.mid,n),hi:fix(b.hi,n)});
 
@@ -175,7 +175,7 @@ const BENCH_EXPERIMENTS={
 // Модель «как в жизни» в цифрах для одного товара — пригодится и при правке физики.
 function benchRealParams(product){const g=benchGeometry(product),r=benchReal(g,'mid');return {volume:g.volume,area:g.area,addedMass:r.added,dragK:r.dragK,lift:r.lift,mass:r.mass}}
 async function runPhysicsBench(names=Object.keys(BENCH_EXPERIMENTS),opts={}){
- if(testing)throw Error('Стенд уже идёт');testing=true;const results={version:'v65',real:BENCH_REAL,engine:{air:AIR_DENSITY,helium:.1786,linearDamping:FOUNTAIN_LINEAR_DAMPING,angularDamping:FOUNTAIN_ANGULAR_DAMPING,friction:FOUNTAIN_BALLOON_FRICTION,dt:DT},experiments:{}};
+ if(testing)throw Error('Стенд уже идёт');testing=true;const results={version:'v66',airModel:AIR_MODEL,real:BENCH_REAL,engine:{air:AIR_DENSITY,helium:.1786,linearDamping:FOUNTAIN_LINEAR_DAMPING,angularDamping:FOUNTAIN_ANGULAR_DAMPING,friction:FOUNTAIN_BALLOON_FRICTION,dt:DT},experiments:{}};
  try{for(const n of names){const t0=performance.now();try{results.experiments[n]=await BENCH_EXPERIMENTS[n](opts[n]||{})}catch(e){results.experiments[n]={error:String(e?.message||e)}}results.experiments[n].ms=Math.round(performance.now()-t0);bus.emit('benchProgress',{name:n})}}
  finally{benchClear();testing=false}return results;
 }

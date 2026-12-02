@@ -1,7 +1,8 @@
 function createBalloonPhysics(b){
  b.length=balloonRibbonLength(b);const spec=productSpec(b.product);delete b.placementTarget;if(Number.isFinite(b.spawn?.placementLength)&&b.spawn.placementLength>b.length){b.placementTarget=b.length;b.length=b.spawn.placementLength;}b.tieX=spec.tieX||0;b.tieY=spec.tie;b.topY=spec.top;b.buoyancy=AIR_DENSITY*spec.volume*GRAVITY;
  const contactFriction=FOUNTAIN_BALLOON_FRICTION;
- const linearDamping=FOUNTAIN_LINEAR_DAMPING;
+ const linearDamping=AIR_MODEL?AIR_LINEAR_DAMPING:FOUNTAIN_LINEAR_DAMPING; /* v66: вместо затухания — воздух (air.js) */
+ b.air=AIR_MODEL?airParams(spec):null;b.addedMass=b.air?b.air.added:0;
  const angularDamping=FOUNTAIN_ANGULAR_DAMPING;
  const start=spawnPosition(b);b.body=world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(start.x,start.y,start.z).setLinearDamping(linearDamping).setAngularDamping(angularDamping).setCcdEnabled(true));
  if(start.rotation)b.body.setRotation(start.rotation,true);
@@ -15,10 +16,11 @@ function createBalloonPhysics(b){
    properties={com:b.body.localCom(),inertia:b.body.principalInertia(),frame:b.body.principalInertiaLocalFrame()};latexMassProperties.set(spec.series,properties);world.removeCollider(reference,true);
   }
   for(const sphere of spec.parts)world.createCollider(RAPIER.ColliderDesc.ball(sphere.r).setTranslation(sphere.x,sphere.y,sphere.z).setMass(0).setRestitution(.04).setFriction(contactFriction),b.body);
-  b.body.setAdditionalMassProperties(spec.mass,properties.com,properties.inertia,properties.frame,true);b.body.recomputeMassPropertiesFromColliders();
+  b.body.setAdditionalMassProperties(spec.mass+b.addedMass,properties.com,properties.inertia,properties.frame,true);b.body.recomputeMassPropertiesFromColliders(); /* присоединённая масса — в центр масс, инерция вращения та же */
  }
  else if(spec.hulls)for(const vertices of spec.hulls){const desc=RAPIER.ColliderDesc.convexHull(vertices);if(!desc)throw Error('Не удалось создать коллайдер фигуры');world.createCollider(desc.setMass(spec.mass/spec.hulls.length).setRestitution(.04).setFriction(contactFriction),b.body)}
  else if(spec.kind==='latex')for(const part of spec.parts)world.createCollider(RAPIER.ColliderDesc.ball(part.r).setTranslation(part.x,part.y,part.z).setMass(spec.mass*part.mass).setRestitution(.04).setFriction(contactFriction),b.body);
+ if(b.addedMass&&spec.kind!=='latex'){b.body.recomputeMassPropertiesFromColliders();b.body.setAdditionalMassProperties(b.addedMass,b.body.localCom(),{x:0,y:0,z:0},{x:0,y:0,z:0,w:1},true);b.body.recomputeMassPropertiesFromColliders()} /* фольга: присоединённая масса в центр масс */
 
  createBalloonVisual(b,spec);
  b.ribbon=newRibbonData(new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshStandardMaterial({color:b.color,roughness:.72,metalness:0,side:THREE.DoubleSide})));
