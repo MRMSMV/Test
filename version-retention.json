@@ -1,15 +1,15 @@
 {
   "retainedBuilds": [
-    "v66.5",
-    "v66.4"
+    "v66.6",
+    "v66.5"
   ],
-  "indexBuild": "v66.5",
-  "rollbackBuild": "v66.4",
+  "indexBuild": "v66.6",
+  "rollbackBuild": "v66.5",
   "previousBuildPreservedByteForByte": true,
   "removedFromCurrentTree": [
-    "candysky-rapier-lab-1-v66.3-rings.html",
-    "integration-v66.3.json",
-    "test-report-v66.3.json"
+    "candysky-rapier-lab-1-v66.4-ten.html",
+    "integration-v66.4.json",
+    "test-report-v66.4.json"
   ],
   "gitHistoryPreserved": true
 }
