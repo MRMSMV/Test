@@ -17,7 +17,8 @@ function setupPointer(){const canvas=el('view');
   if(!ready||testing)return;try{canvas.setPointerCapture(e.pointerId)}catch(_){ }
   if(e.pointerType==='touch'){touchPoints.set(e.pointerId,{x:e.clientX,y:e.clientY});if(touchPoints.size>=2){tapStart=null;if(drag?.kind==='weight'){const w=getWeight(drag.id);if(w)delete w.moveTarget}drag=null;orbitDrag=null;const pts=[...touchPoints.values()];pinch={gap:Math.max(5,Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)),distance:orbit.distance};return}}
   // Поворот: касание кольца выбранного грузика (0,22–0,5 м от центра) — вращать группу вокруг грузика.
-  if(!LAB&&focus.weightId!=null){const w=getWeight(focus.weightId),f=w&&getFountain(w.fountainId),fp=floorPointAt(e.clientX,e.clientY);
+  // v66.5: если палец попал в сам грузик — это перенос, не поворот (при низкой камере луч через грузик упирается в пол далеко позади и попадал в зону кольца)
+  if(!LAB&&focus.weightId!=null&&hitTest(e)?.kind!=='weight'){const w=getWeight(focus.weightId),f=w&&getFountain(w.fountainId),fp=floorPointAt(e.clientX,e.clientY);
    if(w?.body&&f&&!f.layoutBusy&&fp){const c=w.body.translation(),d=Math.hypot(fp.x-c.x,fp.z-c.z);
     if(d>.2&&d<.52){const phi=Math.atan2(fp.z-c.z,fp.x-c.x),front=Math.atan2(camera.position.z-c.z,camera.position.x-c.x);
      drag={kind:'rotate',fountainId:f.id,pointerId:e.pointerId,lastPhi:phi,total:0};setRingRotate({phi0:front,phi:front});return}}}
