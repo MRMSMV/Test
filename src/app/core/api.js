@@ -31,9 +31,9 @@ const api=Object.freeze({
  sizes:(kind,balloonId=null)=>{
   const b=balloonId!=null?balloons.find(x=>x.id===balloonId):null,f=b?getFountain(b.fountainId):null;
   const list=FOIL_SHAPES[kind]?FOIL_SHAPE_SIZES[kind]:kind==='latex'?SEMPERTEX_DATA.map(d=>d.maxDiameterCm):[102];
-  return list.map(sizeCm=>({sizeCm,allowed:!(f&&!f.mode&&!fountainProductAllowed(f.baseSize,{kind,sizeCm},b.fountainRole==='top'))}));
+  return list.map(sizeCm=>{const reason=f&&!f.mode?fountainFitReason(f.baseSize,f.presetKey,{kind,sizeCm},b.fountainRole==='top'):null;return {sizeCm,allowed:!reason&&!(f&&!f.mode&&!fountainProductAllowed(f.baseSize,{kind,sizeCm},b.fountainRole==='top')),reason}}); /* reason — не помещается по высоте */
  },
- productAllowed:(balloonId,product)=>{const b=balloons.find(x=>x.id===balloonId),f=b&&getFountain(b.fountainId);return !!b&&(!!f.mode||fountainProductAllowed(f.baseSize,product,b.fountainRole==='top'))},
+ productAllowed:(balloonId,product)=>{const b=balloons.find(x=>x.id===balloonId),f=b&&getFountain(b.fountainId);return !!b&&(!!f.mode||!fountainFitReason(f.baseSize,f.presetKey,product,b.fountainRole==='top')&&fountainProductAllowed(f.baseSize,product,b.fountainRole==='top'))},
  // выделение: null — ничего, {fountainId} | {balloonId} | {weightId}
  selection:()=>({fountainId:selectedFountainId,balloonId:selectedId}),
  select:target=>{

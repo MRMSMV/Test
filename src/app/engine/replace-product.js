@@ -2,6 +2,7 @@ async function replaceBalloonProduct(b,product,color){
  if(!ready||testing||restoringDraft||!b)return false;
  const spec=productSpec(product);if(b.placementMode)return replaceLooseProduct(b,product,color);
  const f=getFountain(b.fountainId),index=f.balloons.indexOf(b);
+ {const why=!f.mode&&fountainFitReason(f.baseSize,f.presetKey,product,index===0);if(why){bus.emit('editorStatus',why+'.');return false}}
  if(!fountainProductAllowed(f.baseSize,product,index===0)){
   bus.emit('editorStatus','Этот шар недоступен '+(index===0?'наверху':'сбоку')+' у базы '+f.baseSize+' см.');bus.emit('useTopSlot',!fountainProductAllowed(f.baseSize,product,true));return false;
  }

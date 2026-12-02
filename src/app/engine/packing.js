@@ -53,6 +53,6 @@ async function replaceWithPackedLayout(b,product,color){
 }
 async function createFountainPlanned(n,coords=null,options={}){
  const epoch=packingSceneEpoch,base=options.baseSize??30,products=options.products??Array.from({length:n},()=>defaultFountainProduct(base));if(products.every(p=>p.kind==='latex'&&p.sizeCm===base))return addFountain(n,coords,options);
- if(products.some((p,i)=>!fountainProductAllowed(base,p,i===0)))throw Error('Состав не соответствует правилам базы');if(fountains.filter(f=>!f.mode).length>=MAX_FOUNTAINS||balloons.length+n>MAX_BALLOONS)throw Error('Достигнут лимит сцены');
+ if(products.some((p,i)=>!fountainProductAllowed(base,p,i===0)))throw Error('Состав не соответствует правилам базы');{const why=fountainFitReason(base,n,products[0],true);if(why)throw Error(why)}if(fountains.filter(f=>!f.mode).length>=MAX_FOUNTAINS||balloons.length+n>MAX_BALLOONS)throw Error('Достигнут лимит сцены');
  await Promise.all(products.map(ensureProductAssets));const pos=coords||placeForNextFountain(),payload=packingPayload(base,n,products,options.height??PRESETS[n].lowerDefault);payload.anchor=pos;const plan=applyTierContactRule(await planPacking(payload),base,n,products),translated=translatePackedPlan(plan,pos.x,pos.z);if(epoch!==packingSceneEpoch)throw packingAbort();validatePackedSpace(translated,products);adoptPackingMass(plan,products);return addFountain(n,pos,{...options,...translated,products,baseSize:base,planned:true,packingRise:plan.packingRise});
 }

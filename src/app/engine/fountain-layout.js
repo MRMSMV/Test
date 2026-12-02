@@ -58,6 +58,10 @@ function applyTierContactRule(plan,base,type,products){
   if(drop>0){if(Array.isArray(plan.positions))plan.positions=plan.positions.map(p=>p?{...p,y:p.y-drop}:p);if(plan.junctionPositions)plan.junctionPositions=Object.fromEntries(Object.entries(plan.junctionPositions).map(([k,p])=>[k,{...p,y:p.y-drop}]))}}
  return plan;
 }
+// v66.5: сочетания, которые выше комнаты (3 м) даже с минимальным нижним отрезком — верхушка упирается в потолок
+// и раздвигает первый ярус. Проверка всех 390 сочетаний (v66.4). Ключ: основа:схема:вид:размер.
+const FOUNTAIN_TOO_TALL=Object.freeze({'45:15:latex:91.5':'Не помещается под потолок 3 м'});
+function fountainFitReason(base,type,product,top){if(!top)return null;const p=product||defaultFountainProduct(base);return FOUNTAIN_TOO_TALL[[Number(base),Number(type),p.kind||'latex',p.sizeCm].join(':')]||null}
 function compactFountainParameters(base,type,products){
  const candidate=COMPACT_FOUNTAIN_LENGTHS[base]?.[type];
  return candidate&&products.length===Number(type)&&products.every(p=>(p?.kind||'latex')==='latex'&&(p?.sizeCm??30)===base)?candidate:null;

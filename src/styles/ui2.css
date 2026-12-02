@@ -39,6 +39,7 @@ body.cs-intro #cs .cs-shell{display:none}
 .cs-handle{display:flex;justify-content:center;padding:10px 0 8px;touch-action:none;cursor:grab;flex:none}
 .cs-sheet .cs-head{touch-action:none}
 .cs-ar{justify-content:center;height:44px} /* AR-пробник */
+.cs-opt.off{opacity:.4;border-style:dashed} /* недоступно (например, не помещается под потолок) — по тапу подсказка */
 .cs-sheet.dragging{transition:none!important} /* за пальцем — без анимации */
 .cs-sheet[data-snap="peek"]:not(.is-cap) .cs-body{overflow:hidden}
 .cs-sheet[data-snap="peek"]:not(.is-cap) .cs-foot{display:none} /* пока шторка уходит в капсулу, внутри ничего не перестраивается */

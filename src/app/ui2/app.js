@@ -280,8 +280,8 @@ const UI2=(()=>{if(LAB)return null;
   const f=findBalloon(state.balloonId);if(!f)return renderComposition();const {g,b}=f,p=b.product,loose=g.kind!=='fountain';
   const fam=p.kind==='latex'?'latex':'foil',pal=api.palette(fam);
   const colors=`<div class="cs-dots">${pal.map(c=>`<button type="button" class="cs-dot${c.color===b.color?' on':''}" data-act="color" data-v="${c.color}" aria-label="${esc(c.name)}" aria-pressed="${c.color===b.color}" style="background:${hex(c.color)}"></button>`).join('')}</div>`;
-  const sizes=api.sizes(p.kind,b.id).filter(s=>s.allowed);
-  const sizeRow=p.kind==='foilDigit'?'':sec('Размер',`<div class="cs-opts">${sizes.map(s=>`<button type="button" class="cs-opt${s.sizeCm===p.sizeCm?' on':''}" data-act="size" data-v="${s.sizeCm}">${String(s.sizeCm).replace('.',',')} см</button>`).join('')}</div>`);
+  const sizes=api.sizes(p.kind,b.id).filter(s=>s.allowed||s.reason); /* недоступный по высоте — виден приглушённым, по тапу подсказка */
+  const sizeRow=p.kind==='foilDigit'?'':sec('Размер',`<div class="cs-opts">${sizes.map(s=>s.allowed?`<button type="button" class="cs-opt${s.sizeCm===p.sizeCm?' on':''}" data-act="size" data-v="${s.sizeCm}">${String(s.sizeCm).replace('.',',')} см</button>`:`<button type="button" class="cs-opt off" data-act="size-off" data-v="${esc(s.reason)}" aria-disabled="true" title="${esc(s.reason)}">${String(s.sizeCm).replace('.',',')} см</button>`).join('')}</div>`);
   const canType=(b.top||g.kind==='single');
   const typeRow=canType?sec(b.top?'Верхушка':'Вид',`<div class="cs-seg">${['latex','foilStar','foilHeart','foilDigit'].map(k=>{const prod=defaultProduct(k,b.id);const ok=prod&&api.productAllowed(b.id,prod);return `<button type="button" class="${k===p.kind?'on':''}" data-act="kind" data-v="${k}"${ok?'':' disabled'}>${NAMES_KIND[k]}</button>`}).join('')}</div>`):'';
   const digitRow=p.kind==='foilDigit'?sec('Цифра',`<div class="cs-keys">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button type="button" class="cs-key${d===p.digit?' on':''}" data-act="digit" data-v="${d}">${d}</button>`).join('')}</div>`):'';
@@ -375,6 +375,7 @@ const UI2=(()=>{if(LAB)return null;
   if(a==='add-ceiling'){const color=Number(t.dataset.color);return run(async()=>{let n=0;const ids=[];for(let i=0;i<state.ceilingCount;i++){const f=await api.addLoose('ceiling',{kind:'latex',sizeCm:30,finish:'fashion'},color);if(f)ids.push(f.id);n++}if(ids.length)remember('под потолок',()=>ids.forEach(id=>api.removeFountain(id)));return n}).then(n=>{if(n){go('composition',{fountainId:null,balloonId:null});hint('Добавлено под потолок: '+n)}})}
   const f=state.balloonId!=null?findBalloon(state.balloonId):null;
   if(a==='color'&&f){const g=f.g;return recolor([f.b.id],Number(v),g.kind==='fountain'?f:null)}
+  if(a==='size-off')return hint(v,3500);
   if(a==='size'&&f){const t0=performance.now(),before=snapBalloons([f.b.id]);return run(()=>api.replaceProduct(f.b.id,{...f.b.product,sizeCm:Number(v)},f.b.color)).then(ok=>{refused(ok,'Этот размер здесь недоступен.',t0);if(ok)remember('размер',restoreBalloons(before))})}
   if(a==='kind'&&f){const prod=defaultProduct(v,f.b.id);if(!prod)return;if(v==='foilDigit'&&PHONE()&&(state.snap==='low'||state.snap==='peek'))setSnap('mid'); // клавиши цифр должны быть видны
 const color=v==='latex'?api.palette('latex')[0].color:0xffbf40;if(v!=='latex')prod.foilFinish='chrome';
