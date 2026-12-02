@@ -30,6 +30,15 @@ const COMPACT_FOUNTAIN_LENGTHS=Object.freeze({"23":{"7":{"top":0.414002995669523
 // узлами подобраны в физике (зазоры ≤ 3 мм). У 23/25/45 правило выполнялось и с прежними длинами.
 const CONTACT_LINKS_30=Object.freeze({7:{upper:.2989},11:{upper:.2921},13:{middle:.28},15:{crown:.2952,middle:.2963}});
 const contactLinks30=(base,type,products)=>Number(base)===30&&products?.length===Number(type)&&products.every(p=>(p?.kind||'latex')==='latex'&&(p?.sizeCm??30)===30)?CONTACT_LINKS_30[type]||null:null;
+// Фоновый расчёт (верхушка не как ярусы) ставит свои отрезки между ярусами — у 1+3+3+4 нижняя четвёрка висела на 3 см ниже
+// среднего яруса. Если ярусы одноразмерные, отрезки берём из правила касаний (как у одноразмерного фонтана); длину ленты
+// верхушки оставляем от расчёта. Если рассчитанный отрезок длиннее — стартуем с него и подтягиваем (tierPlacementLengths).
+function applyTierContactRule(plan,base,type,products){
+ if(!plan?.tierLengths||!products?.length||!products.slice(1).every(p=>(p?.kind||'latex')==='latex'&&(p?.sizeCm??30)===Number(base)))return plan;
+ const rule=fountainLayout(base,type,Array.from({length:Number(type)},()=>defaultFountainProduct(base))).links,place={...(plan.tierPlacementLengths||{})};
+ for(const [k,v] of Object.entries(rule)){const planned=plan.tierLengths[k];if(!Number.isFinite(planned))continue;if(planned>v+1e-6)place[k]=Math.max(place[k]??0,planned);plan.tierLengths[k]=v}
+ plan.tierPlacementLengths=Object.keys(place).length?place:null;return plan;
+}
 function compactFountainParameters(base,type,products){
  const candidate=COMPACT_FOUNTAIN_LENGTHS[base]?.[type];
  return candidate&&products.length===Number(type)&&products.every(p=>(p?.kind||'latex')==='latex'&&(p?.sizeCm??30)===base)?candidate:null;
@@ -43,8 +52,13 @@ function applyCompactFountainLengths(base,type,products,layout){
  layout.links={...params.links};return layout;
 }
 function migrateCompactFountainSnapshot(s){
- if(!s||s.schema!==4||s.contactLayoutVersion>=2)return s;
- const copy=structuredClone(s),fromV1=s.contactLayoutVersion===1;copy.contactLayoutVersion=2;
+ if(!s||s.schema!==4||s.contactLayoutVersion>=3)return s;
+ const copy=structuredClone(s),ver=s.contactLayoutVersion||0;copy.contactLayoutVersion=3;
+ // v66.2: ярусы одноразмерные, верхушка другая — отрезки между ярусами по правилу касаний (как у одноразмерного фонтана)
+ for(const f of copy.fountains){if(f.mode||f.legacyLayout||!Array.isArray(f.products)||!f.products.length)continue;const base=Number(f.baseSize);
+  if(!f.products.slice(1).every(p=>(p?.kind||'latex')==='latex'&&(p?.sizeCm??30)===base))continue;
+  const rule=fountainLayout(base,f.type,Array.from({length:Number(f.type)},()=>defaultFountainProduct(base))).links;f.tierLengths={...f.tierLengths,...rule};if(f.tierPlacementLengths)for(const k of Object.keys(rule))delete f.tierPlacementLengths[k]}
+ if(ver>=2)return copy;const fromV1=ver===1;
  // v66.1: основа 30 — отрезки между ярусами по правилу касаний (длиннее прежних — узлы просто опустятся)
  for(const f of copy.fountains){if(f.mode||f.legacyLayout||!Array.isArray(f.products))continue;const o=contactLinks30(f.baseSize,f.type,f.products);if(!o)continue;
   f.tierLengths={...f.tierLengths,...o};if(f.tierPlacementLengths)for(const k of Object.keys(o))delete f.tierPlacementLengths[k]}
