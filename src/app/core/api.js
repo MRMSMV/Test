@@ -50,7 +50,10 @@ const api=Object.freeze({
  setViewInset:inset=>setViewInset(inset),
  getOrbit:()=>({...orbit}),
  setOrbit:o=>{Object.assign(orbit,o);updateCamera()},
- screenPoint:target=>{const b=target.balloonId!=null?balloons.find(x=>x.id===target.balloonId):null,w=target.weightId!=null?getWeight(target.weightId):null,o=b?.visual||w?.visual;return o?screenPointOf(o.position):null},
+ screenPoint:target=>{const b=target.balloonId!=null?balloons.find(x=>x.id===target.balloonId):null,w=target.weightId!=null?getWeight(target.weightId):null,o=b?.visual||w?.visual;if(!o)return null;
+  // центр самого шара (у латекса начало координат — узелок внизу): для выносок
+  if(target.center){const c=new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());return screenPointOf(c)}
+  return screenPointOf(o.position)},
  // добавление и удаление
  addFountain:(type,{baseSize=30,coords=null}={})=>createFountainPlanned(type,coords,{baseSize}),
  cancelLayout:fountainId=>{const f=getFountain(fountainId);if(f)cancelFountainPacking(f)},

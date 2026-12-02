@@ -114,7 +114,7 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
  await p.waitForSelector('.cs-seg button:has-text("Цифра"):not([disabled])',{timeout:120000}); /* пока идёт фоновый пересчёт фонтана, панель неактивна */
  await p.click('.cs-seg button:has-text("Цифра")',{timeout:120000});
  // замена может идти через фоновый расчёт раскладки — ждём, пока панель снова станет активной
- await p.waitForSelector('.cs-key:not([disabled])',{timeout:120000}).catch(async e=>{throw Error('цифра не встала; сообщение: '+await p.evaluate(()=>document.querySelector('.cs-toast')?.innerText))});await p.evaluate(()=>document.querySelector('.cs-keys').scrollIntoView({block:'center'}));await p.click('.cs-key:has-text("7")');
+ await p.waitForSelector('.cs-key:not([disabled])',{timeout:120000}).catch(async e=>{throw Error('цифра не встала; сообщение: '+await p.evaluate(()=>document.querySelector('.cs-toast')?.innerText))});await p.evaluate(()=>document.querySelector('.cs-keys').scrollIntoView({block:'center'}));await p.click('.cs-key:has-text("7")',{timeout:120000});
  await p.waitForFunction(()=>{const b=window.__candyApi.scene()[0].balloons[0].product;return b.kind==='foilDigit'&&b.digit===7},null,{timeout:120000});
  s=await scene(p);ok(s[0].balloons[0].product.kind==='foilDigit'&&s[0].balloons[0].product.digit===7,'верхушка заменена на цифру 7');
  await p.screenshot({path:shots+'/phone-8-digit.png',timeout:120000});

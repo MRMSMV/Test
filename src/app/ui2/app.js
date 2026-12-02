@@ -410,7 +410,11 @@ const color=v==='latex'?api.palette('latex')[0].color:0xffbf40;if(v!=='latex')pr
   return [name+' · '+colorName(b.product.kind,b.color),b.productLabel,'Клик — выбрать'];
  }
  function placeHover(){
-  if(!hoverTarget)return;const p=api.screenPoint(hoverTarget);if(!p||!p.visible){hover.hidden=true;return}
+  if(!hoverTarget)return;
+  // v66.5: точка выноски — на самом шаре (центр), а не на узелке; если центр закрыт другим шаром — там, где курсор
+  let p=hoverTarget.balloonId!=null?api.screenPoint({...hoverTarget,center:true}):api.screenPoint(hoverTarget);
+  if(p&&hoverTarget.balloonId!=null&&lastMove){const r0=view.getBoundingClientRect(),h=api.hit(r0.left+p.x,r0.top+p.y);if(h?.balloonId!==hoverTarget.balloonId)p={x:lastMove.clientX-r0.left,y:lastMove.clientY-r0.top,visible:true}}
+  if(!p||!p.visible){hover.hidden=true;return}
   const r=view.getBoundingClientRect(),x=r.left+p.x,y=r.top+p.y,left=x>(innerWidth-400)/2;
   const cx=left?x-250:x+60,cy=Math.max(70,y-86);
   hover.querySelector('.cs-hover-dot').style.transform=`translate(${x-6}px,${y-6}px)`;
