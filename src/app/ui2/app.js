@@ -342,7 +342,31 @@ const UI2=(()=>{if(LAB)return null;
  // x-safari-https:// открывает Safari из приложения на iOS 17+; на старых — подсказка про «•••», композиция уже в адресе.
  async function openInSafari(){const url=await api.shareUrl({ar:true});window.history.replaceState(null,'',url.slice(url.indexOf('#')));
   toast('AR открывается только в Safari. Композиция перейдёт вместе со ссылкой.',[['Открыть в Safari',()=>{location.href=url.replace(/^https?:\/\//,m=>'x-safari-'+m);setTimeout(()=>{if(!document.hidden)hint('Не открылось? Нажмите ••• → «Открыть в Safari»',8000)},1500)}]],12000)}
- function openAR(){if(IOS&&!AR_QUICKLOOK)return run(openInSafari);return run(async()=>{hint('Готовим AR…',8000);const {blob,bytes,size}=await api.exportAR();hint('');
+ // v66.8: Android — WebXR в Chrome через model-viewer (Google): ищет пол, ставит модель 1:1. Scene Viewer не подходит —
+ // ему нужна модель по публичной https-ссылке, а у нас файл собирается в телефоне. Из встроенных браузеров (Telegram,
+ // Instagram…) и других браузеров — «Открыть в Chrome» через intent://, композиция в ?s=… (в intent нельзя «#»).
+ const ANDROID=/Android/i.test(navigator.userAgent);
+ const ANDROID_CHROME=ANDROID&&/Chrome\/\d/.test(navigator.userAgent)&&!/; wv\)|SamsungBrowser|EdgA|OPR|YaBrowser|Firefox|Telegram|Instagram|FBAN|FBAV|MiuiBrowser/i.test(navigator.userAgent);
+ const MODEL_VIEWER_URL='https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js';
+ let modelViewerReady=null;
+ function loadModelViewer(){if(customElements.get('model-viewer'))return Promise.resolve();if(!modelViewerReady)modelViewerReady=new Promise((ok,fail)=>{const s=document.createElement('script');s.type='module';s.src=MODEL_VIEWER_URL;s.onload=()=>customElements.whenDefined('model-viewer').then(ok);s.onerror=()=>{modelViewerReady=null;fail(Error('Не удалось загрузить AR для Android — проверьте интернет'))};document.head.append(s)});return modelViewerReady}
+ async function androidXR(){try{return !!(await navigator.xr?.isSessionSupported?.('immersive-ar'))}catch(_){return false}}
+ async function openInChrome(){const url=await api.shareUrl({ar:true,query:true}),bare=url.replace(/^https?:\/\//,'');
+  toast('AR на Android открывается в Chrome. Композиция перейдёт вместе со ссылкой.',[['Открыть в Chrome',()=>{location.href='intent://'+bare+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(url)+';end';setTimeout(()=>{if(!document.hidden)hint('Не открылось? Нажмите ⋮ → «Открыть в Chrome»',8000)},1500)}]],12000)}
+ async function openAndroidAR(){
+  if(!(await androidXR()))return ANDROID_CHROME?toast('Этот телефон не умеет AR в браузере: нужны «Сервисы Google Play для AR» (ARCore). Проверьте их в Google Play.'):openInChrome();
+  hint('Готовим AR…',12000);const [{blob,size}]=await Promise.all([api.exportGLB(),loadModelViewer()]);
+  document.querySelector('model-viewer.cs-mv')?.remove();
+  const url=URL.createObjectURL(blob),mv=document.createElement('model-viewer');
+  mv.className='cs-mv';Object.assign(mv,{src:url});for(const [k,v] of Object.entries({ar:'','ar-modes':'webxr','ar-scale':'fixed','ar-placement':'floor','environment-image':'neutral','shadow-intensity':'1','alt':'Композиция CandySky'}))mv.setAttribute(k,v);
+  document.body.append(mv);
+  const done=()=>{mv.remove();URL.revokeObjectURL(url)};
+  mv.addEventListener('ar-status',e=>{if(e.detail.status==='failed'){toast('AR не запустился. Обновите Chrome и «Сервисы Google Play для AR».');done()}else if(e.detail.status==='not-presenting'&&mv.dataset.started)done()});
+  await new Promise((ok,fail)=>{mv.addEventListener('load',ok,{once:true});mv.addEventListener('error',()=>fail(Error('Модель для AR не открылась')),{once:true})});hint('');
+  // запуск AR — только по нажатию (требование WebXR): модель уже готова, вторым касанием открываем камеру
+  toast(`Композиция готова (${size.x.toFixed(2)}×${size.z.toFixed(2)}×${size.y.toFixed(2)} м, масштаб 1:1).`,[['Открыть AR',()=>{if(!mv.canActivateAR){toast('AR в этом браузере недоступен.');done();return}mv.dataset.started='1';mv.activateAR()}]],30000);
+ }
+ function openAR(){if(IOS&&!AR_QUICKLOOK)return run(openInSafari);if(ANDROID)return run(openAndroidAR);return run(async()=>{hint('Готовим AR…',8000);const {blob,bytes,size}=await api.exportAR();hint('');
   const url=URL.createObjectURL(blob),a=document.createElement('a');
   if(a.relList?.supports?.('ar')){a.rel='ar';a.href=url+'#allowsContentScaling=0';a.appendChild(document.createElement('img'));document.body.append(a);a.click();a.remove()}
   else{a.href=url;a.download='candysky-ar.usdz';document.body.append(a);a.click();a.remove();toast(`Файл AR скачан (${(bytes/1048576).toFixed(1)} МБ, ${size.x.toFixed(2)}×${size.z.toFixed(2)}×${size.y.toFixed(2)} м). В комнате его покажет iPhone (Safari).`)}
