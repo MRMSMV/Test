@@ -26,7 +26,7 @@ const UI2=(()=>{if(LAB)return null;
   ['single','Шар на грузике','латекс',ic('<ellipse cx="14" cy="9" rx="5.5" ry="6.5"/><path d="M14 15.5V25M11 25h6"/>')],
   ['ceiling','Под потолок','гелиевый латекс',ic('<path d="M2 3h24"/><circle cx="7" cy="8" r="3.5"/><circle cx="14" cy="7" r="3.5"/><circle cx="21" cy="8.5" r="3.5"/><path d="M7 11.5v12M14 10.5v15M21 12v10"/>')],
   ['figure','Фигура','звезда или сердце',ic('<path d="M14 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L14 16.4l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/><path d="M14 19v6M11 25h6"/>')],
-  ['digit','Цифра','фольга 102 см',ic('<path d="M18 3h-8l-1 8c1.5-1 3-1.3 4.5-1.3a4.5 4.5 0 0 1 0 9 4.6 4.6 0 0 1-4.2-2.6"/><path d="M14 19v6M11 25h6"/>')],
+  ['digit','Цифра','фольга 40″',ic('<path d="M18 3h-8l-1 8c1.5-1 3-1.3 4.5-1.3a4.5 4.5 0 0 1 0 9 4.6 4.6 0 0 1-4.2-2.6"/><path d="M14 19v6M11 25h6"/>')],
  ];
 
  // ---------- каркас ----------
@@ -281,7 +281,7 @@ const UI2=(()=>{if(LAB)return null;
   const fam=p.kind==='latex'?'latex':'foil',pal=api.palette(fam);
   const colors=`<div class="cs-dots">${pal.map(c=>`<button type="button" class="cs-dot${c.color===b.color?' on':''}" data-act="color" data-v="${c.color}" aria-label="${esc(c.name)}" aria-pressed="${c.color===b.color}" style="background:${hex(c.color)}"></button>`).join('')}</div>`;
   const sizes=api.sizes(p.kind,b.id).filter(s=>s.allowed||s.reason); /* недоступный по высоте — виден приглушённым, по тапу подсказка */
-  const sizeRow=p.kind==='foilDigit'?'':sec('Размер',`<div class="cs-opts">${sizes.map(s=>s.allowed?`<button type="button" class="cs-opt${s.sizeCm===p.sizeCm?' on':''}" data-act="size" data-v="${s.sizeCm}">${String(s.sizeCm).replace('.',',')} см</button>`:`<button type="button" class="cs-opt off" data-act="size-off" data-v="${esc(s.reason)}" aria-disabled="true" title="${esc(s.reason)}">${String(s.sizeCm).replace('.',',')} см</button>`).join('')}</div>`);
+  const sizeRow=p.kind==='foilDigit'?'':sec('Размер',`<div class="cs-opts">${sizes.map(s=>s.allowed?`<button type="button" class="cs-opt${s.sizeCm===p.sizeCm?' on':''}" data-act="size" data-v="${s.sizeCm}">${String(s.label??s.sizeCm).replace('.',',')} см</button>`:`<button type="button" class="cs-opt off" data-act="size-off" data-v="${esc(s.reason)}" aria-disabled="true" title="${esc(s.reason)}">${String(s.label??s.sizeCm).replace('.',',')} см</button>`).join('')}</div>`);
   const canType=(b.top||g.kind==='single');
   const typeRow=canType?sec(b.top?'Верхушка':'Вид',`<div class="cs-seg">${['latex','foilStar','foilHeart','foilDigit'].map(k=>{const prod=defaultProduct(k,b.id);const ok=prod&&api.productAllowed(b.id,prod);return `<button type="button" class="${k===p.kind?'on':''}" data-act="kind" data-v="${k}"${ok?'':' disabled'}>${NAMES_KIND[k]}</button>`}).join('')}</div>`):'';
   const digitRow=p.kind==='foilDigit'?sec('Цифра',`<div class="cs-keys">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button type="button" class="cs-key${d===p.digit?' on':''}" data-act="digit" data-v="${d}">${d}</button>`).join('')}</div>`):'';

@@ -1,4 +1,4 @@
-function productLabelBase(b){const s=productSpec(b.product);return FOIL_SHAPES[s.kind]?(s.label||FOIL_SHAPES[s.kind].label)+' · '+[s.width,s.height,s.depth].map(v=>(v*100).toLocaleString('ru-RU',{maximumFractionDigits:1})).join('×')+' см':s.kind==='latex'?'Sempertex '+s.series+' · '+s.sizeCm+' см · '+LATEX_FINISHES[s.finish].label:'Agura SLIM '+s.digit+' · 102 см (надутый '+s.bodyHeightCm+' см)'}
+function productLabelBase(b){const s=productSpec(b.product);return FOIL_SHAPES[s.kind]?(s.label||FOIL_SHAPES[s.kind].label)+' · '+[s.width,s.height,s.depth].map(v=>(v*100).toLocaleString('ru-RU',{maximumFractionDigits:1})).join('×')+' см':s.kind==='latex'?'Sempertex '+s.series+' · '+s.sizeCm+' см · '+LATEX_FINISHES[s.finish].label:'Цифра '+s.digit+' · 40″ (надутая '+s.bodyHeightCm+' см)'}
 
 function productLabel(b){return productLabelBase(b)+(b.product?.foilFinish==='chrome'?' · Хром':'')}
 function slotLabel(b){if(b.placementMode)return b.placementMode==='ceiling'?'Под потолком':'С грузиком';const f=getFountain(b.fountainId),i=f.balloons.indexOf(b);return '№'+(i+1)+(b.fountainRole==='top'?' · Верхний':' · Ярус '+(f.preset.tiers.findIndex(t=>t.key===b.junctionKey)+1))}
