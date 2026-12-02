@@ -39,6 +39,9 @@ body.cs-intro #cs .cs-shell{display:none}
 .cs-handle{display:flex;justify-content:center;padding:10px 0 8px;touch-action:none;cursor:grab;flex:none}
 .cs-sheet .cs-head{touch-action:none}
 .cs-ar{justify-content:center;height:44px} /* AR-пробник */
+.cs-ar.pulse{border-color:#f3bdbb;animation:cs-ar-pulse 1.6s ease-in-out infinite} /* пришли из приложения по ссылке — сюда нажать */
+@keyframes cs-ar-pulse{0%,100%{box-shadow:0 0 0 0 rgba(243,189,187,.0)}50%{box-shadow:0 0 0 6px rgba(243,189,187,.35)}}
+@media (prefers-reduced-motion:reduce){.cs-ar.pulse{animation:none}}
 .cs-opt.off{opacity:.4;border-style:dashed} /* недоступно (например, не помещается под потолок) — по тапу подсказка */
 .cs-sheet.dragging{transition:none!important} /* за пальцем — без анимации */
 .cs-sheet[data-snap="peek"]:not(.is-cap) .cs-body{overflow:hidden}

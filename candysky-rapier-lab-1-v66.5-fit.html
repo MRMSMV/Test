@@ -202,6 +202,9 @@ body.cs-intro #cs .cs-shell{display:none}
 .cs-handle{display:flex;justify-content:center;padding:10px 0 8px;touch-action:none;cursor:grab;flex:none}
 .cs-sheet .cs-head{touch-action:none}
 .cs-ar{justify-content:center;height:44px} /* AR-пробник */
+.cs-ar.pulse{border-color:#f3bdbb;animation:cs-ar-pulse 1.6s ease-in-out infinite} /* пришли из приложения по ссылке — сюда нажать */
+@keyframes cs-ar-pulse{0%,100%{box-shadow:0 0 0 0 rgba(243,189,187,.0)}50%{box-shadow:0 0 0 6px rgba(243,189,187,.35)}}
+@media (prefers-reduced-motion:reduce){.cs-ar.pulse{animation:none}}
 .cs-opt.off{opacity:.4;border-style:dashed} /* недоступно (например, не помещается под потолок) — по тапу подсказка */
 .cs-sheet.dragging{transition:none!important} /* за пальцем — без анимации */
 .cs-sheet[data-snap="peek"]:not(.is-cap) .cs-body{overflow:hidden}
@@ -1957,6 +1960,19 @@ async function restoreDraft(preloaded=null){if(!ready||testing||restoringDraft)r
  draftWritesBlocked=false;bus.emit('change');bus.emit('draftStatus','Сцена восстановлена · '+s.createdAt+(s.roomAdjustedFountains?.length?' · высокие фонтаны пересобраны под потолок 3 м':''));notify('Восстановлено '+fountains.length+' фонтана из локального черновика.');return true;
  }catch(err){draftWritesBlocked=true;bus.emit('draftStatus','Ошибка восстановления: '+String(err.message||err)+'. Исходный черновик сохранён. Автосохранение выключено до нажатия «Сохранить сцену». ');console.warn(err);return false}finally{restoringDraft=false}
 }
+// v66.5: композиция в ссылке (#s=…): сжатый снимок сцены. Нужен, чтобы из встроенного браузера (Telegram, Instagram…)
+// перейти в Safari с той же сборкой — AR (Quick Look) на iPhone открывается только там. Заодно — «поделиться ссылкой».
+const SHARE_PREFIX='#s=';let sharedArPending=false;
+const b64url={enc:u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode(...u8.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
+ dec:t=>{const s=atob(t.replace(/-/g,'+').replace(/_/g,'/'));const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}};
+async function pipeBytes(bytes,stream){return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer())}
+async function encodeSharedScene(snap){const {createdAt,...rest}=snap;return b64url.enc(await pipeBytes(new TextEncoder().encode(JSON.stringify(rest)),new CompressionStream('deflate-raw')))}
+async function decodeSharedScene(text){return JSON.parse(new TextDecoder().decode(await pipeBytes(b64url.dec(text),new DecompressionStream('deflate-raw'))))}
+// разбор адреса: {scene, ar} или null
+async function readSharedScene(hash){if(!hash?.startsWith(SHARE_PREFIX))return null;const [data,...flags]=hash.slice(SHARE_PREFIX.length).split('&');
+ return {scene:await decodeSharedScene(data),ar:flags.includes('ar=1')}}
+async function sharedSceneUrl(base,{ar=false}={}){return base+SHARE_PREFIX+await encodeSharedScene(snapshotScene())+(ar?'&ar=1':'')}
+
 // Единственная дверь интерфейса в движок. Новый интерфейс работает только через api.
 function productWithColor(product,color){
  const p={...(product||defaultFountainProduct())};
@@ -2033,6 +2049,8 @@ const api=Object.freeze({
  weightAngle:fountainId=>{const f=getFountain(fountainId),b=f?.balloons[0]?.body;if(!b)return null;const r=b.rotation(),v=new THREE.Vector3(0,0,1).applyQuaternion(new THREE.Quaternion(r.x,r.y,r.z,r.w));return Math.atan2(v.x,v.z)},
  // снимок сцены — для отмены удаления (полная пересборка, поэтому только для редких действий)
  snapshot:()=>snapshotScene(),
+ takeSharedAr:()=>{const v=sharedArPending;sharedArPending=false;return v},
+ shareUrl:opts=>sharedSceneUrl(location.origin+location.pathname+location.search,opts),
  restoreSnapshot:snap=>restoreDraft(snap),
  weightPosition:id=>{const w=getWeight(id),p=w?.body?.translation();return p?{x:p.x,z:p.z}:null},
  // черновик
@@ -2265,7 +2283,7 @@ const UI2=(()=>{if(LAB)return null;
   return `<div class="cs-head">${crumbs([['Композиция']])}<span class="cs-headtools"><small>${s.length} ${s.length===1?'объект':s.length<5&&s.length?'объекта':'объектов'}</small><button type="button" class="cs-icon ghost cs-mini" data-act="catalog" aria-label="Добавить">${ICON.plus}</button></span></div>
    <div class="cs-list">${rows||'<p class="cs-empty">Комната пустая — добавьте первый объект.</p>'}</div>
    <button type="button" class="cs-add" data-act="catalog">${ICON.plus}Добавить</button>
-   ${s.length?`<button type="button" class="cs-opt cs-ar" data-act="ar">${ICON.ar}Посмотреть у себя в комнате</button>`:''}
+   ${s.length?`<button type="button" class="cs-opt cs-ar${state.arPulse?' pulse':''}" data-act="ar">${ICON.ar}Посмотреть у себя в комнате</button>`:''}
    <p class="cs-note">Нажмите на шар в сцене, чтобы изменить его. Грузик можно тянуть.</p>`;
  }
  function renderCatalog(){
@@ -2386,10 +2404,17 @@ const UI2=(()=>{if(LAB)return null;
 
  // ---------- действия ----------
  // AR-пробник: композиция в настоящем размере у себя в комнате (iPhone — Quick Look; масштаб закреплён 1:1)
- function openAR(){return run(async()=>{hint('Готовим AR…',8000);const {blob,bytes,size}=await api.exportAR();hint('');
+ // iPhone/iPad (iPadOS выдаёт себя за Mac, но с касаниями)
+ const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+ const AR_QUICKLOOK=(()=>{try{return document.createElement('a').relList.supports('ar')}catch(_){return false}})();
+ // v66.5: на iPhone, но не в Safari (Telegram, Instagram…) — Quick Look недоступен: переводим в Safari ссылкой с композицией.
+ // x-safari-https:// открывает Safari из приложения на iOS 17+; на старых — подсказка про «•••», композиция уже в адресе.
+ async function openInSafari(){const url=await api.shareUrl({ar:true});window.history.replaceState(null,'',url.slice(url.indexOf('#')));
+  toast('AR открывается только в Safari. Композиция перейдёт вместе со ссылкой.',[['Открыть в Safari',()=>{location.href=url.replace(/^https?:\/\//,m=>'x-safari-'+m);setTimeout(()=>{if(!document.hidden)hint('Не открылось? Нажмите ••• → «Открыть в Safari»',8000)},1500)}]],12000)}
+ function openAR(){if(IOS&&!AR_QUICKLOOK)return run(openInSafari);return run(async()=>{hint('Готовим AR…',8000);const {blob,bytes,size}=await api.exportAR();hint('');
   const url=URL.createObjectURL(blob),a=document.createElement('a');
   if(a.relList?.supports?.('ar')){a.rel='ar';a.href=url+'#allowsContentScaling=0';a.appendChild(document.createElement('img'));document.body.append(a);a.click();a.remove()}
-  else{a.href=url;a.download='candysky-ar.usdz';document.body.append(a);a.click();a.remove();toast(`AR открывается на iPhone в Safari. Файл сохранён (${(bytes/1048576).toFixed(1)} МБ, ${size.x.toFixed(2)}×${size.z.toFixed(2)}×${size.y.toFixed(2)} м)`)}
+  else{a.href=url;a.download='candysky-ar.usdz';document.body.append(a);a.click();a.remove();toast(`Файл AR скачан (${(bytes/1048576).toFixed(1)} МБ, ${size.x.toFixed(2)}×${size.z.toFixed(2)}×${size.y.toFixed(2)} м). В комнате его покажет iPhone (Safari).`)}
   setTimeout(()=>URL.revokeObjectURL(url),60000)})}
  async function run(fn){if(state.busy)return;state.busy=true;render();syncUndo();try{return await fn()}catch(e){toast(String(e?.message||e))}finally{state.busy=false;render();syncUndo()}}
  async function recolor(ids,color,offer){
@@ -2411,7 +2436,7 @@ const UI2=(()=>{if(LAB)return null;
   const t=e.target.closest('[data-act]');if(!t||t.disabled)return;const a=t.dataset.act,v=t.dataset.v;
   if(a==='up')return up();
   if(a==='catalog')return go('catalog');
-  if(a==='ar')return openAR();
+  if(a==='ar'){if(state.arPulse){state.arPulse=false;render()}return openAR()}
   if(a==='to-composition')return go('composition',{fountainId:null,balloonId:null});
   if(a==='to-fountain')return go('fountain',{balloonId:null});
   if(a==='open-group'){const g=group(Number(t.dataset.id));if(!g)return;return g.kind==='fountain'?go('fountain',{fountainId:g.id,balloonId:null}):go('balloon',{fountainId:g.id,balloonId:g.balloons[0].id})}
@@ -2505,7 +2530,9 @@ const color=v==='latex'?api.palette('latex')[0].color:0xffbf40;if(v!=='latex')pr
   api.setOrbit({look:null});view.style.filter='';L.remove();document.body.classList.remove('cs-intro');
   applyInset(PHONE()?{bottom:CAP_INSET,right:0}:{bottom:state.desktopHidden?CAP_INSET:0,right:state.desktopHidden?0:400},550);layout();
  }
- bus.on('ready',()=>{go('composition',{fountainId:null,balloonId:null});intro()});
+ bus.on('ready',()=>{go('composition',{fountainId:null,balloonId:null});intro();
+  // пришли по ссылке «Открыть в Safari» из приложения: подсвечиваем AR (запустить сам его нельзя — Apple требует касания)
+  if(api.takeSharedAr())setTimeout(()=>{state.arPulse=true;render();hint('Композиция открыта. Нажмите «Посмотреть у себя в комнате»',8000)},2500)});
  return {state,render,go};
 })();
 
@@ -2514,9 +2541,14 @@ async function initialize(){if(booting||ready)return;booting=true;AIR_MODEL=!/[?
  try{el('loadText').textContent='Подготавливаю утверждённые модели…';await loadDigitModels();el('loadText').textContent='Загружаю Three.js…';THREE=await loadThree();el('loadText').textContent='Загружаю Rapier WASM…';RAPIER=await loadRapier();
   createScene(el('view'));el('loadText').textContent='Подготавливаю оформление комнаты…';await setupRoomWallTextures();await setupRoomFloorTexture();await setupRoomCeilingTexture();await setupFourthWallTexture();if(!pointersBound){setupPointer();pointersBound=true}if(!controlsBound){setupButtons();controlsBound=true}
   ready=true;try{
+   // v66.5: композиция из ссылки (#s=…) — вместо черновика; адрес чистим, чтобы обновление страницы не откатывало правки
+   let shared=null;try{shared=await readSharedScene(location.hash)}catch(err){console.warn('ссылка на композицию не читается',err)}
+   if(shared){window.history.replaceState(null,'',location.pathname+location.search);const ok=await restoreDraft(shared.scene);if(ok){requestDraftSave();sharedArPending=shared.ar;bus.emit('sharedOpened',{ar:shared.ar})}else if(!fountains.length)addFountain(7,{x:0,z:0})}
+   else{
    let saved=await draftRecord('get');if(!saved){try{saved=await readPreviousDraft('candysky-3d-multifountain-v65-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v64-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v63-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v62-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v61-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v60-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v56-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v55-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v54-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v53-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v52-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v51-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v50-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v49-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v48-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v45-drafts');if(!saved)saved=await readPreviousDraft('candysky-3d-multifountain-v44-drafts')||await readPreviousDraft('candysky-3d-multifountain-v43-drafts')||await readPreviousDraft('candysky-3d-multifountain-v42-drafts')||await readPreviousDraft('candysky-3d-multifountain-v41-drafts')||await readPreviousDraft('candysky-3d-multifountain-v40-drafts')||await readPreviousDraft('candysky-3d-multifountain-v39-drafts')||await readPreviousDraft('candysky-3d-multifountain-v38-drafts')||await readPreviousDraft('candysky-3d-multifountain-v37-drafts')||await readPreviousDraft('candysky-3d-multifountain-v36-drafts')||await readPreviousDraft('candysky-3d-multifountain-v35-drafts')||await readPreviousDraft('candysky-3d-multifountain-v34-drafts')||await readPreviousDraft('candysky-3d-multifountain-v33-drafts')||await readPreviousDraft('candysky-3d-multifountain-v32-drafts')||await readPreviousDraft('candysky-3d-multifountain-v31-drafts')||await readPreviousDraft('candysky-3d-multifountain-v30-drafts')||await readPreviousDraft('candysky-3d-multifountain-v29-drafts')||await readPreviousDraft('candysky-3d-multifountain-v28-drafts')||await readPreviousDraft('candysky-3d-multifountain-v27-drafts')||await readPreviousDraft('candysky-3d-multifountain-v26-drafts')||await readPreviousDraft('candysky-3d-multifountain-v25-drafts')||await readPreviousDraft()||await readPreviousDraft('candysky-3d-multifountain-v21-drafts')}catch(err){console.warn('Предыдущий черновик недоступен',err)}}
    if(saved){const restored=await restoreDraft(saved);if(!restored&&!fountains.length)addFountain(7,{x:0,z:0})}
    else addFountain(7,{x:0,z:0});
+   }
   }catch(err){draftWritesBlocked=true;el('draftStatus').textContent='Черновик недоступен: '+String(err.message||err)+'. Автосохранение выключено до нажатия «Сохранить сцену». ';if(!fountains.length)addFountain(7,{x:0,z:0})}
   renderControls();bus.emit('ready');el('offlineStatus').textContent='Тестовый v66.5: Three.js/Rapier с jsDelivr. Офлайн не готов.';
   el('loading').hidden=true;cancelAnimationFrame(frameReq);lastFrame=0;animate(0);msg('Общая сцена готова: '+fountains.length+' фонтан(ов).');

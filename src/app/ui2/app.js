@@ -214,7 +214,7 @@ const UI2=(()=>{if(LAB)return null;
   return `<div class="cs-head">${crumbs([['Композиция']])}<span class="cs-headtools"><small>${s.length} ${s.length===1?'объект':s.length<5&&s.length?'объекта':'объектов'}</small><button type="button" class="cs-icon ghost cs-mini" data-act="catalog" aria-label="Добавить">${ICON.plus}</button></span></div>
    <div class="cs-list">${rows||'<p class="cs-empty">Комната пустая — добавьте первый объект.</p>'}</div>
    <button type="button" class="cs-add" data-act="catalog">${ICON.plus}Добавить</button>
-   ${s.length?`<button type="button" class="cs-opt cs-ar" data-act="ar">${ICON.ar}Посмотреть у себя в комнате</button>`:''}
+   ${s.length?`<button type="button" class="cs-opt cs-ar${state.arPulse?' pulse':''}" data-act="ar">${ICON.ar}Посмотреть у себя в комнате</button>`:''}
    <p class="cs-note">Нажмите на шар в сцене, чтобы изменить его. Грузик можно тянуть.</p>`;
  }
  function renderCatalog(){
@@ -335,10 +335,17 @@ const UI2=(()=>{if(LAB)return null;
 
  // ---------- действия ----------
  // AR-пробник: композиция в настоящем размере у себя в комнате (iPhone — Quick Look; масштаб закреплён 1:1)
- function openAR(){return run(async()=>{hint('Готовим AR…',8000);const {blob,bytes,size}=await api.exportAR();hint('');
+ // iPhone/iPad (iPadOS выдаёт себя за Mac, но с касаниями)
+ const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+ const AR_QUICKLOOK=(()=>{try{return document.createElement('a').relList.supports('ar')}catch(_){return false}})();
+ // v66.5: на iPhone, но не в Safari (Telegram, Instagram…) — Quick Look недоступен: переводим в Safari ссылкой с композицией.
+ // x-safari-https:// открывает Safari из приложения на iOS 17+; на старых — подсказка про «•••», композиция уже в адресе.
+ async function openInSafari(){const url=await api.shareUrl({ar:true});window.history.replaceState(null,'',url.slice(url.indexOf('#')));
+  toast('AR открывается только в Safari. Композиция перейдёт вместе со ссылкой.',[['Открыть в Safari',()=>{location.href=url.replace(/^https?:\/\//,m=>'x-safari-'+m);setTimeout(()=>{if(!document.hidden)hint('Не открылось? Нажмите ••• → «Открыть в Safari»',8000)},1500)}]],12000)}
+ function openAR(){if(IOS&&!AR_QUICKLOOK)return run(openInSafari);return run(async()=>{hint('Готовим AR…',8000);const {blob,bytes,size}=await api.exportAR();hint('');
   const url=URL.createObjectURL(blob),a=document.createElement('a');
   if(a.relList?.supports?.('ar')){a.rel='ar';a.href=url+'#allowsContentScaling=0';a.appendChild(document.createElement('img'));document.body.append(a);a.click();a.remove()}
-  else{a.href=url;a.download='candysky-ar.usdz';document.body.append(a);a.click();a.remove();toast(`AR открывается на iPhone в Safari. Файл сохранён (${(bytes/1048576).toFixed(1)} МБ, ${size.x.toFixed(2)}×${size.z.toFixed(2)}×${size.y.toFixed(2)} м)`)}
+  else{a.href=url;a.download='candysky-ar.usdz';document.body.append(a);a.click();a.remove();toast(`Файл AR скачан (${(bytes/1048576).toFixed(1)} МБ, ${size.x.toFixed(2)}×${size.z.toFixed(2)}×${size.y.toFixed(2)} м). В комнате его покажет iPhone (Safari).`)}
   setTimeout(()=>URL.revokeObjectURL(url),60000)})}
  async function run(fn){if(state.busy)return;state.busy=true;render();syncUndo();try{return await fn()}catch(e){toast(String(e?.message||e))}finally{state.busy=false;render();syncUndo()}}
  async function recolor(ids,color,offer){
@@ -360,7 +367,7 @@ const UI2=(()=>{if(LAB)return null;
   const t=e.target.closest('[data-act]');if(!t||t.disabled)return;const a=t.dataset.act,v=t.dataset.v;
   if(a==='up')return up();
   if(a==='catalog')return go('catalog');
-  if(a==='ar')return openAR();
+  if(a==='ar'){if(state.arPulse){state.arPulse=false;render()}return openAR()}
   if(a==='to-composition')return go('composition',{fountainId:null,balloonId:null});
   if(a==='to-fountain')return go('fountain',{balloonId:null});
   if(a==='open-group'){const g=group(Number(t.dataset.id));if(!g)return;return g.kind==='fountain'?go('fountain',{fountainId:g.id,balloonId:null}):go('balloon',{fountainId:g.id,balloonId:g.balloons[0].id})}
@@ -454,6 +461,8 @@ const color=v==='latex'?api.palette('latex')[0].color:0xffbf40;if(v!=='latex')pr
   api.setOrbit({look:null});view.style.filter='';L.remove();document.body.classList.remove('cs-intro');
   applyInset(PHONE()?{bottom:CAP_INSET,right:0}:{bottom:state.desktopHidden?CAP_INSET:0,right:state.desktopHidden?0:400},550);layout();
  }
- bus.on('ready',()=>{go('composition',{fountainId:null,balloonId:null});intro()});
+ bus.on('ready',()=>{go('composition',{fountainId:null,balloonId:null});intro();
+  // пришли по ссылке «Открыть в Safari» из приложения: подсвечиваем AR (запустить сам его нельзя — Apple требует касания)
+  if(api.takeSharedAr())setTimeout(()=>{state.arPulse=true;render();hint('Композиция открыта. Нажмите «Посмотреть у себя в комнате»',8000)},2500)});
  return {state,render,go};
 })();

@@ -74,6 +74,8 @@ const api=Object.freeze({
  weightAngle:fountainId=>{const f=getFountain(fountainId),b=f?.balloons[0]?.body;if(!b)return null;const r=b.rotation(),v=new THREE.Vector3(0,0,1).applyQuaternion(new THREE.Quaternion(r.x,r.y,r.z,r.w));return Math.atan2(v.x,v.z)},
  // снимок сцены — для отмены удаления (полная пересборка, поэтому только для редких действий)
  snapshot:()=>snapshotScene(),
+ takeSharedAr:()=>{const v=sharedArPending;sharedArPending=false;return v},
+ shareUrl:opts=>sharedSceneUrl(location.origin+location.pathname+location.search,opts),
  restoreSnapshot:snap=>restoreDraft(snap),
  weightPosition:id=>{const w=getWeight(id),p=w?.body?.translation();return p?{x:p.x,z:p.z}:null},
  // черновик
