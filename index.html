@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fffaf8">
-<title>CandySky — Rapier Lab 1.9 · несколько фонтанов · v66.1</title>
+<title>CandySky — Rapier Lab 1.9 · несколько фонтанов · v66.2</title>
 <style>
 :root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#26313a;background:#fffaf8;color-scheme:light}
 *{box-sizing:border-box}
@@ -502,7 +502,7 @@ const CS_LOGO={"crop":{"main":[506,256,1026,544],"sub":[640,740,817,140]},"tex":
  <div class="load" id="loading"><h2>Загрузка CandySky 3D</h2><p id="loadText">Подключаю Three.js и Rapier…</p><button id="retry" hidden>Повторить</button><button id="copyError" hidden>Скопировать ошибку</button></div>
 </div>
 <script type="module">
-// CandySky v66.1: единый экспериментальный мир для нескольких независимых фонтанов.
+// CandySky v66.2: единый экспериментальный мир для нескольких независимых фонтанов.
 // Оригинальные v16 / v17 / v18 / v19 остаются неизменными файлами.
 // Реальная физика Rapier + XPBD локально, библиотеки тестово загружаются с CDN (не production/offline).
 const THREE_SOURCES=[['jsDelivr · Three.js 0.164.1','https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js']];
@@ -1045,6 +1045,22 @@ const COMPACT_FOUNTAIN_LENGTHS=Object.freeze({"23":{"7":{"top":0.414002995669523
 // узлами подобраны в физике (зазоры ≤ 3 мм). У 23/25/45 правило выполнялось и с прежними длинами.
 const CONTACT_LINKS_30=Object.freeze({7:{upper:.2989},11:{upper:.2921},13:{middle:.28},15:{crown:.2952,middle:.2963}});
 const contactLinks30=(base,type,products)=>Number(base)===30&&products?.length===Number(type)&&products.every(p=>(p?.kind||'latex')==='latex'&&(p?.sizeCm??30)===30)?CONTACT_LINKS_30[type]||null:null;
+// Фоновый расчёт (верхушка не как ярусы) ставит свои отрезки между ярусами — у 1+3+3+4 нижняя четвёрка висела на 3 см ниже
+// среднего яруса. Если ярусы одноразмерные, отрезки берём из правила касаний (как у одноразмерного фонтана); длину ленты
+// верхушки оставляем от расчёта. Если рассчитанный отрезок длиннее — стартуем с него и подтягиваем (tierPlacementLengths).
+function applyTierContactRule(plan,base,type,products){
+ if(!plan?.tierLengths||!products?.length||!products.slice(1).every(p=>(p?.kind||'latex')==='latex'&&(p?.sizeCm??30)===Number(base)))return plan;
+ const uni=fountainLayout(base,type,Array.from({length:Number(type)},()=>defaultFountainProduct(base))),rule=uni.links,place={...(plan.tierPlacementLengths||{})};
+ for(const [k,v] of Object.entries(rule)){const planned=plan.tierLengths[k];if(!Number.isFinite(planned))continue;if(planned>v+1e-6)place[k]=Math.max(place[k]??0,planned);plan.tierLengths[k]=v}
+ plan.tierPlacementLengths=Object.keys(place).length?place:null;
+ // ленты шаров ярусов — тоже как у одноразмерного (иначе нижний ярус вклинивается и расходится на 4–7 см);
+ // верхушка — лента одноразмерного фонтана + поправка формулы касания на размер и форму фигуры (иначе висит над ярусом на 4–6 см)
+ if(Array.isArray(plan.ribbonLengths)&&Number.isFinite(plan.ribbonLengths[0])){const own=fountainLayout(base,type,products).lengths[0],std=TOP_LENGTH*fountainBodyMeasure(productSpec(defaultFountainProduct(base))).heightScale;
+  const v=THREE.MathUtils.clamp(uni.lengths[0]+(own-std),.12,1.5),planned=plan.ribbonLengths[0];if(planned>v+1e-6&&plan.positions?.[0])plan.positions[0]={...plan.positions[0],placementLength:Math.max(plan.positions[0].placementLength||0,planned)};plan.ribbonLengths[0]=v}
+ if(Array.isArray(plan.ribbonLengths))for(let i=1;i<plan.ribbonLengths.length&&i<uni.lengths.length;i++){const planned=plan.ribbonLengths[i],v=uni.lengths[i];if(!Number.isFinite(planned)||!Number.isFinite(v))continue;
+  if(planned>v+1e-6&&plan.positions?.[i])plan.positions[i]={...plan.positions[i],placementLength:Math.max(plan.positions[i].placementLength||0,planned)};plan.ribbonLengths[i]=v}
+ return plan;
+}
 function compactFountainParameters(base,type,products){
  const candidate=COMPACT_FOUNTAIN_LENGTHS[base]?.[type];
  return candidate&&products.length===Number(type)&&products.every(p=>(p?.kind||'latex')==='latex'&&(p?.sizeCm??30)===base)?candidate:null;
@@ -1058,8 +1074,14 @@ function applyCompactFountainLengths(base,type,products,layout){
  layout.links={...params.links};return layout;
 }
 function migrateCompactFountainSnapshot(s){
- if(!s||s.schema!==4||s.contactLayoutVersion>=2)return s;
- const copy=structuredClone(s),fromV1=s.contactLayoutVersion===1;copy.contactLayoutVersion=2;
+ if(!s||s.schema!==4||s.contactLayoutVersion>=3)return s;
+ const copy=structuredClone(s),ver=s.contactLayoutVersion||0;copy.contactLayoutVersion=3;
+ // v66.2: ярусы одноразмерные, верхушка другая — отрезки между ярусами по правилу касаний (как у одноразмерного фонтана)
+ for(const f of copy.fountains){if(f.mode||f.legacyLayout||!Array.isArray(f.products)||!f.products.length)continue;const base=Number(f.baseSize);
+  if(!f.products.slice(1).every(p=>(p?.kind||'latex')==='latex'&&(p?.sizeCm??30)===base))continue;
+  const uni=fountainLayout(base,f.type,Array.from({length:Number(f.type)},()=>defaultFountainProduct(base))),rule=uni.links;f.tierLengths={...f.tierLengths,...rule};if(f.tierPlacementLengths)for(const k of Object.keys(rule))delete f.tierPlacementLengths[k];
+  if(Array.isArray(f.ribbonLengths))for(let i=1;i<f.ribbonLengths.length&&i<uni.lengths.length;i++){const cur=f.ribbonLengths[i];f.ribbonLengths[i]=uni.lengths[i];if(f.positions?.[i]&&Number.isFinite(cur)&&cur>uni.lengths[i])f.positions[i]={...f.positions[i],placementLength:Math.max(f.positions[i].placementLength||0,cur)}}}
+ if(ver>=2)return copy;const fromV1=ver===1;
  // v66.1: основа 30 — отрезки между ярусами по правилу касаний (длиннее прежних — узлы просто опустятся)
  for(const f of copy.fountains){if(f.mode||f.legacyLayout||!Array.isArray(f.products))continue;const o=contactLinks30(f.baseSize,f.type,f.products);if(!o)continue;
   f.tierLengths={...f.tierLengths,...o};if(f.tierPlacementLengths)for(const k of Object.keys(o))delete f.tierPlacementLengths[k]}
@@ -1861,7 +1883,7 @@ async function draftRecord(mode,value){const db=await openDraftDb();return new P
  tx.onerror=()=>reject(tx.error||Error('Ошибка транзакции'));
  tx.onabort=()=>reject(tx.error||Error('Транзакция отменена'));
 })}
-function snapshotScene(){return {schema:DRAFT_SCHEMA,contactLayoutVersion:2,roomHeight:ROOM_HEIGHT,weightAnchorHeight:WEIGHT_ANCHOR_Y,createdAt:new Date().toISOString(),nextFountainId,selectedFountainId,orbit:{...orbit},
+function snapshotScene(){return {schema:DRAFT_SCHEMA,contactLayoutVersion:3,roomHeight:ROOM_HEIGHT,weightAnchorHeight:WEIGHT_ANCHOR_Y,createdAt:new Date().toISOString(),nextFountainId,selectedFountainId,orbit:{...orbit},
  fountains:fountains.map(f=>({id:f.id,type:f.presetKey,height:f.targetHeight,...(Math.abs(f.height-f.targetHeight)>.000001?{lowerPlacementLength:f.height}:{}),...(f.ribbonStyle?{ribbonStyle:f.ribbonStyle}:{}),...(f.mode?{mode:f.mode}:{baseSize:f.baseSize,...(Number.isFinite(f.layout?.packingRise)?{packingRise:f.layout.packingRise}:{}),legacyLayout:!!f.legacyLayout,legacyRules:!!f.legacyRules,ribbonLengths:f.balloons.map(b=>b.placementTarget??b.length),tierLengths:Object.fromEntries(f.segments.filter(s=>s.fromKey!=='weight').map(s=>[s.toKey,s.targetLength??s.length])),tierPlacementLengths:Object.fromEntries(f.segments.filter(s=>s.targetLength!==undefined).map(s=>[s.toKey,s.length])),junctionPositions:Object.fromEntries(Object.entries(f.junctions).map(([key,j])=>[key,{...j.body.translation()}]))}),weight:{x:f.weight.body?.translation().x??f.weight.x,z:f.weight.body?.translation().z??f.weight.z},products:f.balloons.map(b=>b.product||null),colors:f.balloons.map(b=>b.color),positions:f.balloons.map(b=>{const p=b.body.translation(),q=b.body.rotation();return {x:p.x,y:p.y,z:p.z,rotation:{x:q.x,y:q.y,z:q.z,w:q.w},...(Number.isFinite(b.placementTarget)?{placementLength:b.length}:{})}})}))}}
 async function saveDraftNow(explicit=false){if(!ready||testing||restoringDraft||(draftWritesBlocked&&!explicit))return;if(draftSaveTimer){clearTimeout(draftSaveTimer);draftSaveTimer=null}
  try{await draftRecord('put',snapshotScene());draftWritesBlocked=false;bus.emit('draftStatus','Сцена сохранена на устройстве · '+new Date().toLocaleTimeString('ru-RU'))}
@@ -2462,7 +2484,7 @@ const color=v==='latex'?api.palette('latex')[0].color:0xffbf40;if(v!=='latex')pr
  return {state,render,go};
 })();
 
-async function initialize(){if(booting||ready)return;booting=true;AIR_MODEL=!/[?&]physics=old(&|$)/.test(location.search);{const rd=Number(new URLSearchParams(location.search).get('ropeDamp'));if(location.search.includes('ropeDamp=')&&Number.isFinite(rd))ROPE_DAMPING=rd}lastLoadReport='CandySky v66.1 / '+new Date().toISOString()+'\n'+location.href+'\n';
+async function initialize(){if(booting||ready)return;booting=true;AIR_MODEL=!/[?&]physics=old(&|$)/.test(location.search);{const rd=Number(new URLSearchParams(location.search).get('ropeDamp'));if(location.search.includes('ropeDamp=')&&Number.isFinite(rd))ROPE_DAMPING=rd}lastLoadReport='CandySky v66.2 / '+new Date().toISOString()+'\n'+location.href+'\n';
  el('loading').hidden=false;el('retry').hidden=true;el('copyError').hidden=true;
  try{el('loadText').textContent='Подготавливаю утверждённые модели…';await loadDigitModels();el('loadText').textContent='Загружаю Three.js…';THREE=await loadThree();el('loadText').textContent='Загружаю Rapier WASM…';RAPIER=await loadRapier();
   createScene(el('view'));el('loadText').textContent='Подготавливаю оформление комнаты…';await setupRoomWallTextures();await setupRoomFloorTexture();await setupRoomCeilingTexture();await setupFourthWallTexture();if(!pointersBound){setupPointer();pointersBound=true}if(!controlsBound){setupButtons();controlsBound=true}
@@ -2471,7 +2493,7 @@ async function initialize(){if(booting||ready)return;booting=true;AIR_MODEL=!/[?
    if(saved){const restored=await restoreDraft(saved);if(!restored&&!fountains.length)addFountain(7,{x:0,z:0})}
    else addFountain(7,{x:0,z:0});
   }catch(err){draftWritesBlocked=true;el('draftStatus').textContent='Черновик недоступен: '+String(err.message||err)+'. Автосохранение выключено до нажатия «Сохранить сцену». ';if(!fountains.length)addFountain(7,{x:0,z:0})}
-  renderControls();bus.emit('ready');el('offlineStatus').textContent='Тестовый v66.1: Three.js/Rapier с jsDelivr. Офлайн не готов.';
+  renderControls();bus.emit('ready');el('offlineStatus').textContent='Тестовый v66.2: Three.js/Rapier с jsDelivr. Офлайн не готов.';
   el('loading').hidden=true;cancelAnimationFrame(frameReq);lastFrame=0;animate(0);msg('Общая сцена готова: '+fountains.length+' фонтан(ов).');
  }catch(err){window.CSLoader?.fail(String(err.message||err));ready=false;lastLoadReport+='\nОшибка: '+String(err.message||err);el('loadText').textContent='Запуск не удался: '+String(err.message||err)+'; нужен интернет для CDN.';el('retry').hidden=false;el('copyError').hidden=false;msg('Не удалось запустить Rapier',true);console.error(err)}finally{booting=false}
 }
@@ -2516,7 +2538,7 @@ function clearPackedBodies(f){
  for(const b of f.balloons)disposeBalloon(b);for(const j of Object.values(f.junctions)){if(j.body)world.removeRigidBody(j.body);if(j.mesh){scene.remove(j.mesh);j.mesh.geometry.dispose();j.mesh.material.dispose()}}f.junctions={};
 }
 function rebuildPackedBodies(f,plan,products,colors){
- adoptPackingMass(plan,products);clearPackedBodies(f);f.layout={...fountainLayout(f.baseSize,f.presetKey,products),lengths:plan.ribbonLengths.slice(),links:{...plan.tierLengths},...(Number.isFinite(plan.packingRise)?{packingRise:plan.packingRise}:{})};f.height=f.targetHeight=plan.height;f.junctionPositions=plan.junctionPositions;f.tierPlacementLengths=null;f.legacyLayout=false;f.legacyRules=false;createFountainJunctions(f);
+ adoptPackingMass(plan,products);clearPackedBodies(f);f.layout={...fountainLayout(f.baseSize,f.presetKey,products),lengths:plan.ribbonLengths.slice(),links:{...plan.tierLengths},...(Number.isFinite(plan.packingRise)?{packingRise:plan.packingRise}:{})};f.height=f.targetHeight=plan.height;f.junctionPositions=plan.junctionPositions;f.tierPlacementLengths=plan.tierPlacementLengths||null;f.legacyLayout=false;f.legacyRules=false;createFountainJunctions(f);
  for(let i=0;i<f.balloons.length;i++){const b=f.balloons[i];b.product={...products[i]};b.color=colors[i];b.spawn=plan.positions[i];createBalloonPhysics(b)}updateFountainSolver(f);applyCompositionRibbonStyle(f);
 }
 function applyPackedPlan(f,plan,products,colors){
@@ -2527,14 +2549,14 @@ function applyPackedPlan(f,plan,products,colors){
 function visualRibbonNodes(b,nodes){const r=b.ribbon;if(!r.visualFrom)return nodes;const t=THREE.MathUtils.smoothstep((performance.now()-r.visualStart)/450,0,1);if(t>=1){delete r.visualFrom;delete r.visualNodes;return nodes}if(!r.visualNodes||r.visualNodes.length!==nodes.length)r.visualNodes=nodes.map(p=>p.clone());const old=r.visualFrom;for(let i=0;i<nodes.length;i++){const a=i/(nodes.length-1)*(old.length-1),k=Math.floor(a),p=r.visualNodes[i];p.copy(old[k]).lerp(old[Math.min(k+1,old.length-1)],a-k).lerp(nodes[i],t)}const f=getFountain(b.fountainId);if(b.role==='connector'){r.visualNodes.at(-1).copy(f.junctions[b.toKey].mesh.position);r.visualNodes[0].copy(b.fromKey==='weight'?new THREE.Vector3(f.weight.visual.position.x,f.weight.visual.position.y+WEIGHT_TIE_Y,f.weight.visual.position.z):f.junctions[b.fromKey].mesh.position)}else{r.visualNodes.at(-1).set(b.tieX||0,b.tieY,0).applyQuaternion(b.visual.quaternion).add(b.visual.position);r.visualNodes[0].copy(f.junctions[b.junctionKey].mesh.position)}return r.visualNodes}
 async function replaceWithPackedLayout(b,product,color){
  const f=getFountain(b.fountainId);if(!f||f.layoutBusy)return false;const index=f.balloons.indexOf(b),products=f.balloons.map(x=>({...x.product}));products[index]={...product};f.layoutBusy=true;bus.emit('controls');
- try{await Promise.all(products.map(ensureProductAssets));if(getFountain(f.id)!==f)throw packingAbort();const payload=packingPayload(f.baseSize,f.presetKey,products,f.targetHeight),anchor=f.weight.body.translation();payload.anchor={x:anchor.x,z:anchor.z};const plan=await planPacking(payload,f);if(getFountain(f.id)!==f)throw packingAbort();const p=f.weight.body.translation(),translated=translatePackedPlan(plan,p.x,p.z);validatePackedSpace(translated,products,f.id);const colors=f.balloons.map(x=>x.color);colors[index]=color;applyPackedPlan(f,translated,products,colors);if(selectedFountainId===f.id)bus.emit('editorStatus','Фонтан пересобран. Длины лент рассчитаны.');return true}
+ try{await Promise.all(products.map(ensureProductAssets));if(getFountain(f.id)!==f)throw packingAbort();const payload=packingPayload(f.baseSize,f.presetKey,products,f.targetHeight),anchor=f.weight.body.translation();payload.anchor={x:anchor.x,z:anchor.z};const plan=applyTierContactRule(await planPacking(payload,f),f.baseSize,f.presetKey,products);if(getFountain(f.id)!==f)throw packingAbort();const p=f.weight.body.translation(),translated=translatePackedPlan(plan,p.x,p.z);validatePackedSpace(translated,products,f.id);const colors=f.balloons.map(x=>x.color);colors[index]=color;applyPackedPlan(f,translated,products,colors);if(selectedFountainId===f.id)bus.emit('editorStatus','Фонтан пересобран. Длины лент рассчитаны.');return true}
  catch(error){if(error.name!=='AbortError'){if(selectedFountainId===f.id)bus.emit('editorStatus',String(error.message||error));notify(String(error.message||error),true)}return false}
  finally{f.layoutBusy=false;if(getFountain(f.id)===f)bus.emit('controls')}
 }
 async function createFountainPlanned(n,coords=null,options={}){
  const epoch=packingSceneEpoch,base=options.baseSize??30,products=options.products??Array.from({length:n},()=>defaultFountainProduct(base));if(products.every(p=>p.kind==='latex'&&p.sizeCm===base))return addFountain(n,coords,options);
  if(products.some((p,i)=>!fountainProductAllowed(base,p,i===0)))throw Error('Состав не соответствует правилам базы');if(fountains.filter(f=>!f.mode).length>=MAX_FOUNTAINS||balloons.length+n>MAX_BALLOONS)throw Error('Достигнут лимит сцены');
- await Promise.all(products.map(ensureProductAssets));const pos=coords||placeForNextFountain(),payload=packingPayload(base,n,products,options.height??PRESETS[n].lowerDefault);payload.anchor=pos;const plan=await planPacking(payload),translated=translatePackedPlan(plan,pos.x,pos.z);if(epoch!==packingSceneEpoch)throw packingAbort();validatePackedSpace(translated,products);adoptPackingMass(plan,products);return addFountain(n,pos,{...options,...translated,products,baseSize:base,planned:true,packingRise:plan.packingRise});
+ await Promise.all(products.map(ensureProductAssets));const pos=coords||placeForNextFountain(),payload=packingPayload(base,n,products,options.height??PRESETS[n].lowerDefault);payload.anchor=pos;const plan=applyTierContactRule(await planPacking(payload),base,n,products),translated=translatePackedPlan(plan,pos.x,pos.z);if(epoch!==packingSceneEpoch)throw packingAbort();validatePackedSpace(translated,products);adoptPackingMass(plan,products);return addFountain(n,pos,{...options,...translated,products,baseSize:base,planned:true,packingRise:plan.packingRise});
 }
 // Стенд физики (v65). Ничего не меняет в физике: ставит опыты в том же мире Rapier, что и сцена,
 // и сравнивает с эталоном, посчитанным из первых принципов (плавучесть, вес, присоединённая масса,
