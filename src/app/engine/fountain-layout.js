@@ -35,9 +35,16 @@ const contactLinks30=(base,type,products)=>Number(base)===30&&products?.length==
 // верхушки оставляем от расчёта. Если рассчитанный отрезок длиннее — стартуем с него и подтягиваем (tierPlacementLengths).
 function applyTierContactRule(plan,base,type,products){
  if(!plan?.tierLengths||!products?.length||!products.slice(1).every(p=>(p?.kind||'latex')==='latex'&&(p?.sizeCm??30)===Number(base)))return plan;
- const rule=fountainLayout(base,type,Array.from({length:Number(type)},()=>defaultFountainProduct(base))).links,place={...(plan.tierPlacementLengths||{})};
+ const uni=fountainLayout(base,type,Array.from({length:Number(type)},()=>defaultFountainProduct(base))),rule=uni.links,place={...(plan.tierPlacementLengths||{})};
  for(const [k,v] of Object.entries(rule)){const planned=plan.tierLengths[k];if(!Number.isFinite(planned))continue;if(planned>v+1e-6)place[k]=Math.max(place[k]??0,planned);plan.tierLengths[k]=v}
- plan.tierPlacementLengths=Object.keys(place).length?place:null;return plan;
+ plan.tierPlacementLengths=Object.keys(place).length?place:null;
+ // ленты шаров ярусов — тоже как у одноразмерного (иначе нижний ярус вклинивается и расходится на 4–7 см);
+ // верхушка — лента одноразмерного фонтана + поправка формулы касания на размер и форму фигуры (иначе висит над ярусом на 4–6 см)
+ if(Array.isArray(plan.ribbonLengths)&&Number.isFinite(plan.ribbonLengths[0])){const own=fountainLayout(base,type,products).lengths[0],std=TOP_LENGTH*fountainBodyMeasure(productSpec(defaultFountainProduct(base))).heightScale;
+  const v=THREE.MathUtils.clamp(uni.lengths[0]+(own-std),.12,1.5),planned=plan.ribbonLengths[0];if(planned>v+1e-6&&plan.positions?.[0])plan.positions[0]={...plan.positions[0],placementLength:Math.max(plan.positions[0].placementLength||0,planned)};plan.ribbonLengths[0]=v}
+ if(Array.isArray(plan.ribbonLengths))for(let i=1;i<plan.ribbonLengths.length&&i<uni.lengths.length;i++){const planned=plan.ribbonLengths[i],v=uni.lengths[i];if(!Number.isFinite(planned)||!Number.isFinite(v))continue;
+  if(planned>v+1e-6&&plan.positions?.[i])plan.positions[i]={...plan.positions[i],placementLength:Math.max(plan.positions[i].placementLength||0,planned)};plan.ribbonLengths[i]=v}
+ return plan;
 }
 function compactFountainParameters(base,type,products){
  const candidate=COMPACT_FOUNTAIN_LENGTHS[base]?.[type];
@@ -57,7 +64,8 @@ function migrateCompactFountainSnapshot(s){
  // v66.2: ярусы одноразмерные, верхушка другая — отрезки между ярусами по правилу касаний (как у одноразмерного фонтана)
  for(const f of copy.fountains){if(f.mode||f.legacyLayout||!Array.isArray(f.products)||!f.products.length)continue;const base=Number(f.baseSize);
   if(!f.products.slice(1).every(p=>(p?.kind||'latex')==='latex'&&(p?.sizeCm??30)===base))continue;
-  const rule=fountainLayout(base,f.type,Array.from({length:Number(f.type)},()=>defaultFountainProduct(base))).links;f.tierLengths={...f.tierLengths,...rule};if(f.tierPlacementLengths)for(const k of Object.keys(rule))delete f.tierPlacementLengths[k]}
+  const uni=fountainLayout(base,f.type,Array.from({length:Number(f.type)},()=>defaultFountainProduct(base))),rule=uni.links;f.tierLengths={...f.tierLengths,...rule};if(f.tierPlacementLengths)for(const k of Object.keys(rule))delete f.tierPlacementLengths[k];
+  if(Array.isArray(f.ribbonLengths))for(let i=1;i<f.ribbonLengths.length&&i<uni.lengths.length;i++){const cur=f.ribbonLengths[i];f.ribbonLengths[i]=uni.lengths[i];if(f.positions?.[i]&&Number.isFinite(cur)&&cur>uni.lengths[i])f.positions[i]={...f.positions[i],placementLength:Math.max(f.positions[i].placementLength||0,cur)}}}
  if(ver>=2)return copy;const fromV1=ver===1;
  // v66.1: основа 30 — отрезки между ярусами по правилу касаний (длиннее прежних — узлы просто опустятся)
  for(const f of copy.fountains){if(f.mode||f.legacyLayout||!Array.isArray(f.products))continue;const o=contactLinks30(f.baseSize,f.type,f.products);if(!o)continue;
