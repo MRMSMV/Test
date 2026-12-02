@@ -86,9 +86,9 @@ function applyFoilChrome(b){
 }
 
 const foilReflectionStates=new Map();
-let foilReflectionCards=null,foilReflectionNext=0,foilReflectionCursor=0;
+let foilPmrem=null,foilReflectionCards=null,foilReflectionNext=0,foilReflectionCursor=0;
 const foilReflectionMobile=()=>window.matchMedia('(pointer:coarse)').matches||innerWidth<=750;
-function releaseFoilReflection(id){const state=foilReflectionStates.get(id);if(!state)return;scene.remove(state.camera);state.target.texture.dispose();state.target.dispose();foilReflectionStates.delete(id)}
+function releaseFoilReflection(id){const state=foilReflectionStates.get(id);if(!state)return;scene.remove(state.camera);state.pmrem?.dispose();state.target.texture.dispose();state.target.dispose();foilReflectionStates.delete(id)}
 function releaseFountainFoilReflections(id){for(const [key,state]of foilReflectionStates)if(state.fountainId===id)releaseFoilReflection(key)}
 function getFoilReflectionCards(){
  if(foilReflectionCards)return foilReflectionCards;
@@ -101,11 +101,11 @@ function updateFoilReflections(now){
  for(const id of [...foilReflectionStates.keys()])if(!active.some(b=>b.id===id))releaseFoilReflection(id);
  if(!active.length){if(foilReflectionCards){for(const {mesh}of foilReflectionCards){scene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose()}foilReflectionCards=null}return}
  // A recreated visual reuses only its own cached map, never a neighbour's map.
- for(const b of active){const cached=foilReflectionStates.get(b.id);if(cached?.captures)b.visual.traverse(o=>{if(o.isMesh&&(!b.weight||o.material.metalness===1))o.material.envMap=cached.target.texture})}
+ for(const b of active){const cached=foilReflectionStates.get(b.id);if(cached?.captures)b.visual.traverse(o=>{if(o.isMesh&&(!b.weight||o.material.metalness===1))o.material.envMap=cached.pmrem.texture})}
  const signature=balloons.map(b=>{const p=b.body.translation(),q=b.body.rotation(),product=b.product;return [b.id,b.color,product?.kind,product?.sizeCm,product?.digit,product?.foilFinish,...[p.x,p.y,p.z].map(v=>Math.round(v*1000)),...[q.x,q.y,q.z,q.w].map(v=>Math.round(v*100))].join(',')}).join(';')+'|weights:'+weights.map(w=>{const p=w.body.translation();return [w.id,p.x.toFixed(3),p.y.toFixed(3),p.z.toFixed(3)].join(',')}).join(';');
  let owner=null;for(let i=0;i<active.length;i++){const index=(foilReflectionCursor+i)%active.length,candidate=active[index],cached=foilReflectionStates.get(candidate.id);if(cached?.retryAfter&&now<cached.retryAfter)continue;if(!cached||cached.signature!==signature){owner=candidate;foilReflectionCursor=(index+1)%active.length;break}}
  if(!owner)return;
- let state=foilReflectionStates.get(owner.id);if(!state){/* v66.5: один размер для всех карт — при разных (звезда 256, грузик 128) общий PMREM Three.js портил отражение, и хром на компьютере выходил чёрным */const size=foilReflectionMobile()?64:256,target=new THREE.WebGLCubeRenderTarget(size,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter}),cube=new THREE.CubeCamera(.02,15,target);scene.add(cube);state={target,camera:cube,signature:null,captures:0,size,fountainId:owner.fountainId};foilReflectionStates.set(owner.id,state)}
+ let state=foilReflectionStates.get(owner.id);if(!state){const size=foilReflectionMobile()?64:owner.weight?128:256,target=new THREE.WebGLCubeRenderTarget(size,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter}),cube=new THREE.CubeCamera(.02,15,target);scene.add(cube);state={target,camera:cube,signature:null,captures:0,size,fountainId:owner.fountainId};foilReflectionStates.set(owner.id,state)}
  const center=owner.weight?vec(owner.weight.body.translation()).add(new THREE.Vector3(0,.01264,0)):new THREE.Box3().setFromObject(owner.visual).getCenter(new THREE.Vector3()),cards=getFoilReflectionCards(),backup=[],seen=new Set(),wasVisible=owner.visual.visible;
  // Single reflection bounce: every other chrome figure remains visible with its static environment.
  for(const b of active)b.visual.traverse(o=>{if(o.isMesh&&(!b.weight||o.material.metalness===1)&&!seen.has(o.material)){seen.add(o.material);backup.push([o.material,o.material.envMap]);o.material.envMap=getFoilChromeEnvironment()}});
@@ -113,5 +113,9 @@ function updateFoilReflections(now){
  try{owner.visual.visible=false;for(const {mesh,offset}of cards){mesh.position.copy(center).add(offset);mesh.lookAt(center);const bounds=new THREE.Box3(),half=new THREE.Vector3();for(let i=0;i<4;i++){mesh.updateMatrixWorld(true);bounds.setFromObject(mesh).getSize(half).multiplyScalar(.5);mesh.position.x=THREE.MathUtils.clamp(mesh.position.x,-ROOM_HALF+.04+half.x,ROOM_HALF-.04-half.x);mesh.position.y=THREE.MathUtils.clamp(mesh.position.y,.04+half.y,ROOM_HEIGHT-.04-half.y);mesh.position.z=THREE.MathUtils.clamp(mesh.position.z,-ROOM_HALF+.04+half.z,ROOM_HALF-.04-half.z);mesh.lookAt(center)}mesh.visible=true}state.camera.position.copy(center);scene.updateMatrixWorld(true);state.camera.update(renderer,scene);state.target.texture.needsPMREMUpdate=true;ok=true}
  catch(error){state.retryAfter=now+5000;state.lastError=String(error?.message||error)}
  finally{owner.visual.visible=wasVisible;for(const {mesh}of cards)mesh.visible=false;for(const [material,env]of backup)material.envMap=env}
- if(ok){owner.visual.traverse(o=>{if(o.isMesh&&(!owner.weight||o.material.metalness===1))o.material.envMap=state.target.texture});state.signature=signature;state.captures++;state.ownerId=owner.id;state.center=center.toArray();state.lastCaptureCpuMs=performance.now()-start;state.retryAfter=0;delete state.lastError}
+ if(ok){
+  // v66.5: снимок сразу переводим в карту отражения сами (а не Three.js «на лету» посреди многопроходного кадра —
+  // так часть хрома выходила чёрной: на компьютере звезда, на телефоне грузик)
+  if(!foilPmrem)foilPmrem=new THREE.PMREMGenerator(renderer);/* целевой буфер не переиспользуем: Three.js 0.164 тогда не пересоздаёт промежуточный под другой размер */const prev=state.pmrem;state.pmrem=foilPmrem.fromCubemap(state.target.texture);prev?.dispose();
+  owner.visual.traverse(o=>{if(o.isMesh&&(!owner.weight||o.material.metalness===1))o.material.envMap=state.pmrem.texture});state.signature=signature;state.captures++;state.ownerId=owner.id;state.center=center.toArray();state.lastCaptureCpuMs=performance.now()-start;state.retryAfter=0;delete state.lastError}
 }
