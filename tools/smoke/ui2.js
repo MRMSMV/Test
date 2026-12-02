@@ -42,6 +42,8 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
  const capWait=on=>p.waitForFunction(on=>document.body.classList.contains('cs-capsule-on')===on,on,{timeout:15000}).then(()=>true,()=>false);
  ok(await capOn()&&!(await sheetUp()),'по умолчанию шторка свёрнута в капсулу');
  ok(await p.evaluate(()=>!!document.querySelector('.cs-body [data-act="ar"]')&&typeof window.__candyApi.exportAR==='function'),'в композиции есть «Посмотреть у себя в комнате» (AR)');
+ // v66.5: композиция в ссылке (для перехода из Telegram и т.п. в Safari) — короткая и читается обратно
+ {const u=await p.evaluate(()=>window.__candyApi.shareUrl({ar:true}));ok(/#s=[\w-]+&ar=1$/.test(u)&&u.length<20000,'ссылка с композицией ('+u.length+' символов)')}
  await p.waitForTimeout(800);ok(await p.evaluate(()=>{const s=document.querySelector('.cs-sheet'),c=document.querySelector('.cs-capsule').getBoundingClientRect(),cs=getComputedStyle(s),t=document.querySelector('.cs-shell .s-top').getBoundingClientRect(),b=document.querySelector('.cs-shell .s-bot').getBoundingClientRect();
   return Math.abs(t.top-c.top)<2&&Math.abs(b.bottom-c.bottom)<2&&Math.abs(t.left-c.left)<2&&cs.opacity==='0'&&cs.pointerEvents==='none'}),'подложка свёрнута ровно по капсуле, шторка скрыта и не ловит касания');
  ok((await p.textContent('.cs-captitle')).startsWith('Композиция'),'капсула показывает композицию');

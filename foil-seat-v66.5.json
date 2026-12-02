@@ -1,0 +1,2245 @@
+{
+"note": "v66.5: посадка фольги на верхушке. sink — на сколько см низ фигуры ниже верхушек шаров первого яруса; gap — зазор фигуры до яруса, см. Цель: sink ≤ 4 см, gap ≤ 3 см (что наступит раньше).",
+"results": {
+"23:7:foilStar:42:": {
+"extraCm": 3.9,
+"sinkBefore": 7.9,
+"sinkAfter": 3.6,
+"gapAfter": 0,
+"ringGapUpper": 0.2
+},
+"23:7:foilStar:64:": {
+"extraCm": 6.2,
+"sinkBefore": 10.2,
+"sinkAfter": 3,
+"gapAfter": 0.7,
+"ringGapUpper": 0.3
+},
+"23:7:foilStar:86:": {
+"extraCm": 8.9,
+"sinkBefore": 12.9,
+"sinkAfter": 2.7,
+"gapAfter": 2.3,
+"ringGapUpper": 0.3
+},
+"23:7:foilHeart:37:": {
+"extraCm": 4.2,
+"sinkBefore": 10.8,
+"sinkAfter": 6.5,
+"gapAfter": 2.6,
+"ringGapUpper": 0.2
+},
+"23:7:foilHeart:61:": {
+"extraCm": 4.7,
+"sinkBefore": 10.2,
+"sinkAfter": 5.6,
+"gapAfter": 2.9,
+"ringGapUpper": 0.2
+},
+"23:7:foilHeart:75:": {
+"extraCm": 5.0,
+"sinkBefore": 9.7,
+"sinkAfter": 4.7,
+"gapAfter": 3.3,
+"ringGapUpper": 0.3
+},
+"23:7:foilDigit:102:0": {
+"extraCm": 3.7,
+"sinkBefore": 7.7,
+"sinkAfter": 3.5,
+"gapAfter": 1.5,
+"ringGapUpper": 0.3
+},
+"23:7:foilDigit:102:1": {
+"extraCm": 3.9,
+"sinkBefore": 7.9,
+"sinkAfter": 3.8,
+"gapAfter": 1.1,
+"ringGapUpper": 0.3
+},
+"23:7:foilDigit:102:2": {
+"extraCm": 3.5,
+"sinkBefore": 7.5,
+"sinkAfter": 3.6,
+"gapAfter": 1.1,
+"ringGapUpper": 0.2
+},
+"23:7:foilDigit:102:3": {
+"extraCm": 4.1,
+"sinkBefore": 8.1,
+"sinkAfter": 3.8,
+"gapAfter": 1.6,
+"ringGapUpper": 0.3
+},
+"23:7:foilDigit:102:4": {
+"extraCm": 3.6,
+"sinkBefore": 7.6,
+"sinkAfter": 3.8,
+"gapAfter": 1.2,
+"ringGapUpper": 0.3
+},
+"23:7:foilDigit:102:5": {
+"extraCm": 3.6,
+"sinkBefore": 7.6,
+"sinkAfter": 3.7,
+"gapAfter": 1.4,
+"ringGapUpper": 0.3
+},
+"23:7:foilDigit:102:6": {
+"extraCm": 3.7,
+"sinkBefore": 7.7,
+"sinkAfter": 3.7,
+"gapAfter": 1.3,
+"ringGapUpper": 0.3
+},
+"23:7:foilDigit:102:7": {
+"extraCm": 4.4,
+"sinkBefore": 8.4,
+"sinkAfter": 4,
+"gapAfter": 2.7,
+"ringGapUpper": 0.2
+},
+"23:7:foilDigit:102:8": {
+"extraCm": 3.8,
+"sinkBefore": 7.8,
+"sinkAfter": 3.6,
+"gapAfter": 1.6,
+"ringGapUpper": 0.3
+},
+"23:7:foilDigit:102:9": {
+"extraCm": 3.6,
+"sinkBefore": 7.6,
+"sinkAfter": 4,
+"gapAfter": 1.8,
+"ringGapUpper": 0.2
+},
+"23:10:foilStar:42:": {
+"extraCm": 3.9,
+"sinkBefore": 7.9,
+"sinkAfter": 3.7,
+"gapAfter": 0.1,
+"ringGapUpper": 0.2
+},
+"23:10:foilStar:64:": {
+"extraCm": 6.3,
+"sinkBefore": 10.3,
+"sinkAfter": 2.9,
+"gapAfter": 0.6,
+"ringGapUpper": 0.3
+},
+"23:10:foilStar:86:": {
+"extraCm": 8.8,
+"sinkBefore": 12.8,
+"sinkAfter": 2.7,
+"gapAfter": 2.9,
+"ringGapUpper": 0.3
+},
+"23:10:foilHeart:37:": {
+"extraCm": 5.1,
+"sinkBefore": 10.8,
+"sinkAfter": 5.6,
+"gapAfter": 3.3,
+"ringGapUpper": 0.3
+},
+"23:10:foilHeart:61:": {
+"extraCm": 4.7,
+"sinkBefore": 10.2,
+"sinkAfter": 5.6,
+"gapAfter": 3.2,
+"ringGapUpper": 0.1
+},
+"23:10:foilHeart:75:": {
+"extraCm": 4.3,
+"sinkBefore": 9.7,
+"sinkAfter": 5.4,
+"gapAfter": 2.8,
+"ringGapUpper": 0.2
+},
+"23:10:foilDigit:102:0": {
+"extraCm": 3.8,
+"sinkBefore": 7.8,
+"sinkAfter": 3.6,
+"gapAfter": 1.2,
+"ringGapUpper": 0.3
+},
+"23:10:foilDigit:102:1": {
+"extraCm": 3.4,
+"sinkBefore": 7.4,
+"sinkAfter": 4.2,
+"gapAfter": 0.7,
+"ringGapUpper": 0.3
+},
+"23:10:foilDigit:102:2": {
+"extraCm": 3.5,
+"sinkBefore": 7.5,
+"sinkAfter": 3.5,
+"gapAfter": 0.8,
+"ringGapUpper": 0.3
+},
+"23:10:foilDigit:102:3": {
+"extraCm": 4.2,
+"sinkBefore": 8.2,
+"sinkAfter": 3.8,
+"gapAfter": 1.7,
+"ringGapUpper": 0.2
+},
+"23:10:foilDigit:102:4": {
+"extraCm": 3.5,
+"sinkBefore": 7.5,
+"sinkAfter": 3.8,
+"gapAfter": 1.7,
+"ringGapUpper": 0.2
+},
+"23:10:foilDigit:102:5": {
+"extraCm": 3.5,
+"sinkBefore": 7.5,
+"sinkAfter": 3.7,
+"gapAfter": 1,
+"ringGapUpper": 0.3
+},
+"23:10:foilDigit:102:6": {
+"extraCm": 3.7,
+"sinkBefore": 7.7,
+"sinkAfter": 3.6,
+"gapAfter": 1.3,
+"ringGapUpper": 0.3
+},
+"23:10:foilDigit:102:7": {
+"extraCm": 4.3,
+"sinkBefore": 8.3,
+"sinkAfter": 4,
+"gapAfter": 2.5,
+"ringGapUpper": 0.3
+},
+"23:10:foilDigit:102:8": {
+"extraCm": 3.7,
+"sinkBefore": 7.7,
+"sinkAfter": 3.7,
+"gapAfter": 1.5,
+"ringGapUpper": 0.3
+},
+"23:10:foilDigit:102:9": {
+"extraCm": 3.4,
+"sinkBefore": 7.4,
+"sinkAfter": 3.3,
+"gapAfter": 2.3,
+"ringGapUpper": 0.2
+},
+"23:11:foilStar:42:": {
+"extraCm": 3.9,
+"sinkBefore": 7.9,
+"sinkAfter": 3.8,
+"gapAfter": 0,
+"ringGapUpper": 0.1
+},
+"23:11:foilStar:64:": {
+"extraCm": 5.7,
+"sinkBefore": 9.7,
+"sinkAfter": 3.1,
+"gapAfter": 0.2,
+"ringGapUpper": 0.3
+},
+"23:11:foilStar:86:": {
+"extraCm": 8.6,
+"sinkBefore": 12.6,
+"sinkAfter": 2.9,
+"gapAfter": 3,
+"ringGapUpper": 0.3
+},
+"23:11:foilHeart:37:": {
+"extraCm": 5.1,
+"sinkBefore": 10.8,
+"sinkAfter": 5.7,
+"gapAfter": 3.2,
+"ringGapUpper": 0.3
+},
+"23:11:foilHeart:61:": {
+"extraCm": 4.7,
+"sinkBefore": 10.3,
+"sinkAfter": 5.6,
+"gapAfter": 3.1,
+"ringGapUpper": 0.3
+},
+"23:11:foilHeart:75:": {
+"extraCm": 4.3,
+"sinkBefore": 9.8,
+"sinkAfter": 5.4,
+"gapAfter": 2.7,
+"ringGapUpper": 0.3
+},
+"23:11:foilDigit:102:0": {
+"extraCm": 2.9,
+"sinkBefore": 6.9,
+"sinkAfter": 3.8,
+"gapAfter": 1,
+"ringGapUpper": 0.3
+},
+"23:11:foilDigit:102:1": {
+"extraCm": 3.4,
+"sinkBefore": 7.4,
+"sinkAfter": 3.7,
+"gapAfter": 1.2,
+"ringGapUpper": 0.2
+},
+"23:11:foilDigit:102:2": {
+"extraCm": 3.3,
+"sinkBefore": 7.3,
+"sinkAfter": 3.5,
+"gapAfter": 1.3,
+"ringGapUpper": 0.3
+},
+"23:11:foilDigit:102:3": {
+"extraCm": 4.1,
+"sinkBefore": 8.1,
+"sinkAfter": 3.9,
+"gapAfter": 1.1,
+"ringGapUpper": 0.2
+},
+"23:11:foilDigit:102:4": {
+"extraCm": 4.1,
+"sinkBefore": 8.1,
+"sinkAfter": 4.1,
+"gapAfter": 0,
+"ringGapUpper": 0.3
+},
+"23:11:foilDigit:102:5": {
+"extraCm": 3.6,
+"sinkBefore": 7.6,
+"sinkAfter": 3.6,
+"gapAfter": 1.5,
+"ringGapUpper": 0.3
+},
+"23:11:foilDigit:102:6": {
+"extraCm": 3.7,
+"sinkBefore": 7.7,
+"sinkAfter": 3.7,
+"gapAfter": 1.1,
+"ringGapUpper": 0.3
+},
+"23:11:foilDigit:102:7": {
+"extraCm": 4.3,
+"sinkBefore": 8.3,
+"sinkAfter": 4.1,
+"gapAfter": 2.2,
+"ringGapUpper": 0.2
+},
+"23:11:foilDigit:102:8": {
+"extraCm": 3.7,
+"sinkBefore": 7.7,
+"sinkAfter": 3.7,
+"gapAfter": 1.4,
+"ringGapUpper": 0.3
+},
+"23:11:foilDigit:102:9": {
+"extraCm": 3.1,
+"sinkBefore": 7.1,
+"sinkAfter": 4,
+"gapAfter": 1.9,
+"ringGapUpper": 0.3
+},
+"23:13:foilStar:42:": {
+"extraCm": 3.8,
+"sinkBefore": 7.8,
+"sinkAfter": 4.1,
+"gapAfter": 0.1,
+"ringGapUpper": 0.3
+},
+"23:13:foilStar:64:": {
+"extraCm": 6.2,
+"sinkBefore": 10.2,
+"sinkAfter": 3.7,
+"gapAfter": 0.1,
+"ringGapUpper": 0.2
+},
+"23:13:foilStar:86:": {
+"extraCm": 8.6,
+"sinkBefore": 12.6,
+"sinkAfter": 3.2,
+"gapAfter": 2.3,
+"ringGapUpper": 0.3
+},
+"23:13:foilHeart:37:": {
+"extraCm": 6.1,
+"sinkBefore": 11,
+"sinkAfter": 5,
+"gapAfter": 2.9,
+"ringGapUpper": 0.3
+},
+"23:13:foilHeart:61:": {
+"extraCm": 5.6,
+"sinkBefore": 10.4,
+"sinkAfter": 4.8,
+"gapAfter": 3.2,
+"ringGapUpper": 0.2
+},
+"23:13:foilHeart:75:": {
+"extraCm": 5.7,
+"sinkBefore": 9.7,
+"sinkAfter": 4.5,
+"gapAfter": 2.6,
+"ringGapUpper": 0.3
+},
+"23:13:foilDigit:102:0": {
+"extraCm": 3.8,
+"sinkBefore": 6.2,
+"sinkAfter": 2.4,
+"gapAfter": 2.6,
+"ringGapUpper": 0.3
+},
+"23:13:foilDigit:102:1": {
+"extraCm": 3.1,
+"sinkBefore": 7.1,
+"sinkAfter": 3.8,
+"gapAfter": 2.1,
+"ringGapUpper": 0.3
+},
+"23:13:foilDigit:102:2": {
+"extraCm": 3.3,
+"sinkBefore": 7.3,
+"sinkAfter": 3.8,
+"gapAfter": 0.2,
+"ringGapUpper": 0.3
+},
+"23:13:foilDigit:102:3": {
+"extraCm": 4.2,
+"sinkBefore": 8.2,
+"sinkAfter": 4.2,
+"gapAfter": 1.8,
+"ringGapUpper": 0.2
+},
+"23:13:foilDigit:102:4": {
+"extraCm": 4.6,
+"sinkBefore": 8.6,
+"sinkAfter": 4.3,
+"gapAfter": 1.3,
+"ringGapUpper": 0.3
+},
+"23:13:foilDigit:102:5": {
+"extraCm": 3.7,
+"sinkBefore": 7.7,
+"sinkAfter": 3.9,
+"gapAfter": 2.3,
+"ringGapUpper": 0.3
+},
+"23:13:foilDigit:102:6": {
+"extraCm": 3.6,
+"sinkBefore": 7.6,
+"sinkAfter": 4.1,
+"gapAfter": 1.5,
+"ringGapUpper": 0.3
+},
+"23:13:foilDigit:102:7": {
+"extraCm": 4.4,
+"sinkBefore": 8.4,
+"sinkAfter": 4.1,
+"gapAfter": 2.3,
+"ringGapUpper": 0.3
+},
+"23:13:foilDigit:102:8": {
+"extraCm": 3.7,
+"sinkBefore": 7.7,
+"sinkAfter": 4,
+"gapAfter": 2.6,
+"ringGapUpper": 0.3
+},
+"23:13:foilDigit:102:9": {
+"extraCm": 3.6,
+"sinkBefore": 7.6,
+"sinkAfter": 4.3,
+"gapAfter": 1.1,
+"ringGapUpper": 0.2
+},
+"23:15:foilStar:42:": {
+"extraCm": 4.1,
+"sinkBefore": 8.1,
+"sinkAfter": 3.6,
+"gapAfter": 0.1,
+"ringGapUpper": 0.3
+},
+"23:15:foilStar:64:": {
+"extraCm": 5.5,
+"sinkBefore": 7.9,
+"sinkAfter": 2,
+"gapAfter": 0.7,
+"ringGapUpper": 0.2
+},
+"23:15:foilStar:86:": {
+"extraCm": 7.1,
+"sinkBefore": 10,
+"sinkAfter": 2.4,
+"gapAfter": 2.2,
+"ringGapUpper": 0.2
+},
+"23:15:foilHeart:37:": {
+"extraCm": 7.0,
+"sinkBefore": 11,
+"sinkAfter": 4,
+"gapAfter": 3.2,
+"ringGapUpper": 0.3
+},
+"23:15:foilHeart:61:": {
+"extraCm": 4.8,
+"sinkBefore": 10.4,
+"sinkAfter": 5.7,
+"gapAfter": 2.6,
+"ringGapUpper": 0.1
+},
+"23:15:foilHeart:75:": {
+"extraCm": 5.2,
+"sinkBefore": 9.9,
+"sinkAfter": 4.8,
+"gapAfter": 3.3,
+"ringGapUpper": 0.3
+},
+"23:15:foilDigit:102:0": {
+"extraCm": 3.3,
+"sinkBefore": 7.3,
+"sinkAfter": 3.9,
+"gapAfter": 1.4,
+"ringGapUpper": 0.3
+},
+"23:15:foilDigit:102:1": {
+"extraCm": 3.9,
+"sinkBefore": 7.9,
+"sinkAfter": 3.9,
+"gapAfter": 1.1,
+"ringGapUpper": 0.3
+},
+"23:15:foilDigit:102:2": {
+"extraCm": 3.3,
+"sinkBefore": 7.3,
+"sinkAfter": 3.8,
+"gapAfter": 1,
+"ringGapUpper": 0.2
+},
+"23:15:foilDigit:102:3": {
+"extraCm": 4.1,
+"sinkBefore": 8.1,
+"sinkAfter": 4.1,
+"gapAfter": 0.5,
+"ringGapUpper": 0.2
+},
+"23:15:foilDigit:102:4": {
+"extraCm": 3.5,
+"sinkBefore": 7.5,
+"sinkAfter": 4,
+"gapAfter": 2.1,
+"ringGapUpper": 0.3
+},
+"23:15:foilDigit:102:5": {
+"extraCm": 3.5,
+"sinkBefore": 7.5,
+"sinkAfter": 3.8,
+"gapAfter": 0.8,
+"ringGapUpper": 0.3
+},
+"23:15:foilDigit:102:6": {
+"extraCm": 3.6,
+"sinkBefore": 7.6,
+"sinkAfter": 3.8,
+"gapAfter": 1,
+"ringGapUpper": 0.2
+},
+"23:15:foilDigit:102:7": {
+"extraCm": 4.3,
+"sinkBefore": 8.3,
+"sinkAfter": 4.2,
+"gapAfter": 1.9,
+"ringGapUpper": 0.3
+},
+"23:15:foilDigit:102:8": {
+"extraCm": 3.6,
+"sinkBefore": 7.6,
+"sinkAfter": 4,
+"gapAfter": 0.9,
+"ringGapUpper": 0.3
+},
+"23:15:foilDigit:102:9": {
+"extraCm": 3.6,
+"sinkBefore": 7.6,
+"sinkAfter": 4.2,
+"gapAfter": 1.8,
+"ringGapUpper": 0.3
+},
+"25:7:foilStar:42:": {
+"extraCm": 4.3,
+"sinkBefore": 8.3,
+"sinkAfter": 3.7,
+"gapAfter": 0.1,
+"ringGapUpper": 0.2
+},
+"25:7:foilStar:64:": {
+"extraCm": 6.9,
+"sinkBefore": 10.9,
+"sinkAfter": 3.4,
+"gapAfter": 0.2,
+"ringGapUpper": 0.3
+},
+"25:7:foilStar:86:": {
+"extraCm": 9.0,
+"sinkBefore": 13,
+"sinkAfter": 2.7,
+"gapAfter": 0.8,
+"ringGapUpper": 0.3
+},
+"25:7:foilHeart:37:": {
+"extraCm": 4.8,
+"sinkBefore": 11.6,
+"sinkAfter": 6.8,
+"gapAfter": 3.1,
+"ringGapUpper": 0.1
+},
+"25:7:foilHeart:61:": {
+"extraCm": 4.4,
+"sinkBefore": 11.1,
+"sinkAfter": 6.6,
+"gapAfter": 3,
+"ringGapUpper": 0.3
+},
+"25:7:foilHeart:75:": {
+"extraCm": 4.9,
+"sinkBefore": 10.5,
+"sinkAfter": 5.6,
+"gapAfter": 3.3,
+"ringGapUpper": 0.3
+},
+"25:7:foilDigit:102:0": {
+"extraCm": 4.5,
+"sinkBefore": 8.5,
+"sinkAfter": 3.6,
+"gapAfter": 1.6,
+"ringGapUpper": 0.3
+},
+"25:7:foilDigit:102:1": {
+"extraCm": 4.0,
+"sinkBefore": 8,
+"sinkAfter": 3.7,
+"gapAfter": 1.6,
+"ringGapUpper": 0.3
+},
+"25:7:foilDigit:102:2": {
+"extraCm": 4.0,
+"sinkBefore": 8,
+"sinkAfter": 3.6,
+"gapAfter": 0.8,
+"ringGapUpper": 0.4
+},
+"25:7:foilDigit:102:3": {
+"extraCm": 4.6,
+"sinkBefore": 8.6,
+"sinkAfter": 3.8,
+"gapAfter": 2.4,
+"ringGapUpper": 0.3
+},
+"25:7:foilDigit:102:4": {
+"extraCm": 4.6,
+"sinkBefore": 8.6,
+"sinkAfter": 3.6,
+"gapAfter": 2,
+"ringGapUpper": 0.3
+},
+"25:7:foilDigit:102:5": {
+"extraCm": 4.5,
+"sinkBefore": 8.5,
+"sinkAfter": 3.7,
+"gapAfter": 2,
+"ringGapUpper": 0.3
+},
+"25:7:foilDigit:102:6": {
+"extraCm": 4.5,
+"sinkBefore": 8.5,
+"sinkAfter": 3.6,
+"gapAfter": 2.3,
+"ringGapUpper": 0.4
+},
+"25:7:foilDigit:102:7": {
+"extraCm": 4.5,
+"sinkBefore": 9.2,
+"sinkAfter": 4.6,
+"gapAfter": 2.7,
+"ringGapUpper": 0.3
+},
+"25:7:foilDigit:102:8": {
+"extraCm": 4.4,
+"sinkBefore": 8.4,
+"sinkAfter": 3.7,
+"gapAfter": 2.1,
+"ringGapUpper": 0.3
+},
+"25:7:foilDigit:102:9": {
+"extraCm": 3.5,
+"sinkBefore": 7.5,
+"sinkAfter": 4.1,
+"gapAfter": 1.9,
+"ringGapUpper": 0.4
+},
+"25:10:foilStar:42:": {
+"extraCm": 4.4,
+"sinkBefore": 8.4,
+"sinkAfter": 3.6,
+"gapAfter": 0.1,
+"ringGapUpper": 0.3
+},
+"25:10:foilStar:64:": {
+"extraCm": 6.8,
+"sinkBefore": 10.8,
+"sinkAfter": 3.4,
+"gapAfter": 0.1,
+"ringGapUpper": 0.2
+},
+"25:10:foilStar:86:": {
+"extraCm": 9.1,
+"sinkBefore": 13.1,
+"sinkAfter": 2.7,
+"gapAfter": 0.8,
+"ringGapUpper": 0.3
+},
+"25:10:foilHeart:37:": {
+"extraCm": 4.8,
+"sinkBefore": 11.6,
+"sinkAfter": 6.9,
+"gapAfter": 3.1,
+"ringGapUpper": 0.3
+},
+"25:10:foilHeart:61:": {
+"extraCm": 4.4,
+"sinkBefore": 11.1,
+"sinkAfter": 6.6,
+"gapAfter": 3,
+"ringGapUpper": 0.4
+},
+"25:10:foilHeart:75:": {
+"extraCm": 4.1,
+"sinkBefore": 10.6,
+"sinkAfter": 6.4,
+"gapAfter": 2.8,
+"ringGapUpper": 0.3
+},
+"25:10:foilDigit:102:0": {
+"extraCm": 4.5,
+"sinkBefore": 8.5,
+"sinkAfter": 3.5,
+"gapAfter": 1.5,
+"ringGapUpper": 0.4
+},
+"25:10:foilDigit:102:1": {
+"extraCm": 4.2,
+"sinkBefore": 8.2,
+"sinkAfter": 3.6,
+"gapAfter": 1.4,
+"ringGapUpper": 0.3
+},
+"25:10:foilDigit:102:2": {
+"extraCm": 3.9,
+"sinkBefore": 7.9,
+"sinkAfter": 3.5,
+"gapAfter": 0.9,
+"ringGapUpper": 0.3
+},
+"25:10:foilDigit:102:3": {
+"extraCm": 4.6,
+"sinkBefore": 8.6,
+"sinkAfter": 3.7,
+"gapAfter": 2.2,
+"ringGapUpper": 0.4
+},
+"25:10:foilDigit:102:4": {
+"extraCm": 4.9,
+"sinkBefore": 8.9,
+"sinkAfter": 4,
+"gapAfter": 0.9,
+"ringGapUpper": 0.3
+},
+"25:10:foilDigit:102:5": {
+"extraCm": 4.5,
+"sinkBefore": 8.5,
+"sinkAfter": 3.7,
+"gapAfter": 1.7,
+"ringGapUpper": 0.2
+},
+"25:10:foilDigit:102:6": {
+"extraCm": 4.5,
+"sinkBefore": 8.5,
+"sinkAfter": 3.6,
+"gapAfter": 1.8,
+"ringGapUpper": 0.4
+},
+"25:10:foilDigit:102:7": {
+"extraCm": 5.1,
+"sinkBefore": 9.1,
+"sinkAfter": 4.1,
+"gapAfter": 3,
+"ringGapUpper": 0.3
+},
+"25:10:foilDigit:102:8": {
+"extraCm": 4.5,
+"sinkBefore": 8.5,
+"sinkAfter": 3.6,
+"gapAfter": 2,
+"ringGapUpper": 0.3
+},
+"25:10:foilDigit:102:9": {
+"extraCm": 3.9,
+"sinkBefore": 7.9,
+"sinkAfter": 3.9,
+"gapAfter": 2.2,
+"ringGapUpper": 0.4
+},
+"25:11:foilStar:42:": {
+"extraCm": 4.4,
+"sinkBefore": 8.4,
+"sinkAfter": 3.8,
+"gapAfter": 0.1,
+"ringGapUpper": 0.3
+},
+"25:11:foilStar:64:": {
+"extraCm": 6.9,
+"sinkBefore": 10.9,
+"sinkAfter": 3.4,
+"gapAfter": 0.4,
+"ringGapUpper": 0.4
+},
+"25:11:foilStar:86:": {
+"extraCm": 8.9,
+"sinkBefore": 12.9,
+"sinkAfter": 3,
+"gapAfter": 2.6,
+"ringGapUpper": 0.4
+},
+"25:11:foilHeart:37:": {
+"extraCm": 5.9,
+"sinkBefore": 11.8,
+"sinkAfter": 5.9,
+"gapAfter": 3.3,
+"ringGapUpper": 0.4
+},
+"25:11:foilHeart:61:": {
+"extraCm": 4.5,
+"sinkBefore": 11.2,
+"sinkAfter": 6.6,
+"gapAfter": 3,
+"ringGapUpper": 0.2
+},
+"25:11:foilHeart:75:": {
+"extraCm": 5.0,
+"sinkBefore": 10.7,
+"sinkAfter": 5.7,
+"gapAfter": 3.3,
+"ringGapUpper": 0.3
+},
+"25:11:foilDigit:102:0": {
+"extraCm": 4.4,
+"sinkBefore": 8.4,
+"sinkAfter": 3.7,
+"gapAfter": 1.5,
+"ringGapUpper": 0.3
+},
+"25:11:foilDigit:102:1": {
+"extraCm": 4.1,
+"sinkBefore": 8.1,
+"sinkAfter": 3.8,
+"gapAfter": 1.5,
+"ringGapUpper": 0.3
+},
+"25:11:foilDigit:102:2": {
+"extraCm": 3.9,
+"sinkBefore": 7.9,
+"sinkAfter": 3.6,
+"gapAfter": 0.9,
+"ringGapUpper": 0.3
+},
+"25:11:foilDigit:102:3": {
+"extraCm": 4.6,
+"sinkBefore": 8.6,
+"sinkAfter": 3.8,
+"gapAfter": 1.9,
+"ringGapUpper": 0.4
+},
+"25:11:foilDigit:102:4": {
+"extraCm": 4.8,
+"sinkBefore": 8.8,
+"sinkAfter": 4.2,
+"gapAfter": 0.4,
+"ringGapUpper": 0.4
+},
+"25:11:foilDigit:102:5": {
+"extraCm": 4.4,
+"sinkBefore": 8.4,
+"sinkAfter": 3.9,
+"gapAfter": 1.1,
+"ringGapUpper": 0.4
+},
+"25:11:foilDigit:102:6": {
+"extraCm": 4.4,
+"sinkBefore": 8.4,
+"sinkAfter": 3.7,
+"gapAfter": 1.2,
+"ringGapUpper": 0.2
+},
+"25:11:foilDigit:102:7": {
+"extraCm": 5.1,
+"sinkBefore": 9.1,
+"sinkAfter": 4.2,
+"gapAfter": 2.7,
+"ringGapUpper": 0.3
+},
+"25:11:foilDigit:102:8": {
+"extraCm": 4.4,
+"sinkBefore": 8.4,
+"sinkAfter": 3.8,
+"gapAfter": 1.8,
+"ringGapUpper": 0.3
+},
+"25:11:foilDigit:102:9": {
+"extraCm": 3.8,
+"sinkBefore": 7.8,
+"sinkAfter": 4.3,
+"gapAfter": 2.1,
+"ringGapUpper": 0.4
+},
+"25:13:foilStar:42:": {
+"extraCm": 4.3,
+"sinkBefore": 8.3,
+"sinkAfter": 4.2,
+"gapAfter": 0.1,
+"ringGapUpper": 0.4
+},
+"25:13:foilStar:64:": {
+"extraCm": 6.5,
+"sinkBefore": 10.5,
+"sinkAfter": 4.2,
+"gapAfter": 0.1,
+"ringGapUpper": 0.2
+},
+"25:13:foilStar:86:": {
+"extraCm": 8.8,
+"sinkBefore": 12.8,
+"sinkAfter": 3.1,
+"gapAfter": 1.9,
+"ringGapUpper": 0.3
+},
+"25:13:foilHeart:37:": {
+"extraCm": 5.9,
+"sinkBefore": 11.8,
+"sinkAfter": 6.1,
+"gapAfter": 2.8,
+"ringGapUpper": 0.2
+},
+"25:13:foilHeart:61:": {
+"extraCm": 6.5,
+"sinkBefore": 11.4,
+"sinkAfter": 5.1,
+"gapAfter": 3.2,
+"ringGapUpper": 0.4
+},
+"25:13:foilHeart:75:": {
+"extraCm": 5.8,
+"sinkBefore": 10.6,
+"sinkAfter": 5.1,
+"gapAfter": 3.1,
+"ringGapUpper": 0.1
+},
+"25:13:foilDigit:102:0": {
+"extraCm": 4.4,
+"sinkBefore": 8.4,
+"sinkAfter": 3.9,
+"gapAfter": 2.1,
+"ringGapUpper": 0.3
+},
+"25:13:foilDigit:102:1": {
+"extraCm": 4.3,
+"sinkBefore": 8.3,
+"sinkAfter": 3.6,
+"gapAfter": 0.9,
+"ringGapUpper": 0.2
+},
+"25:13:foilDigit:102:2": {
+"extraCm": 3.9,
+"sinkBefore": 7.9,
+"sinkAfter": 3.9,
+"gapAfter": 0,
+"ringGapUpper": 0.4
+},
+"25:13:foilDigit:102:3": {
+"extraCm": 4.5,
+"sinkBefore": 8.5,
+"sinkAfter": 4.3,
+"gapAfter": 2,
+"ringGapUpper": 0.3
+},
+"25:13:foilDigit:102:4": {
+"extraCm": 5.0,
+"sinkBefore": 9,
+"sinkAfter": 4.1,
+"gapAfter": 2.2,
+"ringGapUpper": 0.3
+},
+"25:13:foilDigit:102:5": {
+"extraCm": 4.2,
+"sinkBefore": 8.2,
+"sinkAfter": 4,
+"gapAfter": 2.5,
+"ringGapUpper": 0.2
+},
+"25:13:foilDigit:102:6": {
+"extraCm": 3.9,
+"sinkBefore": 8.5,
+"sinkAfter": 4.6,
+"gapAfter": 0.5,
+"ringGapUpper": 0.3
+},
+"25:13:foilDigit:102:7": {
+"extraCm": 5.2,
+"sinkBefore": 9.2,
+"sinkAfter": 4.2,
+"gapAfter": 2.6,
+"ringGapUpper": 0.4
+},
+"25:13:foilDigit:102:8": {
+"extraCm": 4.5,
+"sinkBefore": 8.5,
+"sinkAfter": 4,
+"gapAfter": 2.8,
+"ringGapUpper": 0.3
+},
+"25:13:foilDigit:102:9": {
+"extraCm": 3.8,
+"sinkBefore": 7.8,
+"sinkAfter": 3.9,
+"gapAfter": 2.4,
+"ringGapUpper": 0.2
+},
+"25:15:foilStar:42:": {
+"extraCm": 4.5,
+"sinkBefore": 8.5,
+"sinkAfter": 3.8,
+"gapAfter": 0,
+"ringGapUpper": 0.3
+},
+"25:15:foilStar:64:": {
+"extraCm": 6.9,
+"sinkBefore": 10.9,
+"sinkAfter": 3.4,
+"gapAfter": 0.3,
+"ringGapUpper": 0.2
+},
+"25:15:foilStar:86:": {
+"extraCm": 8.9,
+"sinkBefore": 12.9,
+"sinkAfter": 2.9,
+"gapAfter": 2.9,
+"ringGapUpper": 0.4
+},
+"25:15:foilHeart:37:": {
+"extraCm": 4.9,
+"sinkBefore": 11.8,
+"sinkAfter": 7,
+"gapAfter": 2.2,
+"ringGapUpper": 0.3
+},
+"25:15:foilHeart:61:": {
+"extraCm": 5.5,
+"sinkBefore": 11.3,
+"sinkAfter": 6,
+"gapAfter": 3,
+"ringGapUpper": 0.2
+},
+"25:15:foilHeart:75:": {
+"extraCm": 5.0,
+"sinkBefore": 10.7,
+"sinkAfter": 5.9,
+"gapAfter": 3,
+"ringGapUpper": 0.4
+},
+"25:15:foilDigit:102:0": {
+"extraCm": 4.4,
+"sinkBefore": 8.4,
+"sinkAfter": 3.7,
+"gapAfter": 1.1,
+"ringGapUpper": 0.4
+},
+"25:15:foilDigit:102:1": {
+"extraCm": 4.2,
+"sinkBefore": 8.2,
+"sinkAfter": 3.9,
+"gapAfter": 1.3,
+"ringGapUpper": 0.4
+},
+"25:15:foilDigit:102:2": {
+"extraCm": 3.8,
+"sinkBefore": 7.8,
+"sinkAfter": 3.7,
+"gapAfter": 1,
+"ringGapUpper": 0.2
+},
+"25:15:foilDigit:102:3": {
+"extraCm": 4.7,
+"sinkBefore": 8.7,
+"sinkAfter": 3.8,
+"gapAfter": 1.6,
+"ringGapUpper": 0.4
+},
+"25:15:foilDigit:102:4": {
+"extraCm": 4.3,
+"sinkBefore": 8.3,
+"sinkAfter": 4,
+"gapAfter": 0.1,
+"ringGapUpper": 0.2
+},
+"25:15:foilDigit:102:5": {
+"extraCm": 4.4,
+"sinkBefore": 8.4,
+"sinkAfter": 3.9,
+"gapAfter": 1.2,
+"ringGapUpper": 0.3
+},
+"25:15:foilDigit:102:6": {
+"extraCm": 4.3,
+"sinkBefore": 8.3,
+"sinkAfter": 4,
+"gapAfter": 0.6,
+"ringGapUpper": 0.4
+},
+"25:15:foilDigit:102:7": {
+"extraCm": 5.2,
+"sinkBefore": 9.2,
+"sinkAfter": 4.2,
+"gapAfter": 2.4,
+"ringGapUpper": 0.4
+},
+"25:15:foilDigit:102:8": {
+"extraCm": 4.4,
+"sinkBefore": 8.4,
+"sinkAfter": 3.8,
+"gapAfter": 2.3,
+"ringGapUpper": 0.3
+},
+"25:15:foilDigit:102:9": {
+"extraCm": 3.9,
+"sinkBefore": 7.9,
+"sinkAfter": 4.3,
+"gapAfter": 2.1,
+"ringGapUpper": 0.4
+},
+"30:7:foilStar:42:": {
+"extraCm": 8.4,
+"sinkBefore": 12.4,
+"sinkAfter": 3.3,
+"gapAfter": 0.1,
+"ringGapUpper": 0.4
+},
+"30:7:foilStar:64:": {
+"extraCm": 7.4,
+"sinkBefore": 11.4,
+"sinkAfter": 3.2,
+"gapAfter": 0.1,
+"ringGapUpper": 0.4
+},
+"30:7:foilStar:86:": {
+"extraCm": 9.6,
+"sinkBefore": 13.6,
+"sinkAfter": 2.8,
+"gapAfter": 1.4,
+"ringGapUpper": 0.4
+},
+"30:7:foilHeart:37:": {
+"extraCm": 4.9,
+"sinkBefore": 13.8,
+"sinkAfter": 8.9,
+"gapAfter": 3.1,
+"ringGapUpper": 0.5
+},
+"30:7:foilHeart:61:": {
+"extraCm": 4.7,
+"sinkBefore": 13.4,
+"sinkAfter": 8.7,
+"gapAfter": 3,
+"ringGapUpper": 0.4
+},
+"30:7:foilHeart:75:": {
+"extraCm": 4.4,
+"sinkBefore": 12.8,
+"sinkAfter": 8.3,
+"gapAfter": 2.9,
+"ringGapUpper": 0.4
+},
+"30:7:foilDigit:102:0": {
+"extraCm": 6.3,
+"sinkBefore": 10.3,
+"sinkAfter": 3.6,
+"gapAfter": 2.6,
+"ringGapUpper": 0.3
+},
+"30:7:foilDigit:102:1": {
+"extraCm": 6.5,
+"sinkBefore": 10.5,
+"sinkAfter": 3.5,
+"gapAfter": 0.4,
+"ringGapUpper": 0.3
+},
+"30:7:foilDigit:102:2": {
+"extraCm": 5.4,
+"sinkBefore": 9.4,
+"sinkAfter": 3.5,
+"gapAfter": 1.9,
+"ringGapUpper": 0.3
+},
+"30:7:foilDigit:102:3": {
+"extraCm": 5.7,
+"sinkBefore": 10.5,
+"sinkAfter": 4.7,
+"gapAfter": 2.4,
+"ringGapUpper": 0.3
+},
+"30:7:foilDigit:102:4": {
+"extraCm": 7.8,
+"sinkBefore": 11.8,
+"sinkAfter": 3.7,
+"gapAfter": 1.6,
+"ringGapUpper": 0.4
+},
+"30:7:foilDigit:102:5": {
+"extraCm": 6.1,
+"sinkBefore": 10.1,
+"sinkAfter": 3.7,
+"gapAfter": 2.6,
+"ringGapUpper": 0.4
+},
+"30:7:foilDigit:102:6": {
+"extraCm": 6.2,
+"sinkBefore": 10.2,
+"sinkAfter": 3.7,
+"gapAfter": 2.3,
+"ringGapUpper": 0.4
+},
+"30:7:foilDigit:102:7": {
+"extraCm": 5.4,
+"sinkBefore": 11.2,
+"sinkAfter": 5.9,
+"gapAfter": 3.3,
+"ringGapUpper": 0.4
+},
+"30:7:foilDigit:102:8": {
+"extraCm": 6.2,
+"sinkBefore": 10.2,
+"sinkAfter": 3.6,
+"gapAfter": 2.9,
+"ringGapUpper": 0.3
+},
+"30:7:foilDigit:102:9": {
+"extraCm": 6.3,
+"sinkBefore": 10.3,
+"sinkAfter": 4,
+"gapAfter": 2.9,
+"ringGapUpper": 0.4
+},
+"30:10:foilStar:42:": {
+"extraCm": 8.1,
+"sinkBefore": 12.1,
+"sinkAfter": 3.3,
+"gapAfter": 0,
+"ringGapUpper": 0.5
+},
+"30:10:foilStar:64:": {
+"extraCm": 7.4,
+"sinkBefore": 11.4,
+"sinkAfter": 3.1,
+"gapAfter": 0.2,
+"ringGapUpper": 0.2
+},
+"30:10:foilStar:86:": {
+"extraCm": 9.7,
+"sinkBefore": 13.7,
+"sinkAfter": 2.7,
+"gapAfter": 2.1,
+"ringGapUpper": 0.5
+},
+"30:10:foilHeart:37:": {
+"extraCm": 4.9,
+"sinkBefore": 13.8,
+"sinkAfter": 9,
+"gapAfter": 3,
+"ringGapUpper": 0.3
+},
+"30:10:foilHeart:61:": {
+"extraCm": 4.7,
+"sinkBefore": 13.4,
+"sinkAfter": 8.7,
+"gapAfter": 3.1,
+"ringGapUpper": 0.2
+},
+"30:10:foilHeart:75:": {
+"extraCm": 4.4,
+"sinkBefore": 12.8,
+"sinkAfter": 8.3,
+"gapAfter": 2.9,
+"ringGapUpper": 0.5
+},
+"30:10:foilDigit:102:0": {
+"extraCm": 6.1,
+"sinkBefore": 10.1,
+"sinkAfter": 3.7,
+"gapAfter": 1.9,
+"ringGapUpper": 0.3
+},
+"30:10:foilDigit:102:1": {
+"extraCm": 6.3,
+"sinkBefore": 10.3,
+"sinkAfter": 3.7,
+"gapAfter": 0.4,
+"ringGapUpper": 0.5
+},
+"30:10:foilDigit:102:2": {
+"extraCm": 5.3,
+"sinkBefore": 9.3,
+"sinkAfter": 3.5,
+"gapAfter": 1.6,
+"ringGapUpper": 0.3
+},
+"30:10:foilDigit:102:3": {
+"extraCm": 6.4,
+"sinkBefore": 10.4,
+"sinkAfter": 3.8,
+"gapAfter": 3.2,
+"ringGapUpper": 0.5
+},
+"30:10:foilDigit:102:4": {
+"extraCm": 7.7,
+"sinkBefore": 11.7,
+"sinkAfter": 3.7,
+"gapAfter": 1.6,
+"ringGapUpper": 0.2
+},
+"30:10:foilDigit:102:5": {
+"extraCm": 6.1,
+"sinkBefore": 10.1,
+"sinkAfter": 3.7,
+"gapAfter": 2.3,
+"ringGapUpper": 0.5
+},
+"30:10:foilDigit:102:6": {
+"extraCm": 6.1,
+"sinkBefore": 10.1,
+"sinkAfter": 3.7,
+"gapAfter": 3.3,
+"ringGapUpper": 0.3
+},
+"30:10:foilDigit:102:7": {
+"extraCm": 5.4,
+"sinkBefore": 11.2,
+"sinkAfter": 5.9,
+"gapAfter": 3.3,
+"ringGapUpper": 0.4
+},
+"30:10:foilDigit:102:8": {
+"extraCm": 6.2,
+"sinkBefore": 10.2,
+"sinkAfter": 3.6,
+"gapAfter": 2.8,
+"ringGapUpper": 0.4
+},
+"30:10:foilDigit:102:9": {
+"extraCm": 5.6,
+"sinkBefore": 10.4,
+"sinkAfter": 4.8,
+"gapAfter": 3.1,
+"ringGapUpper": 0.3
+},
+"30:11:foilStar:42:": {
+"extraCm": 8.2,
+"sinkBefore": 12.2,
+"sinkAfter": 3.6,
+"gapAfter": 0,
+"ringGapUpper": 0.2
+},
+"30:11:foilStar:64:": {
+"extraCm": 7.4,
+"sinkBefore": 11.4,
+"sinkAfter": 3.2,
+"gapAfter": 0.7,
+"ringGapUpper": 0.4
+},
+"30:11:foilStar:86:": {
+"extraCm": 9.7,
+"sinkBefore": 13.7,
+"sinkAfter": 3,
+"gapAfter": 1,
+"ringGapUpper": 0.4
+},
+"30:11:foilHeart:37:": {
+"extraCm": 5.0,
+"sinkBefore": 13.9,
+"sinkAfter": 9,
+"gapAfter": 2.7,
+"ringGapUpper": 0.2
+},
+"30:11:foilHeart:61:": {
+"extraCm": 4.8,
+"sinkBefore": 13.5,
+"sinkAfter": 8.8,
+"gapAfter": 3.1,
+"ringGapUpper": 0.4
+},
+"30:11:foilHeart:75:": {
+"extraCm": 4.5,
+"sinkBefore": 12.9,
+"sinkAfter": 8.4,
+"gapAfter": 3,
+"ringGapUpper": 0.4
+},
+"30:11:foilDigit:102:0": {
+"extraCm": 6.1,
+"sinkBefore": 10.1,
+"sinkAfter": 3.8,
+"gapAfter": 1.7,
+"ringGapUpper": 0.4
+},
+"30:11:foilDigit:102:1": {
+"extraCm": 6.4,
+"sinkBefore": 10.4,
+"sinkAfter": 3.7,
+"gapAfter": 0.4,
+"ringGapUpper": 0.3
+},
+"30:11:foilDigit:102:2": {
+"extraCm": 5.2,
+"sinkBefore": 9.2,
+"sinkAfter": 3.7,
+"gapAfter": 1.6,
+"ringGapUpper": 0.5
+},
+"30:11:foilDigit:102:3": {
+"extraCm": 6.6,
+"sinkBefore": 10.6,
+"sinkAfter": 3.8,
+"gapAfter": 3.2,
+"ringGapUpper": 0.4
+},
+"30:11:foilDigit:102:4": {
+"extraCm": 7.6,
+"sinkBefore": 11.6,
+"sinkAfter": 3.8,
+"gapAfter": 1.6,
+"ringGapUpper": 0.5
+},
+"30:11:foilDigit:102:5": {
+"extraCm": 6.0,
+"sinkBefore": 10,
+"sinkAfter": 3.8,
+"gapAfter": 2.3,
+"ringGapUpper": 0.4
+},
+"30:11:foilDigit:102:6": {
+"extraCm": 6.1,
+"sinkBefore": 10.1,
+"sinkAfter": 3.7,
+"gapAfter": 2.2,
+"ringGapUpper": 0.4
+},
+"30:11:foilDigit:102:7": {
+"extraCm": 5.5,
+"sinkBefore": 11.3,
+"sinkAfter": 5.8,
+"gapAfter": 3,
+"ringGapUpper": 0.3
+},
+"30:11:foilDigit:102:8": {
+"extraCm": 6.1,
+"sinkBefore": 10.1,
+"sinkAfter": 3.8,
+"gapAfter": 2.7,
+"ringGapUpper": 0.5
+},
+"30:11:foilDigit:102:9": {
+"extraCm": 6.1,
+"sinkBefore": 9.8,
+"sinkAfter": 4.3,
+"gapAfter": 3.3,
+"ringGapUpper": 0.2
+},
+"30:13:foilStar:42:": {
+"extraCm": 8.1,
+"sinkBefore": 12.1,
+"sinkAfter": 3.6,
+"gapAfter": 0.1,
+"ringGapUpper": 0.3
+},
+"30:13:foilStar:64:": {
+"extraCm": 7.1,
+"sinkBefore": 11.1,
+"sinkAfter": 3.9,
+"gapAfter": 0.2,
+"ringGapUpper": 0.4
+},
+"30:13:foilStar:86:": {
+"extraCm": 9.8,
+"sinkBefore": 13.8,
+"sinkAfter": 3.4,
+"gapAfter": 0,
+"ringGapUpper": 0.4
+},
+"30:13:foilHeart:37:": {
+"extraCm": 5.0,
+"sinkBefore": 14,
+"sinkAfter": 9,
+"gapAfter": 2.8,
+"ringGapUpper": 0.4
+},
+"30:13:foilHeart:61:": {
+"extraCm": 6.0,
+"sinkBefore": 13.6,
+"sinkAfter": 7.8,
+"gapAfter": 2.9,
+"ringGapUpper": 0.3
+},
+"30:13:foilHeart:75:": {
+"extraCm": 6.7,
+"sinkBefore": 12.9,
+"sinkAfter": 6.6,
+"gapAfter": 3.1,
+"ringGapUpper": 0.4
+},
+"30:13:foilDigit:102:0": {
+"extraCm": 6.5,
+"sinkBefore": 10.5,
+"sinkAfter": 3.8,
+"gapAfter": 2.1,
+"ringGapUpper": 0.4
+},
+"30:13:foilDigit:102:1": {
+"extraCm": 6.5,
+"sinkBefore": 10.5,
+"sinkAfter": 4,
+"gapAfter": 1.9,
+"ringGapUpper": 0.4
+},
+"30:13:foilDigit:102:2": {
+"extraCm": 5.5,
+"sinkBefore": 9.5,
+"sinkAfter": 3.6,
+"gapAfter": 1.7,
+"ringGapUpper": 0.5
+},
+"30:13:foilDigit:102:3": {
+"extraCm": 5.8,
+"sinkBefore": 10.6,
+"sinkAfter": 5,
+"gapAfter": 2.9,
+"ringGapUpper": 0.4
+},
+"30:13:foilDigit:102:4": {
+"extraCm": 7.7,
+"sinkBefore": 11.7,
+"sinkAfter": 4.2,
+"gapAfter": 2.9,
+"ringGapUpper": 0.3
+},
+"30:13:foilDigit:102:5": {
+"extraCm": 5.3,
+"sinkBefore": 10.1,
+"sinkAfter": 4.8,
+"gapAfter": 3.2,
+"ringGapUpper": 0.4
+},
+"30:13:foilDigit:102:6": {
+"extraCm": 5.6,
+"sinkBefore": 10.4,
+"sinkAfter": 4.8,
+"gapAfter": 2.8,
+"ringGapUpper": 0.4
+},
+"30:13:foilDigit:102:7": {
+"extraCm": 6.0,
+"sinkBefore": 12,
+"sinkAfter": 5.9,
+"gapAfter": 3,
+"ringGapUpper": 0.4
+},
+"30:13:foilDigit:102:8": {
+"extraCm": 4.7,
+"sinkBefore": 10.3,
+"sinkAfter": 5.2,
+"gapAfter": 2.8,
+"ringGapUpper": 0.5
+},
+"30:13:foilDigit:102:9": {
+"extraCm": 6.5,
+"sinkBefore": 10.5,
+"sinkAfter": 4.3,
+"gapAfter": 1.3,
+"ringGapUpper": 0.4
+},
+"30:15:foilStar:42:": {
+"extraCm": 8.2,
+"sinkBefore": 12.2,
+"sinkAfter": 3.4,
+"gapAfter": 0,
+"ringGapUpper": 0.4
+},
+"30:15:foilStar:64:": {
+"extraCm": 7.4,
+"sinkBefore": 11.4,
+"sinkAfter": 3.3,
+"gapAfter": 0.4,
+"ringGapUpper": 0.4
+},
+"30:15:foilStar:86:": {
+"extraCm": 9.8,
+"sinkBefore": 13.8,
+"sinkAfter": 2.8,
+"gapAfter": 2.1,
+"ringGapUpper": 0.4
+},
+"30:15:foilHeart:37:": {
+"extraCm": 5.0,
+"sinkBefore": 14,
+"sinkAfter": 9,
+"gapAfter": 2.8,
+"ringGapUpper": 0.4
+},
+"30:15:foilHeart:61:": {
+"extraCm": 4.8,
+"sinkBefore": 13.6,
+"sinkAfter": 8.8,
+"gapAfter": 3.1,
+"ringGapUpper": 0.3
+},
+"30:15:foilHeart:75:": {
+"extraCm": 4.5,
+"sinkBefore": 12.9,
+"sinkAfter": 8.5,
+"gapAfter": 2.9,
+"ringGapUpper": 0.2
+},
+"30:15:foilDigit:102:0": {
+"extraCm": 6.2,
+"sinkBefore": 10.2,
+"sinkAfter": 3.8,
+"gapAfter": 1.6,
+"ringGapUpper": 0.4
+},
+"30:15:foilDigit:102:1": {
+"extraCm": 6.3,
+"sinkBefore": 10.3,
+"sinkAfter": 4,
+"gapAfter": 0.5,
+"ringGapUpper": 0.2
+},
+"30:15:foilDigit:102:2": {
+"extraCm": 5.5,
+"sinkBefore": 9.5,
+"sinkAfter": 3.8,
+"gapAfter": 1.6,
+"ringGapUpper": 0.3
+},
+"30:15:foilDigit:102:3": {
+"extraCm": 6.4,
+"sinkBefore": 10.4,
+"sinkAfter": 4.1,
+"gapAfter": 2.8,
+"ringGapUpper": 0.3
+},
+"30:15:foilDigit:102:4": {
+"extraCm": 7.6,
+"sinkBefore": 11.6,
+"sinkAfter": 4,
+"gapAfter": 1,
+"ringGapUpper": 0.4
+},
+"30:15:foilDigit:102:5": {
+"extraCm": 6.0,
+"sinkBefore": 10,
+"sinkAfter": 4,
+"gapAfter": 1.9,
+"ringGapUpper": 0.4
+},
+"30:15:foilDigit:102:6": {
+"extraCm": 6.0,
+"sinkBefore": 10,
+"sinkAfter": 4,
+"gapAfter": 1.6,
+"ringGapUpper": 0.4
+},
+"30:15:foilDigit:102:7": {
+"extraCm": 5.5,
+"sinkBefore": 11.4,
+"sinkAfter": 6,
+"gapAfter": 2.6,
+"ringGapUpper": 0.3
+},
+"30:15:foilDigit:102:8": {
+"extraCm": 6.1,
+"sinkBefore": 10.1,
+"sinkAfter": 3.9,
+"gapAfter": 2.4,
+"ringGapUpper": 0.5
+},
+"30:15:foilDigit:102:9": {
+"extraCm": 5.7,
+"sinkBefore": 10.5,
+"sinkAfter": 4.9,
+"gapAfter": 2.8,
+"ringGapUpper": 0.4
+},
+"45:7:foilStar:42:": {
+"extraCm": 11.4,
+"sinkBefore": 15.4,
+"sinkAfter": 3.9,
+"gapAfter": 2.3,
+"ringGapUpper": 0.6
+},
+"45:7:foilStar:64:": {
+"extraCm": 13.5,
+"sinkBefore": 17.5,
+"sinkAfter": 2,
+"gapAfter": 0.7,
+"ringGapUpper": 0.6
+},
+"45:7:foilStar:86:": {
+"extraCm": 11.8,
+"sinkBefore": 15.8,
+"sinkAfter": 3.4,
+"gapAfter": 0.5,
+"ringGapUpper": 0.6
+},
+"45:7:foilHeart:37:": {
+"extraCm": 5.9,
+"sinkBefore": 19.7,
+"sinkAfter": 13.7,
+"gapAfter": 2.4,
+"ringGapUpper": 0.4
+},
+"45:7:foilHeart:61:": {
+"extraCm": 5.6,
+"sinkBefore": 18.9,
+"sinkAfter": 13.3,
+"gapAfter": 3.3,
+"ringGapUpper": 0.5
+},
+"45:7:foilHeart:75:": {
+"extraCm": 5.2,
+"sinkBefore": 18,
+"sinkAfter": 12.8,
+"gapAfter": 3.2,
+"ringGapUpper": 0.7
+},
+"45:7:foilDigit:102:0": {
+"extraCm": 7.7,
+"sinkBefore": 14.3,
+"sinkAfter": 6.2,
+"gapAfter": 2.3,
+"ringGapUpper": 0.6
+},
+"45:7:foilDigit:102:1": {
+"extraCm": 9.7,
+"sinkBefore": 15.1,
+"sinkAfter": 5.1,
+"gapAfter": 2.4,
+"ringGapUpper": 0.3
+},
+"45:7:foilDigit:102:2": {
+"extraCm": 9.9,
+"sinkBefore": 13.9,
+"sinkAfter": 3.3,
+"gapAfter": 1.8,
+"ringGapUpper": 0.6
+},
+"45:7:foilDigit:102:3": {
+"extraCm": 6.9,
+"sinkBefore": 15.1,
+"sinkAfter": 8,
+"gapAfter": 2.7,
+"ringGapUpper": 0.6
+},
+"45:7:foilDigit:102:4": {
+"extraCm": 9.7,
+"sinkBefore": 16.9,
+"sinkAfter": 7,
+"gapAfter": 2.3,
+"ringGapUpper": 0.3
+},
+"45:7:foilDigit:102:5": {
+"extraCm": 7.8,
+"sinkBefore": 14.4,
+"sinkAfter": 6.3,
+"gapAfter": 3.2,
+"ringGapUpper": 0.5
+},
+"45:7:foilDigit:102:6": {
+"extraCm": 7.8,
+"sinkBefore": 14.4,
+"sinkAfter": 6.4,
+"gapAfter": 2.5,
+"ringGapUpper": 0.4
+},
+"45:7:foilDigit:102:7": {
+"extraCm": 6.6,
+"sinkBefore": 17.2,
+"sinkAfter": 10.5,
+"gapAfter": 3.3,
+"ringGapUpper": 0.6
+},
+"45:7:foilDigit:102:8": {
+"extraCm": 7.8,
+"sinkBefore": 14.4,
+"sinkAfter": 6.4,
+"gapAfter": 3.2,
+"ringGapUpper": 0.7
+},
+"45:7:foilDigit:102:9": {
+"extraCm": 7.1,
+"sinkBefore": 15.3,
+"sinkAfter": 8.1,
+"gapAfter": 2.8,
+"ringGapUpper": 0.5
+},
+"45:10:foilStar:42:": {
+"extraCm": 11.3,
+"sinkBefore": 15.3,
+"sinkAfter": 3.8,
+"gapAfter": 1.8,
+"ringGapUpper": 0.6
+},
+"45:10:foilStar:64:": {
+"extraCm": 13.3,
+"sinkBefore": 17.3,
+"sinkAfter": 2.2,
+"gapAfter": 0.3,
+"ringGapUpper": 0.6
+},
+"45:10:foilStar:86:": {
+"extraCm": 11.9,
+"sinkBefore": 15.9,
+"sinkAfter": 3.1,
+"gapAfter": 0.9,
+"ringGapUpper": 0.6
+},
+"45:10:foilHeart:37:": {
+"extraCm": 5.9,
+"sinkBefore": 19.6,
+"sinkAfter": 13.7,
+"gapAfter": 2.8,
+"ringGapUpper": 0.6
+},
+"45:10:foilHeart:61:": {
+"extraCm": 3.7,
+"sinkBefore": 18.9,
+"sinkAfter": 15.2,
+"gapAfter": 1.9,
+"ringGapUpper": 0.1
+},
+"45:10:foilHeart:75:": {
+"extraCm": 5.2,
+"sinkBefore": 18,
+"sinkAfter": 12.7,
+"gapAfter": 3.2,
+"ringGapUpper": 0.6
+},
+"45:10:foilDigit:102:0": {
+"extraCm": 7.7,
+"sinkBefore": 14.3,
+"sinkAfter": 6.2,
+"gapAfter": 2.3,
+"ringGapUpper": 0.6
+},
+"45:10:foilDigit:102:1": {
+"extraCm": 9.7,
+"sinkBefore": 15.1,
+"sinkAfter": 5.1,
+"gapAfter": 2.3,
+"ringGapUpper": 0.6
+},
+"45:10:foilDigit:102:2": {
+"extraCm": 9.9,
+"sinkBefore": 13.9,
+"sinkAfter": 3.2,
+"gapAfter": 2.9,
+"ringGapUpper": 0.6
+},
+"45:10:foilDigit:102:3": {
+"extraCm": 7.0,
+"sinkBefore": 15.2,
+"sinkAfter": 8,
+"gapAfter": 2.8,
+"ringGapUpper": 0.5
+},
+"45:10:foilDigit:102:4": {
+"extraCm": 9.7,
+"sinkBefore": 16.9,
+"sinkAfter": 6.9,
+"gapAfter": 2.2,
+"ringGapUpper": 0.4
+},
+"45:10:foilDigit:102:5": {
+"extraCm": 7.8,
+"sinkBefore": 14.4,
+"sinkAfter": 6.3,
+"gapAfter": 3,
+"ringGapUpper": 0.6
+},
+"45:10:foilDigit:102:6": {
+"extraCm": 7.9,
+"sinkBefore": 14.5,
+"sinkAfter": 6.3,
+"gapAfter": 2.8,
+"ringGapUpper": 0.6
+},
+"45:10:foilDigit:102:7": {
+"extraCm": 6.6,
+"sinkBefore": 17.2,
+"sinkAfter": 10.5,
+"gapAfter": 3.2,
+"ringGapUpper": 0.6
+},
+"45:10:foilDigit:102:8": {
+"extraCm": 7.9,
+"sinkBefore": 14.5,
+"sinkAfter": 6.2,
+"gapAfter": 3.3,
+"ringGapUpper": 0.5
+},
+"45:10:foilDigit:102:9": {
+"extraCm": 7.1,
+"sinkBefore": 15.3,
+"sinkAfter": 8.1,
+"gapAfter": 3.2,
+"ringGapUpper": 0.5
+},
+"45:11:foilStar:42:": {
+"extraCm": 11.5,
+"sinkBefore": 15.5,
+"sinkAfter": 3.8,
+"gapAfter": 1.8,
+"ringGapUpper": 0.7
+},
+"45:11:foilStar:64:": {
+"extraCm": 13.1,
+"sinkBefore": 17.1,
+"sinkAfter": 2.6,
+"gapAfter": 0.6,
+"ringGapUpper": 0.3
+},
+"45:11:foilStar:86:": {
+"extraCm": 11.9,
+"sinkBefore": 15.9,
+"sinkAfter": 3.4,
+"gapAfter": 1.3,
+"ringGapUpper": 0.5
+},
+"45:11:foilHeart:37:": {
+"extraCm": 8.0,
+"sinkBefore": 20,
+"sinkAfter": 11.9,
+"gapAfter": 3.3,
+"ringGapUpper": 0.7
+},
+"45:11:foilHeart:61:": {
+"extraCm": 5.7,
+"sinkBefore": 19.2,
+"sinkAfter": 13.6,
+"gapAfter": 2.5,
+"ringGapUpper": 0.5
+},
+"45:11:foilHeart:75:": {
+"extraCm": 5.3,
+"sinkBefore": 18.2,
+"sinkAfter": 12.9,
+"gapAfter": 3,
+"ringGapUpper": 0.7
+},
+"45:11:foilDigit:102:0": {
+"extraCm": 8.9,
+"sinkBefore": 14.2,
+"sinkAfter": 5.4,
+"gapAfter": 2.4,
+"ringGapUpper": 0.3
+},
+"45:11:foilDigit:102:1": {
+"extraCm": 11.3,
+"sinkBefore": 15.3,
+"sinkAfter": 3.9,
+"gapAfter": 2.6,
+"ringGapUpper": 0.5
+},
+"45:11:foilDigit:102:2": {
+"extraCm": 9.8,
+"sinkBefore": 13.8,
+"sinkAfter": 3.7,
+"gapAfter": 0.9,
+"ringGapUpper": 0.5
+},
+"45:11:foilDigit:102:3": {
+"extraCm": 8.4,
+"sinkBefore": 15.2,
+"sinkAfter": 6.9,
+"gapAfter": 3,
+"ringGapUpper": 0.6
+},
+"45:11:foilDigit:102:4": {
+"extraCm": 11.2,
+"sinkBefore": 16.8,
+"sinkAfter": 5.7,
+"gapAfter": 2.3,
+"ringGapUpper": 0.6
+},
+"45:11:foilDigit:102:5": {
+"extraCm": 7.7,
+"sinkBefore": 14.3,
+"sinkAfter": 6.7,
+"gapAfter": 2.1,
+"ringGapUpper": 0.6
+},
+"45:11:foilDigit:102:6": {
+"extraCm": 9.1,
+"sinkBefore": 14.4,
+"sinkAfter": 5.4,
+"gapAfter": 2.9,
+"ringGapUpper": 0.6
+},
+"45:11:foilDigit:102:7": {
+"extraCm": 6.8,
+"sinkBefore": 17.5,
+"sinkAfter": 10.8,
+"gapAfter": 2.9,
+"ringGapUpper": 0.5
+},
+"45:11:foilDigit:102:8": {
+"extraCm": 7.7,
+"sinkBefore": 14.3,
+"sinkAfter": 6.8,
+"gapAfter": 2.5,
+"ringGapUpper": 0.4
+},
+"45:11:foilDigit:102:9": {
+"extraCm": 5.8,
+"sinkBefore": 15.5,
+"sinkAfter": 9.7,
+"gapAfter": 2.5,
+"ringGapUpper": 0.4
+},
+"45:13:foilStar:42:": {
+"extraCm": 11.9,
+"sinkBefore": 15.9,
+"sinkAfter": 3.4,
+"gapAfter": 1,
+"ringGapUpper": 0.3
+},
+"45:13:foilStar:64:": {
+"extraCm": 13.4,
+"sinkBefore": 17.4,
+"sinkAfter": 2.4,
+"gapAfter": 1.9,
+"ringGapUpper": 0.3
+},
+"45:13:foilStar:86:": {
+"extraCm": 11.9,
+"sinkBefore": 15.9,
+"sinkAfter": 3.7,
+"gapAfter": 0.1,
+"ringGapUpper": 0.2
+},
+"45:13:foilHeart:37:": {
+"extraCm": 6.0,
+"sinkBefore": 20,
+"sinkAfter": 14,
+"gapAfter": 2.5,
+"ringGapUpper": 0.5
+},
+"45:13:foilHeart:61:": {
+"extraCm": 5.7,
+"sinkBefore": 19.3,
+"sinkAfter": 13.6,
+"gapAfter": 2.6,
+"ringGapUpper": 0.6
+},
+"45:13:foilHeart:75:": {
+"extraCm": 5.4,
+"sinkBefore": 18.3,
+"sinkAfter": 13,
+"gapAfter": 2.3,
+"ringGapUpper": 0.6
+},
+"45:13:foilDigit:102:0": {
+"extraCm": 5.3,
+"sinkBefore": 14.7,
+"sinkAfter": 9,
+"gapAfter": 2.3,
+"ringGapUpper": 0.6
+},
+"45:13:foilDigit:102:1": {
+"extraCm": 8.5,
+"sinkBefore": 15.3,
+"sinkAfter": 6.8,
+"gapAfter": 3.1,
+"ringGapUpper": 0.4
+},
+"45:13:foilDigit:102:2": {
+"extraCm": 8.7,
+"sinkBefore": 13.9,
+"sinkAfter": 4.9,
+"gapAfter": 2.5,
+"ringGapUpper": 0.2
+},
+"45:13:foilDigit:102:3": {
+"extraCm": 5.7,
+"sinkBefore": 15.4,
+"sinkAfter": 9.6,
+"gapAfter": 2.7,
+"ringGapUpper": 0.7
+},
+"45:13:foilDigit:102:4": {
+"extraCm": 8.2,
+"sinkBefore": 17.1,
+"sinkAfter": 8.9,
+"gapAfter": 3.2,
+"ringGapUpper": 0.6
+},
+"45:13:foilDigit:102:5": {
+"extraCm": 5.3,
+"sinkBefore": 14.6,
+"sinkAfter": 9.2,
+"gapAfter": 2.7,
+"ringGapUpper": 0.5
+},
+"45:13:foilDigit:102:6": {
+"extraCm": 5.4,
+"sinkBefore": 14.8,
+"sinkAfter": 9.2,
+"gapAfter": 2.4,
+"ringGapUpper": 0.2
+},
+"45:13:foilDigit:102:7": {
+"extraCm": 6.8,
+"sinkBefore": 17.5,
+"sinkAfter": 10.8,
+"gapAfter": 2.8,
+"ringGapUpper": 0.5
+},
+"45:13:foilDigit:102:8": {
+"extraCm": 5.4,
+"sinkBefore": 14.8,
+"sinkAfter": 9.2,
+"gapAfter": 2.9,
+"ringGapUpper": 0.5
+},
+"45:13:foilDigit:102:9": {
+"extraCm": 7.3,
+"sinkBefore": 15.7,
+"sinkAfter": 8.2,
+"gapAfter": 2.6,
+"ringGapUpper": 0.3
+},
+"45:15:foilStar:42:": {
+"extraCm": 12.1,
+"sinkBefore": 16.1,
+"sinkAfter": 3.6,
+"gapAfter": 0.3,
+"ringGapUpper": 0.4
+},
+"45:15:foilStar:64:": {
+"extraCm": 13.3,
+"sinkBefore": 17.3,
+"sinkAfter": 2.9,
+"gapAfter": 1.1,
+"ringGapUpper": 0.5
+},
+"45:15:foilStar:86:": {
+"extraCm": 12.1,
+"sinkBefore": 16.1,
+"sinkAfter": 3.4,
+"gapAfter": 2.4,
+"ringGapUpper": 0.2
+},
+"45:15:foilHeart:37:": {
+"extraCm": 8.2,
+"sinkBefore": 20.3,
+"sinkAfter": 12.1,
+"gapAfter": 2.1,
+"ringGapUpper": 0.5
+},
+"45:15:foilHeart:61:": {
+"extraCm": 5.9,
+"sinkBefore": 19.6,
+"sinkAfter": 13.9,
+"gapAfter": 1.6,
+"ringGapUpper": 0.5
+},
+"45:15:foilHeart:75:": {
+"extraCm": 7.2,
+"sinkBefore": 18.5,
+"sinkAfter": 11.5,
+"gapAfter": 3.1,
+"ringGapUpper": 0.7
+},
+"45:15:foilDigit:102:0": {
+"extraCm": 9.0,
+"sinkBefore": 14.3,
+"sinkAfter": 5.7,
+"gapAfter": 1.6,
+"ringGapUpper": 0.6
+},
+"45:15:foilDigit:102:1": {
+"extraCm": 11.6,
+"sinkBefore": 15.6,
+"sinkAfter": 3.9,
+"gapAfter": 1.6,
+"ringGapUpper": 0.4
+},
+"45:15:foilDigit:102:2": {
+"extraCm": 9.7,
+"sinkBefore": 13.7,
+"sinkAfter": 4.1,
+"gapAfter": 0.6,
+"ringGapUpper": 0.4
+},
+"45:15:foilDigit:102:3": {
+"extraCm": 17.4,
+"sinkBefore": 15.4,
+"sinkAfter": 8.8,
+"gapAfter": 1.4,
+"ringGapUpper": 0.2
+},
+"45:15:foilDigit:102:4": {
+"extraCm": 9.8,
+"sinkBefore": 17.1,
+"sinkAfter": 7.5,
+"gapAfter": 0.2,
+"ringGapUpper": 0.6
+},
+"45:15:foilDigit:102:5": {
+"extraCm": 9.3,
+"sinkBefore": 14.6,
+"sinkAfter": 5.5,
+"gapAfter": 2.4,
+"ringGapUpper": 0.6
+},
+"45:15:foilDigit:102:6": {
+"extraCm": 5.3,
+"sinkBefore": 14.6,
+"sinkAfter": 9.6,
+"gapAfter": 0.1,
+"ringGapUpper": 0.6
+},
+"45:15:foilDigit:102:7": {
+"extraCm": 15.5,
+"sinkBefore": 17.8,
+"sinkAfter": 4.1,
+"gapAfter": 2.1,
+"ringGapUpper": 0.5
+},
+"45:15:foilDigit:102:8": {
+"extraCm": 15.9,
+"sinkBefore": 14.7,
+"sinkAfter": 5,
+"gapAfter": 0.3,
+"ringGapUpper": 0.7
+},
+"45:15:foilDigit:102:9": {
+"extraCm": 15.5,
+"sinkBefore": 15.9,
+"sinkAfter": 4,
+"gapAfter": 0.1,
+"ringGapUpper": 0.5
+}
+}
+}
