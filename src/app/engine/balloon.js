@@ -25,7 +25,7 @@ function createBalloonPhysics(b){
  createBalloonVisual(b,spec);
  b.ribbon=newRibbonData(new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshStandardMaterial({color:b.color,roughness:.72,metalness:0,side:THREE.DoubleSide})));
  b.ribbon.mesh.frustumCulled=false;scene.add(b.ribbon.mesh);
- b.joint=null;if(b.junctionKey){const j=getFountain(b.fountainId)?.junctions[b.junctionKey];if(j?.body)b.joint=world.createImpulseJoint(RAPIER.JointData.rope(b.length,{x:b.tieX||0,y:b.tieY??tieY,z:0},{x:0,y:0,z:0}),b.body,j.body,true)}else if(b.weightId!==null){const w=getWeight(b.weightId);if(w?.body)b.joint=world.createImpulseJoint(RAPIER.JointData.rope(b.length,{x:b.tieX||0,y:b.tieY??tieY,z:0},{x:0,y:WEIGHT_TIE_Y,z:0}),b.body,w.body,true)}
+ b.joint=null;b.anchorBody=null;if(b.junctionKey){const j=getFountain(b.fountainId)?.junctions[b.junctionKey];if(j?.body)b.anchorBody=getFountain(b.fountainId)?.weight?.body||j.body; /* затухание — относительно грузика композиции: гасит и раскачивание фонтана целиком */if(j?.body)b.joint=world.createImpulseJoint(RAPIER.JointData.rope(b.length,{x:b.tieX||0,y:b.tieY??tieY,z:0},{x:0,y:0,z:0}),b.body,j.body,true)}else if(b.weightId!==null){const w=getWeight(b.weightId);if(w?.body)b.anchorBody=w.body;if(w?.body)b.joint=world.createImpulseJoint(RAPIER.JointData.rope(b.length,{x:b.tieX||0,y:b.tieY??tieY,z:0},{x:0,y:WEIGHT_TIE_Y,z:0}),b.body,w.body,true)}
  applyRibbonMaterial(b.ribbon.mesh.material,getFountain(b.fountainId)?.ribbonStyle,b.color);initializeRibbon(b);syncBalloon(b);delete b.spawn;
 }
 function createBalloonVisual(b,spec){

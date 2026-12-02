@@ -9,7 +9,7 @@ const TYPES={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript
 const server=http.createServer((q,r)=>{const p=path.join(root,decodeURIComponent(q.url.split('?')[0]));fs.readFile(p,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':TYPES[path.extname(p)]||'application/octet-stream'});r.end(d)})});
 const CDN={'three@0.164.1/build/three.module.js':'three/build/three.module.js','@dimforge/rapier3d-compat@0.21.0/dist/rapier.mjs':'@dimforge/rapier3d-compat/rapier.mjs'};
 (async()=>{
- await new Promise(r=>server.listen(0,'127.0.0.1',r));const url=`http://127.0.0.1:${server.address().port}/${page_name}?lab`;
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));const url=`http://127.0.0.1:${server.address().port}/${page_name}?lab${process.env.BENCH_QUERY||''}`; /* BENCH_QUERY='&ropeDamp=1' — подбор параметров */
  const browser=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const ctx=await browser.newContext({viewport:{width:640,height:480}});
  await ctx.route('https://cdn.jsdelivr.net/**',async route=>{const u=route.request().url();const key=Object.keys(CDN).find(k=>u.includes(k));
