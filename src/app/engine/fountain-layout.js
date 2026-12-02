@@ -24,12 +24,10 @@ function fountainBodyMeasure(spec){
  if(spec.kind==='latex'){const main=spec.parts.reduce((a,b)=>b.r>a.r?b:a);return {width:spec.sizeCm/100,heightScale:(spec.top-spec.tie)/(ref.top-ref.tie),center:main.y-spec.tie,radius:main.r}}
  return {width:(spec.width||spec.radius*2)*.82,heightScale:Math.max(.65,(spec.top-spec.tie)/(ref.top-ref.tie)),center:(spec.geometry.boundingBox.max.y+spec.geometry.boundingBox.min.y)/2-spec.tie,radius:Math.max(spec.width||spec.radius*2,spec.height||spec.radius*2)/2};
 }
-const COMPACT_FOUNTAIN_LENGTHS=Object.freeze({"23":{"7":{"top":0.4140029956695232,"side":{"upper":0.2146675477474383,"lower":0.19933421441410498},"links":{"upper":0.21466825260935543}},"11":{"top":0.4140029956695232,"side":{"upper":0.2146675477474383,"middle":0.2031675477474383,"lower":0.2070005329999273},"links":{"middle":0.22808491927602206,"upper":0.22233491927602209}},"13":{"top":0.4140029956695232,"side":{"upper":0.2146675477474383,"middle":0.19933386633326064,"lower":0.1993333915282901},"links":{"middle":0.21466825260935543,"upper":0.20700158594268878}},"15":{"top":0.4140029956695232,"side":{"crown":0.2146675477474383,"upper":0.20700088108077164,"middle":0.2070005329999273,"lower":0.1955005329999273},"links":{"middle":0.21466825260935543,"upper":0.2261682526093554,"crown":0.22233491927602209}}},"25":{"7":{"top":0.458064076813047,"side":{"upper":0.24158748472580557,"lower":0.2249208180591389},"links":{"upper":0.23319078576376995}},"11":{"top":0.44973074347971365,"side":{"upper":0.23325415139247224,"middle":0.21658748472580558,"lower":0.2166187698107108},"links":{"middle":0.24569078576376996,"upper":0.23319078576376995}},"13":{"top":0.44973074347971365,"side":{"upper":0.23325415139247224,"middle":0.2166187698107108,"lower":0.21666143760784393},"links":{"middle":0.23319078576376995,"upper":0.22485745243043662}},"15":{"top":0.44973074347971365,"side":{"crown":0.23533748472580557,"upper":0.2249208180591389,"middle":0.2228687698107108,"lower":0.2166187698107108},"links":{"middle":0.24152411909710328,"upper":0.24569078576376996,"crown":0.24152411909710328}}},"45":{"7":{"top":0.712214823539055,"side":{"upper":0.3750578464166939,"lower":0.3263078464166938},"links":{"upper":0.34926078893244084}},"11":{"top":0.712214823539055,"side":{"upper":0.3750578464166939,"middle":0.36005784641669386,"lower":0.3421636496395209},"links":{"middle":0.37176078893244086,"upper":0.38676078893244087}},"13":{"top":0.730964823539055,"side":{"upper":0.3900578464166939,"middle":0.3721636496395209,"lower":0.38059094532815496},"links":{"middle":0.3942607889324409,"upper":0.37926078893244086}},"15":{"top":0.712214823539055,"side":{"crown":0.3750578464166939,"upper":0.3750578464166939,"middle":0.3646636496395209,"lower":0.3421636496395209},"links":{"middle":0.37926078893244086,"upper":0.38676078893244087,"crown":0.4017607889324409}}}});
-// v66.1: правило студии для одноразмерных фонтанов — «шары яруса касаются друг друга, ярусы касаются друг друга».
-// У основы 30 (базовые нормы 51/27) нижняя тройка вклинивалась в верхний ярус и расходилась на 3–4 см; отрезки между
-// узлами подобраны в физике (зазоры ≤ 3 мм). У 23/25/45 правило выполнялось и с прежними длинами.
-const CONTACT_LINKS_30=Object.freeze({7:{upper:.2989},11:{upper:.2921},13:{middle:.28},15:{crown:.2952,middle:.2963}});
-const contactLinks30=(base,type,products)=>Number(base)===30&&products?.length===Number(type)&&products.every(p=>(p?.kind||'latex')==='latex'&&(p?.sizeCm??30)===30)?CONTACT_LINKS_30[type]||null:null;
+const COMPACT_FOUNTAIN_LENGTHS=Object.freeze({"30":{"7":{"top":0.52219,"side":{"upper":0.27,"lower":0.27},"links":{"upper":0.2989}},"11":{"top":0.52172,"side":{"upper":0.27,"middle":0.27,"lower":0.27},"links":{"middle":0.29047,"upper":0.29444}},"13":{"top":0.52078,"side":{"upper":0.27,"middle":0.27,"lower":0.27},"links":{"middle":0.28031,"upper":0.28844}},"15":{"top":0.52234,"side":{"crown":0.27,"upper":0.27,"middle":0.27,"lower":0.27},"links":{"middle":0.29708,"upper":0.28813,"crown":0.2952}}},"23":{"7":{"top":0.4140029956695232,"side":{"upper":0.2146675477474383,"lower":0.19933421441410498},"links":{"upper":0.21466825260935543}},"11":{"top":0.4140029956695232,"side":{"upper":0.2146675477474383,"middle":0.2031675477474383,"lower":0.2070005329999273},"links":{"middle":0.22808491927602206,"upper":0.22233491927602209}},"13":{"top":0.4140029956695232,"side":{"upper":0.2146675477474383,"middle":0.19933386633326064,"lower":0.1993333915282901},"links":{"middle":0.21466825260935543,"upper":0.20700158594268878}},"15":{"top":0.4140029956695232,"side":{"crown":0.2146675477474383,"upper":0.20700088108077164,"middle":0.2070005329999273,"lower":0.1955005329999273},"links":{"middle":0.21466825260935543,"upper":0.2261682526093554,"crown":0.22233491927602209}}},"25":{"7":{"top":0.458064076813047,"side":{"upper":0.24158748472580557,"lower":0.2249208180591389},"links":{"upper":0.23319078576376995}},"11":{"top":0.44973074347971365,"side":{"upper":0.23325415139247224,"middle":0.21658748472580558,"lower":0.2166187698107108},"links":{"middle":0.24569078576376996,"upper":0.23319078576376995}},"13":{"top":0.44973074347971365,"side":{"upper":0.23325415139247224,"middle":0.2166187698107108,"lower":0.21666143760784393},"links":{"middle":0.23319078576376995,"upper":0.22485745243043662}},"15":{"top":0.44973074347971365,"side":{"crown":0.23533748472580557,"upper":0.2249208180591389,"middle":0.2228687698107108,"lower":0.2166187698107108},"links":{"middle":0.24152411909710328,"upper":0.24569078576376996,"crown":0.24152411909710328}}},"45":{"7":{"top":0.712214823539055,"side":{"upper":0.3750578464166939,"lower":0.3263078464166938},"links":{"upper":0.34926078893244084}},"11":{"top":0.712214823539055,"side":{"upper":0.3750578464166939,"middle":0.36005784641669386,"lower":0.3421636496395209},"links":{"middle":0.37176078893244086,"upper":0.38676078893244087}},"13":{"top":0.730964823539055,"side":{"upper":0.3900578464166939,"middle":0.3721636496395209,"lower":0.38059094532815496},"links":{"middle":0.3942607889324409,"upper":0.37926078893244086}},"15":{"top":0.712214823539055,"side":{"crown":0.3750578464166939,"upper":0.3750578464166939,"middle":0.3646636496395209,"lower":0.3421636496395209},"links":{"middle":0.37926078893244086,"upper":0.38676078893244087,"crown":0.4017607889324409}}}});
+// v66.3: правило студии для одноразмерных фонтанов — «шары яруса касаются друг друга (по кругу), ярусы касаются друг друга».
+// Строка основы 30 подобрана в физике по каждой паре соседей в кольце: верхушка 51 → 52,1–52,2 см (на 51 она раздвигала
+// первую тройку на ~4 см), отрезки между ярусами 27 → 28,0–29,9 см. У 23/25/45 правило выполнялось с прежними длинами.
 // Фоновый расчёт (верхушка не как ярусы) ставит свои отрезки между ярусами — у 1+3+3+4 нижняя четвёрка висела на 3 см ниже
 // среднего яруса. Если ярусы одноразмерные, отрезки берём из правила касаний (как у одноразмерного фонтана); длину ленты
 // верхушки оставляем от расчёта. Если рассчитанный отрезок длиннее — стартуем с него и подтягиваем (tierPlacementLengths).
@@ -38,12 +36,15 @@ function applyTierContactRule(plan,base,type,products){
  const uni=fountainLayout(base,type,Array.from({length:Number(type)},()=>defaultFountainProduct(base))),rule=uni.links,place={...(plan.tierPlacementLengths||{})};
  for(const [k,v] of Object.entries(rule)){const planned=plan.tierLengths[k];if(!Number.isFinite(planned))continue;if(planned>v+1e-6)place[k]=Math.max(place[k]??0,planned);plan.tierLengths[k]=v}
  plan.tierPlacementLengths=Object.keys(place).length?place:null;
- // ленты шаров ярусов — тоже как у одноразмерного (иначе нижний ярус вклинивается и расходится на 4–7 см);
- // верхушка — лента одноразмерного фонтана + поправка формулы касания на размер и форму фигуры (иначе висит над ярусом на 4–6 см)
- if(Array.isArray(plan.ribbonLengths)&&Number.isFinite(plan.ribbonLengths[0])){const own=fountainLayout(base,type,products).lengths[0],std=TOP_LENGTH*fountainBodyMeasure(productSpec(defaultFountainProduct(base))).heightScale;
-  const v=THREE.MathUtils.clamp(uni.lengths[0]+(own-std),.12,1.5),planned=plan.ribbonLengths[0];if(planned>v+1e-6&&plan.positions?.[0])plan.positions[0]={...plan.positions[0],placementLength:Math.max(plan.positions[0].placementLength||0,planned)};plan.ribbonLengths[0]=v}
- if(Array.isArray(plan.ribbonLengths))for(let i=1;i<plan.ribbonLengths.length&&i<uni.lengths.length;i++){const planned=plan.ribbonLengths[i],v=uni.lengths[i];if(!Number.isFinite(planned)||!Number.isFinite(v))continue;
-  if(planned>v+1e-6&&plan.positions?.[i])plan.positions[i]={...plan.positions[i],placementLength:Math.max(plan.positions[i].placementLength||0,planned)};plan.ribbonLengths[i]=v}
+ // ленты шаров ярусов — тоже как у одноразмерного (иначе нижний ярус вклинивается и расходится на 4–7 см).
+ // Верхушка: расчёт ставит её точно в касание со своим первым ярусом; первый ярус и верхушка висят на одном узле, поэтому
+ // сдвигаем её ленту на столько, на сколько поднялся/опустился первый ярус после замены лент (формула касания давала до 6 см ошибки).
+ if(Array.isArray(plan.ribbonLengths)){const first=PRESETS[type].tiers[0],jp=plan.junctionPositions?.[first.key];let shift=0,n=0;
+  for(let i=1;i<=first.count&&i<plan.ribbonLengths.length;i++){const p=plan.positions?.[i],Lw=plan.ribbonLengths[i],Lr=uni.lengths[i];if(!p||!jp||!Number.isFinite(Lw)||!Number.isFinite(Lr))continue;
+   const h=Math.min(Math.hypot(p.x-jp.x,p.z-jp.z),Math.min(Lw,Lr)*.98);shift+=Math.sqrt(Lr*Lr-h*h)-Math.sqrt(Lw*Lw-h*h);n++}
+  if(n&&Number.isFinite(plan.ribbonLengths[0])){const v=THREE.MathUtils.clamp(plan.ribbonLengths[0]+shift/n,.12,1.5),planned=plan.ribbonLengths[0];if(planned>v+1e-6&&plan.positions?.[0])plan.positions[0]={...plan.positions[0],placementLength:Math.max(plan.positions[0].placementLength||0,planned)};plan.ribbonLengths[0]=v}
+  for(let i=1;i<plan.ribbonLengths.length&&i<uni.lengths.length;i++){const planned=plan.ribbonLengths[i],v=uni.lengths[i];if(!Number.isFinite(planned)||!Number.isFinite(v))continue;
+   if(planned>v+1e-6&&plan.positions?.[i])plan.positions[i]={...plan.positions[i],placementLength:Math.max(plan.positions[i].placementLength||0,planned)};plan.ribbonLengths[i]=v}}
  return plan;
 }
 function compactFountainParameters(base,type,products){
@@ -51,7 +52,7 @@ function compactFountainParameters(base,type,products){
  return candidate&&products.length===Number(type)&&products.every(p=>(p?.kind||'latex')==='latex'&&(p?.sizeCm??30)===base)?candidate:null;
 }
 function applyCompactFountainLengths(base,type,products,layout){
- const params=compactFountainParameters(base,type,products);if(!params){const o=contactLinks30(base,type,products);if(o)layout.links={...layout.links,...o};return layout}
+ const params=compactFountainParameters(base,type,products);if(!params)return layout;
  layout.lengths[0]=params.top;let i=1;
  for(const tier of PRESETS[type].tiers)for(let j=0;j<tier.count;j++,i++){
   layout.lengths[i]=params.side[tier.key];
@@ -59,22 +60,16 @@ function applyCompactFountainLengths(base,type,products,layout){
  layout.links={...params.links};return layout;
 }
 function migrateCompactFountainSnapshot(s){
- if(!s||s.schema!==4||s.contactLayoutVersion>=3)return s;
- const copy=structuredClone(s),ver=s.contactLayoutVersion||0;copy.contactLayoutVersion=3;
- // v66.2: ярусы одноразмерные, верхушка другая — отрезки между ярусами по правилу касаний (как у одноразмерного фонтана)
- for(const f of copy.fountains){if(f.mode||f.legacyLayout||!Array.isArray(f.products)||!f.products.length)continue;const base=Number(f.baseSize);
-  if(!f.products.slice(1).every(p=>(p?.kind||'latex')==='latex'&&(p?.sizeCm??30)===base))continue;
-  const uni=fountainLayout(base,f.type,Array.from({length:Number(f.type)},()=>defaultFountainProduct(base))),rule=uni.links;f.tierLengths={...f.tierLengths,...rule};if(f.tierPlacementLengths)for(const k of Object.keys(rule))delete f.tierPlacementLengths[k];
-  if(Array.isArray(f.ribbonLengths))for(let i=1;i<f.ribbonLengths.length&&i<uni.lengths.length;i++){const cur=f.ribbonLengths[i];f.ribbonLengths[i]=uni.lengths[i];if(f.positions?.[i]&&Number.isFinite(cur)&&cur>uni.lengths[i])f.positions[i]={...f.positions[i],placementLength:Math.max(f.positions[i].placementLength||0,cur)}}}
- if(ver>=2)return copy;const fromV1=ver===1;
- // v66.1: основа 30 — отрезки между ярусами по правилу касаний (длиннее прежних — узлы просто опустятся)
- for(const f of copy.fountains){if(f.mode||f.legacyLayout||!Array.isArray(f.products))continue;const o=contactLinks30(f.baseSize,f.type,f.products);if(!o)continue;
-  f.tierLengths={...f.tierLengths,...o};if(f.tierPlacementLengths)for(const k of Object.keys(o))delete f.tierPlacementLengths[k]}
- if(fromV1)return copy;
+ // v66.3 (contactLayoutVersion 4): сохранённые фонтаны получают длины по правилу касаний — одноразмерные по таблице,
+ // с другой верхушкой и одноразмерными ярусами — как в applyTierContactRule. Если прежняя длина больше — подтяжка.
+ if(!s||s.schema!==4||s.contactLayoutVersion>=4)return s;
+ const copy=structuredClone(s);copy.contactLayoutVersion=4;
  for(const f of copy.fountains){
-  if(f.mode||f.legacyLayout||!Array.isArray(f.products))continue;
-  const params=compactFountainParameters(f.baseSize,f.type,f.products);if(!params)continue;
+  if(f.mode||f.legacyLayout||!Array.isArray(f.products)||!f.products.length)continue;
   const current=f.ribbonLengths?.slice();if(!current||!Array.isArray(f.positions))continue;
+  const params=compactFountainParameters(f.baseSize,f.type,f.products);
+  if(!params){const plan={tierLengths:{...f.tierLengths},ribbonLengths:current.slice(),positions:f.positions.map(p=>({...p})),tierPlacementLengths:f.tierPlacementLengths?{...f.tierPlacementLengths}:null};
+   if(applyTierContactRule(plan,f.baseSize,f.type,f.products)&&plan.ribbonLengths.some((v,i)=>v!==current[i])){f.tierLengths=plan.tierLengths;f.ribbonLengths=plan.ribbonLengths;f.positions=plan.positions;f.tierPlacementLengths=plan.tierPlacementLengths||{}}continue}
   f.ribbonLengths=[params.top,...PRESETS[f.type].tiers.flatMap(t=>Array(t.count).fill(params.side[t.key]))];
   f.positions=f.positions.map((position,i)=>{const point={...position},length=point.placementLength??current[i];delete point.placementLength;if(length>f.ribbonLengths[i])point.placementLength=length;return point});
   const currentLinks={...f.tierLengths,...f.tierPlacementLengths};f.tierLengths={...params.links};f.tierPlacementLengths={};
