@@ -128,7 +128,9 @@ const scene=p=>p.evaluate(()=>window.__candyApi.scene());
  for(let i=0,prev=null,calm=0;i<60;i++){const c=await pt(p,{weightId:f.weightId});calm=prev&&Math.hypot(c.x-prev.x,c.y-prev.y)<.5?calm+1:0;if(calm>=2)break;prev=c;await p.waitForTimeout(600)} // программный рендер медленный: ждём, пока кадр точно встал
  const w0=await p.evaluate(()=>window.__candyMultiDiagnostics().fountains[0].weight);
  console.log('  [диагностика грузика]',JSON.stringify(await p.evaluate(id=>{const q=window.__candyApi.screenPoint({weightId:id}),e=document.elementFromPoint(q.x,q.y),sh=document.querySelector('.cs-sheet');return {q,el:e.tagName+'.'+e.className,snap:sh.dataset.snap,top:Math.round(sh.getBoundingClientRect().top),hit:window.__candyApi.hit(q.x,q.y)}},f.weightId)));
- q=await pt(p,{weightId:f.weightId});await p.mouse.move(q.x,q.y);await p.mouse.down();await p.mouse.move(q.x+70,q.y+20,{steps:10});await p.mouse.up();await p.waitForTimeout(2500);
+ q=await pt(p,{weightId:f.weightId});await p.mouse.move(q.x,q.y);await p.mouse.down();
+ const dd=async()=>p.evaluate(()=>{const d=window.__candyMultiDiagnostics(),f=d.fountains[0];return {drag:d.drag,orbit:d.orbitDrag,w:f.weight,busy:window.__candyApi.scene()[0].busy}});
+ const d0=await dd();await p.mouse.move(q.x+70,q.y+20,{steps:10});const d1=await dd();await p.mouse.up();await p.waitForTimeout(2500);console.log('  [драг грузика] после down',JSON.stringify(d0),'после move',JSON.stringify(d1));
  const w1=await p.evaluate(()=>window.__candyMultiDiagnostics().fountains[0].weight);
  ok(Math.hypot(w1.x-w0.x,w1.z-w0.z)>.1,'драг за грузик передвинул фонтан');
  ok((await level(p)).endsWith('Грузик'),'выбран грузик');
